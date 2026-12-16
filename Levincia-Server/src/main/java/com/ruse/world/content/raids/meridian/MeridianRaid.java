@@ -5,6 +5,8 @@ import com.ruse.engine.task.Task;
 import com.ruse.engine.task.TaskManager;
 import com.ruse.model.Animation;
 import com.ruse.model.Hit;
+import com.ruse.model.Graphic;
+import com.ruse.model.definitions.NpcDefinition;
 import com.ruse.model.Position;
 import com.ruse.model.Skill;
 import com.ruse.world.World;
@@ -32,13 +34,27 @@ import static com.ruse.world.content.raids.meridian.MeridianMapLayout.*;
 /**
  * The Shattered Meridian, an opt-in raid prototype.
  * All commands and tasks must run on the game thread.
- * Uses the original Meridian source map; NPC model IDs are temporary staging proxies.
+ * Uses the original Meridian source map; native original models are an opt-in staging path.
  */
 public final class MeridianRaid extends MapInstance {
     private static final boolean ENABLED = Boolean.getBoolean("levincia.meridian.enabled");
     private static final int MAX_ACTIVE = 12;
     private static final long INVITE_MS = 120_000L;
     private static final int[] PROXY_IDS = {9817, 9006, 10052};
+    private static final boolean CUSTOM_BOSSES = Boolean.getBoolean("levincia.meridian.customBosses");
+    private static final int[] CUSTOM_IDS = {14497, 14498, 14499};
+    private static final int[] ATTACK_SEQUENCES = {65002, 65006, 65010};
+    private static final int[] DEATH_SEQUENCES = {65003, 65007, 65011};
+
+    private static boolean customDefinitionsReady() {
+        for (int i = 0; i < CUSTOM_IDS.length; i++) {
+            NpcDefinition d = NpcDefinition.forId(CUSTOM_IDS[i]);
+            if (d == null || !BOSS_NAMES[i].equals(d.getName()) || d.getSize() != 2
+                    || d.getAttackAnimation() != ATTACK_SEQUENCES[i]
+                    || d.getDeathAnimation() != DEATH_SEQUENCES[i]) return false;
+        }
+        return true;
+    }
     private static final String[] BOSS_NAMES = {"Varrik, the Faultkeeper", "Ilyra, the Polarity Oracle", "Oryx, the Meridian Heart"};
     private static final Map<Player, MeridianRaid> ACTIVE = new IdentityHashMap<>();
     private static final Map<Player, Lobby> LOBBIES = new IdentityHashMap<>();
@@ -209,6 +225,10 @@ public final class MeridianRaid extends MapInstance {
     }
 
     private static void start(Player p, Difficulty difficulty) {
+        if (CUSTOM_BOSSES && !customDefinitionsReady()) {
+            p.sendMessage("Custom Meridian definitions are missing or incompatible. Ask an administrator to check the staging install.");
+            return;
+        }
         Lobby lobby = LOBBIES.get(p);
         if (lobby != null && lobby.leader != p) { p.sendMessage("Only the leader can start the raid."); return; }
         List<Player> members = lobby == null ? List.of(p) : new ArrayList<>(lobby.members);
@@ -391,7 +411,7 @@ public final class MeridianRaid extends MapInstance {
             player.getCombatBuilder().getHitQueue().combat_hits.clear();
             player.moveTo(toPosition(entryX(stage), entryY(stage)));
         }
-        boss = new MeridianBoss(PROXY_IDS[stage - 1], toPosition(bossX(stage), bossY(stage)), bossHp(stage, initialSize, difficulty));
+        boss = new MeridianBoss((CUSTOM_BOSSES ? CUSTOM_IDS : PROXY_IDS)[stage - 1], toPosition(bossX(stage), bossY(stage)), bossHp(stage, initialSize, difficulty));
         boss.getMovementCoordinator().setCoordinator(new NPCMovementCoordinator.Coordinator(false, 1));
         addNpc(boss);
         broadcast("@mag@Encounter " + stage + ": " + BOSS_NAMES[stage - 1]);
@@ -416,7 +436,25 @@ public final class MeridianRaid extends MapInstance {
             broadcast("@red@COLLAPSE! Get more than 3 tiles away from the heart's current square!");
         }
         boss.forceChat("The Meridian fractures!");
+        if (CUSTOM_BOSSES) {
+            boss.performAnimation(new Animation(ATTACK_SEQUENCES[stage - 1]));
+            // Send only to members of this instance, never to players in another raid.
+            if (hazard == 1) {
+                for (Position mark : marks.values()) sendWarningGraphic(65000, mark);
+            } else if (hazard == 2) {
+                sendWarningGraphic(65001, boss.getPosition());
+            } else {
+                sendWarningGraphic(65002, collapseCenter);
+            }
+        }
         resolveTick = stageTicks + WARNING_TICKS;
+    }
+
+    private void sendWarningGraphic(int id, Position tile) {
+        for (Player player : getPlayers()) {
+            if (living(player) && player.getPosition().getZ() == tile.getZ())
+                player.getPacketSender().sendGraphic(new Graphic(id), tile);
+        }
     }
 
     private void resolve(List<Player> alive, boolean enraged) {
