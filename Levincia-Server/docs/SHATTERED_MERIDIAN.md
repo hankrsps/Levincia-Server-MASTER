@@ -1,8 +1,10 @@
 # The Shattered Meridian — staging raid
 
-Original Levincia encounter prototype for 1–5 players. **Disabled by default.** This branch does not update the live server, client, cache, NPC definitions, or map files.
+Original Levincia encounter prototype for 1–5 players. **Disabled by default.** The branch now contains a deterministic original 64×64 source-region generator and staging installer. It does not modify the live server or client cache.
 
 ## Play
+
+First install the matching map region into STAGING server and client caches. The source map is region 28000, and the install tool is under tools/meridian/. From a closed staging environment, run python tools/meridian/install_meridian_map.py --server . --client-cache "STAGING CACHE PATH" for preflight, then add --apply only on backed-up copies if checks pass.
 
 Start the server in a private test environment with the system property `levincia.meridian.enabled=true`. With the Maven runner from Levincia-Server:
 
@@ -22,7 +24,7 @@ All players must stand within 12 tiles of home, close interfaces, dismiss summon
 - `::meridian status` — party or active encounter status.
 - `::meridian leave` — forfeit and return home (or leave a lobby).
 
-Invitations/idle lobbies expire after two minutes. The leader starts the raid, and party size is locked on entry. The raid lasts at most 3,500 game ticks (35 min at a 600ms tick). Each member has one life. A death is a safe minigame death that forfeits that member; it does not drop items or award PvP kills. Departing/disconnecting players cannot rejoin an active run. Other surviving members can continue, but boss HP does not scale down.
+Invitations/idle lobbies expire after two minutes. The leader starts the raid, and party size is locked on entry. The raid lasts at most 3,500 combat/arrival game ticks (35 min at a 600ms tick). During the raid, the sealed bridges are blocked and living members are moved automatically from the arrival chamber through the three arenas. After final victory, survivors visit the display vault for approximately 15 seconds before returning home. Each member has one life. A death is a safe minigame death that forfeits that member; it does not drop items or award PvP kills. Departing/disconnecting players cannot rejoin an active run. Other surviving members can continue, but boss HP does not scale down.
 
 ## Encounter design
 
@@ -53,7 +55,7 @@ Staging manual test matrix (not executed yet):
 1. Disabled flag: command rejects everyone; all other commands and deaths behave normally.
 2. Start solo and progress every encounter; inspect cache model visibility, attack animations, arena clipping, and safe-half access.
 3. Invite 4 others; reject sixth, unsolicited accept, stale invite, nonleader start, duplicate party, jailed/cross-activity entry.
-4. Start two separate groups; ensure no cross-party targeting or movement between arenas. Verify base map geometry and no copied spawns.
+4. Start two separate groups; ensure no cross-party targeting or movement between arenas. Verify the new original region appears correctly in both clients, each room is isolated, and the room transitions work.
 5. Die to ordinary attacks and each hazard; compare inventory/equipment before and after, confirm safe home return and no same-run rejoin. Check all-dead cleanup and simultaneous final-boss kill/player death.
 6. Leave, disconnect while alive or dead, timeout and restart; verify map allocation is reclaimed and login position is safe. Repeat runs.
 7. Verify only qualifying survivors receive points once, and points persist across logout. No regular NPC drops/KC should occur.
@@ -61,7 +63,7 @@ Staging manual test matrix (not executed yet):
 
 ## Asset and production blockers
 
-- This prototype uses a dynamically cloned section of an existing arena as **temporary geometry**, not a new dungeon map cache.
+- Original 64×64 region 28000 is generated as real 317 terrain and loc archives, then cloned privately. It references existing floor materials and scenery models. The installer has been tested on a synthetic cache, not the actual client cache. In-game appearance and copied collision require verification.
 - NPC models are **existing staging proxies**, not the final custom Blender models. Their combat names in the client remain the cache names; the encounter titles are sent through chat.
-- The entry uses commands so no unverified UI/object/NPC IDs are introduced. Add a custom lobby NPC, raid interface, floor telegraphs, distinct map, loot table and custom model files with client integration when ready.
+- The entry uses commands; the vault model chests are display scenery. Add a custom lobby NPC, raid interface, floor telegraphs, loot table and custom model files with client integration when ready.
 - Test map clipping and combat pathing; tune HP, attack values and reward economy; audit server-side interactions and instance lifecycle on a private server before enabling.
