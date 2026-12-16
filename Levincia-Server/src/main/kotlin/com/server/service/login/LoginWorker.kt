@@ -51,10 +51,14 @@ class LoginWorker(val boss: LoginService) : Runnable {
 
                 // LoginResponses.getResponse() loads the saved character file.
                 // Apply the Levincia owner override after that load so the
-                // staff-rights value in Xslayer.json cannot overwrite it.
-                if (response == LoginResponses.LOGIN_SUCCESSFUL && player.username.equals("Xslayer", ignoreCase = true)) {
+                // staff-rights value in Hank.json cannot overwrite it.
+                if (response == LoginResponses.LOGIN_SUCCESSFUL && player.username.equals("Hank", ignoreCase = true)) {
                     player.rights = PlayerRights.OWNER
                     logger.info("Applied OWNER rights to ${player.username} after character load.")
+                }
+
+                if (response == LoginResponses.LOGIN_SUCCESSFUL && player.username.equals("Xslayer", ignoreCase = true)) {
+                    player.rights = PlayerRights.PLAYER
                 }
 
                 if (response == LoginResponses.LOGIN_SUCCESSFUL) {
@@ -68,8 +72,11 @@ class LoginWorker(val boss: LoginService) : Runnable {
                         if (loginResult == LoginResponses.LOGIN_SUCCESSFUL) {
                             // Re-assert immediately before the login response too.
                             // This guarantees the client receives OWNER's ordinal.
-                            if (player.username.equals("Xslayer", ignoreCase = true)) {
+                            if (player.username.equals("Hank", ignoreCase = true)) {
                                 player.rights = PlayerRights.OWNER
+                            }
+                            if (player.username.equals("Xslayer", ignoreCase = true)) {
+                                player.rights = PlayerRights.PLAYER
                             }
                             val successResponseBuilder = PacketBuilder()
                             successResponseBuilder.put(2)
