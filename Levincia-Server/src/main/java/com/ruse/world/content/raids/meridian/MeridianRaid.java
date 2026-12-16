@@ -19,6 +19,7 @@ import com.ruse.world.entity.impl.player.Player;
 import com.ruse.world.instance.DestroyMode;
 import com.ruse.world.instance.MapInstance;
 import com.ruse.world.region.dynamic.DynamicMap;
+import com.ruse.world.region.RegionManager;
 
 import java.util.ArrayList;
 import java.util.IdentityHashMap;
@@ -26,11 +27,12 @@ import java.util.List;
 import java.util.Map;
 
 import static com.ruse.world.content.raids.meridian.MeridianRules.*;
+import static com.ruse.world.content.raids.meridian.MeridianMapLayout.*;
 
 /**
  * The Shattered Meridian, an opt-in raid prototype.
  * All commands and tasks must run on the game thread.
- * The existing arena and NPC model IDs are temporary staging proxies.
+ * Uses the original Meridian source map; NPC model IDs are temporary staging proxies.
  */
 public final class MeridianRaid extends MapInstance {
     private static final boolean ENABLED = Boolean.getBoolean("levincia.meridian.enabled");
@@ -49,6 +51,7 @@ public final class MeridianRaid extends MapInstance {
     private DynamicMap map;
     private MeridianBoss boss;
     private int stage, totalTicks, stageTicks, nextStage = 4, resolveTick = -1, attackNumber;
+    private int vaultTicks;
     private boolean eastSafe, finished;
     private int hazard; // 1 = marked fracture, 2 = polarity, 3 = collapse
     private Position collapseCenter;
@@ -93,6 +96,7 @@ public final class MeridianRaid extends MapInstance {
                 if (player.isDying()) { player.sendMessage("Wait for your death to resolve."); return; }
                 raid.remove(player, true);
             } else {
+                if (raid.vaultTicks > 0) { player.sendMessage("Meridian: victory vault. Use ::meridian leave to return home."); return; }
                 player.sendMessage("Meridian: " + raid.difficulty + ", encounter " + raid.stage + "/3, " + raid.getPlayers().size() + " remaining. Use ::meridian leave to forfeit.");
             }
             return;
@@ -235,34 +239,54 @@ public final class MeridianRaid extends MapInstance {
                     try { raid.tick(); }
                     catch (RuntimeException ex) {
                         ex.printStackTrace();
-                        raid.finish("The Meridian instance encountered an error. No rewards were issued.", false);
+                        raid.finish("The Meridian instance encountered an error and was closed.");
                     }
                     if (raid.finished) stop();
                 }
             });
         } catch (RuntimeException ex) {
             ex.printStackTrace();
-            raid.finish("Unable to open the Meridian instance.", false);
-            p.sendMessage("Could not start The Shattered Meridian.");
+            raid.finish("Unable to open the Meridian instance.");
+            p.sendMessage("Could not start The Shattered Meridian. Ask an administrator to check the map installation.");
         }
     }
 
     @Override public void createMap() {
-        // Staging arena: clone only existing map geometry, never world NPCs.
-        // Source covers the known raid entry and first boss area (2922,2944 / 2922,2927).
+        // The original map must be packed into both the server and the test client first.
+        if (RegionManager.getRegion(REGION_ID) == null
+            || !RegionManager.isBlocked(0, SOURCE_X + 1, SOURCE_Y + 1)
+            || !RegionManager.isTileEmpty(0, SOURCE_X + ENTRY_X, SOURCE_Y + ENTRY_Y)) {
+            throw new IllegalStateException("Meridian map is missing or invalid; install the matching map pack first");
+        }
         map = DynamicMap.find(1, 1);
         if (map == null || map.getRegion(0) == null) { map = null; throw new IllegalStateException("No free dynamic region"); }
         for (int x = 0; x < 8; x++) {
             for (int y = 0; y < 8; y++) {
-                map.copy(0, 364 + x, 364 + y, 0, x, y, 0);
+                map.copy(0, (SOURCE_X >> 3) + x, (SOURCE_Y >> 3) + y, 0, x, y, 0);
             }
         }
         map.apply();
+        // Refuse to run if any generated entry or boss location is unexpectedly clipped.
+        verifyClear(toPosition(ENTRY_X, ENTRY_Y), 1);
+        verifyClear(toPosition(VAULT_X, VAULT_Y), 1);
+        for (int i = 1; i <= STAGES; i++) {
+            verifyClear(toPosition(entryX(i), entryY(i)), 1);
+            verifyClear(toPosition(bossX(i), bossY(i)), 2);
+        }
+    }
+
+    private static void verifyClear(Position position, int size) {
+        for (int dx = 0; dx < size; dx++) {
+            for (int dy = 0; dy < size; dy++) {
+                if (!RegionManager.isTileEmpty(position.getZ(), position.getX() + dx, position.getY() + dy))
+                    throw new IllegalStateException("Meridian map anchor is clipped: " + position);
+            }
+        }
     }
 
     @Override public DynamicMap getMap() { return map; }
     @Override public void createNpcs() { /* Spawn only when the raid task starts. */ }
-    @Override public Position getTeleportPosition(Player player) { return toPosition(10, 32); }
+    @Override public Position getTeleportPosition(Player player) { return toPosition(ENTRY_X, ENTRY_Y); }
     @Override public boolean isMultiArea(Character character) { return true; }
     @Override public boolean canTeleport(Player player, Position position) { return false; }
 
@@ -292,7 +316,7 @@ public final class MeridianRaid extends MapInstance {
         }
         if (teleport) p.moveTo(GameSettings.DEFAULT_POSITION.copy());
         if (!finished && p.isRegistered()) p.sendMessage("You have forfeited your Meridian run.");
-        if (!finished && getPlayers().isEmpty()) finish("The party was defeated.", false);
+        if (!finished && getPlayers().isEmpty()) finish("The party was defeated.");
     }
 
     /** Snapshot membership when the death is scheduled, even if the party closes mid-death. */
@@ -314,11 +338,15 @@ public final class MeridianRaid extends MapInstance {
     }
 
     private void tick() {
-        if (++totalTicks >= MAX_TICKS) { finish("The Meridian collapsed: time expired.", false); return; }
+        if (vaultTicks == 0 && ++totalTicks >= MAX_TICKS) { finish("The Meridian collapsed: time expired."); return; }
         for (Player p : new ArrayList<>(getPlayers())) {
             if (!present(p)) remove(p, isWithin(p.getPosition()));
         }
         if (finished) return;
+        if (vaultTicks > 0) {
+            if (--vaultTicks == 0) finish("The vault closes. Returning home.");
+            return;
+        }
         List<Player> alive = new ArrayList<>();
         for (Player p : getPlayers()) if (living(p)) alive.add(p);
         // Let the dedicated death hook finish before ending the instance.
@@ -333,7 +361,7 @@ public final class MeridianRaid extends MapInstance {
             return;
         }
         if (!boss.isRegistered() || !isWithin(boss.getPosition())) {
-            finish("The Meridian guardian was lost. The run has been cancelled.", false); return;
+            finish("The Meridian guardian was lost. The run has been cancelled."); return;
         }
         if (!alive.contains(boss.getCombatBuilder().getVictim())) {
             boss.getCombatBuilder().reset(true);
@@ -356,7 +384,14 @@ public final class MeridianRaid extends MapInstance {
         attackNumber = 0;
         resolveTick = -1;
         marks.clear();
-        boss = new MeridianBoss(PROXY_IDS[stage - 1], toPosition(10, 15), bossHp(stage, initialSize, difficulty));
+        // Sealed bridges are visual only. Scripted transitions move living players to each arena.
+        for (Player player : new ArrayList<>(getPlayers())) {
+            if (!living(player)) continue;
+            player.getCombatBuilder().reset(true);
+            player.getCombatBuilder().getHitQueue().combat_hits.clear();
+            player.moveTo(toPosition(entryX(stage), entryY(stage)));
+        }
+        boss = new MeridianBoss(PROXY_IDS[stage - 1], toPosition(bossX(stage), bossY(stage)), bossHp(stage, initialSize, difficulty));
         boss.getMovementCoordinator().setCoordinator(new NPCMovementCoordinator.Coordinator(false, 1));
         addNpc(boss);
         broadcast("@mag@Encounter " + stage + ": " + BOSS_NAMES[stage - 1]);
@@ -374,7 +409,7 @@ public final class MeridianRaid extends MapInstance {
         } else if (stage == 2) {
             hazard = 2;
             eastSafe = attackNumber % 2 == 1;
-            broadcast("@red@POLARITY! Move " + (eastSafe ? "EAST" : "WEST") + " of the arena entrance's centre line!");
+            broadcast("@red@POLARITY! Move " + (eastSafe ? "EAST" : "WEST") + " of the Oracle arena centre line!");
         } else {
             hazard = 3;
             collapseCenter = boss.getPosition().copy();
@@ -390,7 +425,7 @@ public final class MeridianRaid extends MapInstance {
             Position mark = marks.get(p);
             boolean hit;
             if (hazard == 1) hit = mark != null && fractureHits(mark.getX(), mark.getY(), pos.getX(), pos.getY());
-            else if (hazard == 2) hit = polarityHits(toPosition(10, 32).getX(), pos.getX(), eastSafe);
+            else if (hazard == 2) hit = polarityHits(toPosition(POLARITY_CENTER_X, entryY(2)).getX(), pos.getX(), eastSafe);
             else hit = collapseHits(collapseCenter.getX(), collapseCenter.getY(), pos.getX(), pos.getY());
             if (hit) p.dealDamage(new Hit(hazardDamage(p.getSkillManager().getMaxLevel(Skill.CONSTITUTION), difficulty, enraged)));
         }
@@ -405,22 +440,34 @@ public final class MeridianRaid extends MapInstance {
         if (boss.isRegistered()) World.deregister(boss);
         boss = null;
         marks.clear();
-        if (stage == STAGES) { finish("The Shattered Meridian has been restored!", true); return; }
+        if (stage == STAGES) { enterVault(); return; }
         nextStage = 8;
         broadcast("@mag@Guardian defeated. The next encounter begins shortly.");
     }
 
-    private void finish(String reason, boolean victory) {
-        if (finished) return;
-        finished = true; // Lock completion before issuing any reward.
+    private void enterVault() {
+        if (finished || vaultTicks > 0) return;
+        vaultTicks = VAULT_TICKS; // One payout, then a timed vault visit.
         for (Player p : new ArrayList<>(getPlayers())) {
-            if (p.isRegistered()) {
-                p.sendMessage(reason);
-                if (victory && living(p) && rewardEligible(participation.getOrDefault(p, 0))) {
-                    p.getPointsHandler().incrementBossPoints(difficulty.points());
-                    p.sendMessage("Meridian completion reward: " + difficulty.points() + " boss points.");
-                } else if (victory) p.sendMessage("No reward: you must survive and contribute at least 1% damage to every guardian.");
+            if (!living(p)) continue;
+            p.getCombatBuilder().reset(true);
+            p.getCombatBuilder().getHitQueue().combat_hits.clear();
+            p.moveTo(toPosition(VAULT_X, VAULT_Y));
+            p.sendMessage("@mag@The Shattered Meridian has been restored! The vault closes in 15 seconds.");
+            if (rewardEligible(participation.getOrDefault(p, 0))) {
+                p.getPointsHandler().incrementBossPoints(difficulty.points());
+                p.sendMessage("Meridian completion reward: " + difficulty.points() + " boss points.");
+            } else {
+                p.sendMessage("No reward: you must survive and contribute at least 1% damage to every guardian.");
             }
+        }
+    }
+
+    private void finish(String reason) {
+        if (finished) return;
+        finished = true;
+        for (Player p : new ArrayList<>(getPlayers())) {
+            if (p.isRegistered()) p.sendMessage(reason);
             // A pending death task retains the safe-death snapshot and owns the restart.
             remove(p, true);
         }
