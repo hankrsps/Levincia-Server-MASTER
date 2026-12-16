@@ -5,6 +5,7 @@ import com.google.gson.GsonBuilder;
 import com.google.gson.JsonObject;
 import com.ruse.GameServer;
 import com.ruse.GameSettings;
+import com.ruse.world.content.raids.meridian.MeridianRaid;
 import com.ruse.engine.task.Task;
 import com.ruse.engine.task.TaskManager;
 import com.ruse.engine.task.impl.globalevents.*;
@@ -4144,6 +4145,10 @@ public class CommandPacketListener implements PacketListener {
 
         if (player.aonBoxItem > 0) {
             player.sendMessage("Please keep or gamble your reward before doing this!");
+            return;
+        }
+        if (parts[0].equalsIgnoreCase("meridian")) {
+            MeridianRaid.command(player, command);
             return;
         }
         if (player.getAmountDonated() >= Store.SAPPHIRE_DONATION_AMOUNT) {
