@@ -30,6 +30,7 @@ public class NPCRespawnTask extends Task {
 	@Override
 	public void execute() {
 		NPC npc_ = new NPC(npc.getId(), npc.getDefaultPosition());
+        npc_.setExpeditionWorldSpawn(npc.isExpeditionWorldSpawn() && !instanceNPC);
 		if (killer != null && killer.getLocation() != null &&
 				(killer.getLocation()  == Location.INSTANCE1
 						|| killer.getLocation()  == Location.INSTANCE2) && killer.getCurrentInstanceAmount() == -1) {

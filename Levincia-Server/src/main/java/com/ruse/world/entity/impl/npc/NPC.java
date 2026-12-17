@@ -171,6 +171,12 @@ public class NPC extends Character {
     private boolean summoningNpc, summoningCombat;
     private boolean isDying;
     private boolean eventBoss;
+    // Set only by the normal world spawn loader, and inherited by its ordinary respawns.
+    private boolean expeditionWorldSpawn;
+    public boolean isExpeditionWorldSpawn() { return expeditionWorldSpawn; }
+    public void setExpeditionWorldSpawn(boolean expeditionWorldSpawn) {
+        this.expeditionWorldSpawn = expeditionWorldSpawn;
+    }
     private boolean visible = true;
     private boolean healed, chargingAttack;
     private boolean findNewTarget;
@@ -268,6 +274,7 @@ public class NPC extends Character {
                     return;
                 }
                 NPC npc = new NPC(spawn.npcId, spawn.position);
+                npc.setExpeditionWorldSpawn(true);
                 npc.movementCoordinator.setCoordinator(coordinator);
                 npc.setDirection(direction);
                 World.register(npc);

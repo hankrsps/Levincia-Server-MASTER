@@ -73,6 +73,7 @@ public class NPCDeathTask extends Task {
      * The player who killed the NPC
      */
     private Player killer = null;
+    private boolean expeditionDirectKill;
 
     /**
      * The NPCDeathTask constructor.
@@ -100,6 +101,7 @@ public class NPCDeathTask extends Task {
                         additanyway = true;
                     }
                     killer = damageDealer == null ? null : damageDealer.getPlayer();
+                    expeditionDirectKill = killer != null && !(killer instanceof MiniPlayer);
 
                     if (npc.getId() == GlobalEventBossTask.eventBossID) {
                        // World.sendMessage("Event Boss has died.");
@@ -425,6 +427,8 @@ public class NPCDeathTask extends Task {
                             Exoden.minions_dead = true;
                             Exoden.minions_spawned = false;
                         }
+
+                        if (expeditionDirectKill) com.ruse.world.content.expeditions.ExpeditionService.onKill(killer, npc);
 
                         ProgressionZone.handleKill(killer, npc.getId());
 

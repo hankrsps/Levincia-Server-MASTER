@@ -859,6 +859,13 @@ public class PlayerLoading {
             if (reader.has("boss-points")) {
                 player.getPointsHandler().setBossPoints(reader.get("boss-points").getAsInt(), false);
             }
+            if (reader.has("expedition-v1")) {
+                // Malformed optional ledger data must not prevent login or reissue a claim.
+                String ledger;
+                try { ledger = reader.get("expedition-v1").getAsString(); }
+                catch (RuntimeException error) { ledger = "blocked"; }
+                player.setExpedition(com.ruse.world.content.expeditions.ExpeditionState.decode(ledger));
+            }
             if (reader.has("shilling-rate")) {
                 player.getPointsHandler().setSHILLINGRate(reader.get("shilling-rate").getAsInt(), false);
             }
