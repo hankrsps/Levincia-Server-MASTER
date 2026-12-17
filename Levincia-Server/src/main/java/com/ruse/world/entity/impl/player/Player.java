@@ -686,6 +686,12 @@ public int howmuchdissolveamt = 0;
     @Setter
     private boolean[] zonesComplete = new boolean[6];
 
+    private com.ruse.world.content.expeditions.ExpeditionState expedition = new com.ruse.world.content.expeditions.ExpeditionState();
+    public com.ruse.world.content.expeditions.ExpeditionState getExpedition() { return expedition; }
+    public void setExpedition(com.ruse.world.content.expeditions.ExpeditionState expedition) {
+        this.expedition = java.util.Objects.requireNonNull(expedition);
+    }
+
 
     private final CasketOpening casketOpening = new CasketOpening(this);
     private boolean spinning;
