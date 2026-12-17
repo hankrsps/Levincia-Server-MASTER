@@ -77,7 +77,7 @@ public final class GameLoader {
 		final ExecutorService networkExecutor = Executors.newCachedThreadPool();
 		final ServerBootstrap serverBootstrap = new ServerBootstrap (new NioServerSocketChannelFactory(networkExecutor, networkExecutor));
 		serverBootstrap.setPipelineFactory(new PipelineFactory(new HashedWheelTimer()));
-		serverBootstrap.bind(new InetSocketAddress(port));
+		serverBootstrap.bind(new InetSocketAddress("127.0.0.1", port));
 		engine.init();
 		TaskManager.submit(new ServerTimeUpdateTask());
 	}

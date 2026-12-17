@@ -339,7 +339,28 @@ public final class ItemDefinition {
 		}
 		itemDef = new ItemDefinition();
 
-		if (id > streamIndices.length) {
+		                if (id >= 22635 && id <= 22638) {
+            int index = id - 22635;
+            itemDef.copyItem(new int[]{1963,1615,1601,1603}[index]);
+            itemDef.id = id;
+            itemDef.name = new String[]{"Dawn fruit","Spring aura","Scholar aura","Sunken crown shard"}[index];
+            itemDef.stackable = true;
+            itemDef.description = new String[]{"::fruit in trials","::aura spring","::aura scholar","::crown at home"}[index].getBytes();
+            itemDef.actions = new String[]{null,null,null,null,"Drop"};
+            map.put(id,itemDef);
+            return itemDef;
+        }
+if (id == 22634) {
+            itemDef.copyItem(6575);
+            itemDef.id = id;
+            itemDef.name = "Rift sigil";
+            itemDef.stackable = true;
+            itemDef.description = "Use ::rift redeem at home to trade ten for Slayer points.".getBytes();
+            itemDef.actions = new String[]{null, null, null, null, "Drop"};
+            map.put(id, itemDef);
+            return itemDef;
+        }
+if (id > streamIndices.length) {
 			id = streamIndices.length - 1;
 		}
 

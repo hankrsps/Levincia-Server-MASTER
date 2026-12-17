@@ -139,7 +139,7 @@ public final class MeridianRaid extends MapInstance {
         }
     }
 
-    private static boolean atHome(Player p) {
+    static boolean atHome(Player p) {
         return p.isRegistered() && p.getPosition().isWithinDistance(GameSettings.DEFAULT_POSITION, 12)
             && p.getPosition().getZ() == GameSettings.DEFAULT_POSITION.getZ()
             && p.getMapInstance() == null && p.getRegionInstance() == null

@@ -289869,3 +289869,53 @@ Bonus[9]: 126.0
 dropchance: 0
 finish
 
+
+Item Id: 22634
+Name: Rift sigil
+Examine: Redeem ten at home with ::rift redeem for Slayer points.
+Value: 0
+Stackable: true
+Noted: false
+Double-handed: false
+Is Weapon: false
+finish
+
+Item Id: 22635
+Name: Dawn fruit
+Examine: Use ::fruit inside a trial to recover 50 health.
+Value: 0
+Stackable: true
+Noted: false
+Double-handed: false
+Is Weapon: false
+finish
+
+Item Id: 22636
+Name: Spring aura
+Examine: Use ::aura spring to restore health in trials.
+Value: 0
+Stackable: true
+Noted: false
+Double-handed: false
+Is Weapon: false
+finish
+
+Item Id: 22637
+Name: Scholar aura
+Examine: Use ::aura scholar for bonus trial XP.
+Value: 0
+Stackable: true
+Noted: false
+Double-handed: false
+Is Weapon: false
+finish
+
+Item Id: 22638
+Name: Sunken crown shard
+Examine: Trade three with ::crown for 25 Slayer points.
+Value: 0
+Stackable: true
+Noted: false
+Double-handed: false
+Is Weapon: false
+finish

@@ -87,33 +87,20 @@ public class Slayer {
 
         ArrayList<SlayerTasks> tasks = SlayerTasks.forId(player, taskType);
 
+        Player partner = duoSlayer ? World.getPlayerByName(duoPartner) : null;
+        tasks = new ArrayList<>(tasks);
+        tasks.removeIf(task -> !eligible(player, task) || (duoSlayer && !eligible(partner, task)));
+        if (tasks.size() > 1) tasks.remove(getLastTask());
+        if (tasks.isEmpty()) {
+            player.sendMessage("No eligible tasks. Check your block list or choose another master.");
+            return;
+        }
         slayerTasksWeightedSystem.clear();
         for (SlayerTasks task : tasks) {
-            if (player.getSlayerFavourites().isFavourite(task.getNpcId()))
-                slayerTasksWeightedSystem.add(1.25, task);
-            else
-                slayerTasksWeightedSystem.add(1, task);
+            slayerTasksWeightedSystem.add(player.getSlayerFavourites().isFavourite(task.getNpcId()) ? 1.5 : 1, task);
         }
         SlayerTasks taskToSet = slayerTasksWeightedSystem.next();
         int slayerTaskAmount = taskToSet.getMin() + Misc.getRandom(taskToSet.getMax() - taskToSet.getMin());
-
-        if (taskToSet == player.getSlayer().getLastTask() || NpcDefinition.forId(taskToSet.getNpcId())
-                .getSlayerLevel() > player.getSkillManager().getMaxLevel(Skill.SLAYER) || player.getSlayerFavourites().isBlocked(taskType.getNpcId())) {
-            assignTask();
-            return;
-        }
-        if (duoSlayer){
-            if (!hasRequirements(player, taskToSet) || !hasRequirements( World.getPlayerByName(duoPartner), taskToSet)){
-               assignTask();
-                return;
-           }
-        }else{
-            if (!hasRequirements(player, taskToSet)){
-                assignTask();
-                return;
-            }
-        }
-
         player.getPacketSender().sendInterfaceRemoval();
         this.amountToSlay = slayerTaskAmount;
         this.slayerTask = taskToSet;
@@ -131,6 +118,11 @@ public class Slayer {
 
     public WeightedSystem<SlayerTasks> slayerTasksWeightedSystem = new WeightedSystem<>();
 
+    private static boolean eligible(Player p, SlayerTasks task) {
+        return p != null && !p.getSlayerFavourites().isBlocked(task.getNpcId())
+                && NpcDefinition.forId(task.getNpcId()).getSlayerLevel() <= p.getSkillManager().getMaxLevel(Skill.SLAYER)
+                && hasRequirements(p, task);
+    }
     public static boolean hasRequirements(Player p, SlayerTasks taskToSet) {
         for (NpcRequirements req : NpcRequirements.values()) {
             if (taskToSet.getNpcId() == req.getNpcId()) {

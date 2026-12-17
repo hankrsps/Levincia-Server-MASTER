@@ -685,6 +685,8 @@ public int howmuchdissolveamt = 0;
     @Getter
     @Setter
     private boolean[] zonesComplete = new boolean[6];
+    @Getter @Setter private int roadStage;
+    @Getter @Setter private int trialAura;
 
 
     private final CasketOpening casketOpening = new CasketOpening(this);

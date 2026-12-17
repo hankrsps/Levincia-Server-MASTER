@@ -412,6 +412,8 @@ public final class OnDemandFetcher extends OnDemandFetcherParent implements Runn
 		int regionId = (regionX << 8) + regionY;
 		for (int j1 = 0; j1 < mapIndices1.length; j1++) {
 			if (mapIndices1[j1] == regionId) {
+				if (regionId == 28003 && mapIndices2[j1] == 6830 && mapIndices3[j1] == 6831)
+					return landscapeOrObject == 0 ? 6830 : 6831;
 				if (landscapeOrObject == 0) {
 					//Soulwars
 					if (mapIndices2[j1] >= 3700 && mapIndices2[j1] <= 3840) {

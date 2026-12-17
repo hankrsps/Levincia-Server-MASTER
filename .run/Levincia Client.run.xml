@@ -1,0 +1,8 @@
+<component name="ProjectRunConfigurationManager">
+ <configuration default="false" name="Levincia Client" type="Application" factoryName="Application">
+ <option name="MAIN_CLASS_NAME" value="org.necrotic.client.Client" />
+ <module name="azura-client" />
+ <option name="VM_PARAMETERS" value="-Xms64m -Xmx768m -XX:+UseSerialGC -XX:MinHeapFreeRatio=10 -XX:MaxHeapFreeRatio=20 -Duser.home=&quot;$PROJECT_DIR$/profile&quot;" />
+ <option name="WORKING_DIRECTORY" value="file://$PROJECT_DIR$/Levincia-Client-Master/Levincia-Client" />
+ <method v="2"><option name="Make" enabled="true" /></method>
+ </configuration></component>

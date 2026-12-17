@@ -1,0 +1,9 @@
+Levincia local test workspace | Shattered Meridian branch plus local changes
+Open the top-level pom.xml as a project in IntelliJ IDEA. Select JDK 11 for the project and Maven importer/runner where supported. Wait for both Maven modules to sync.
+Run Maven compile from the root. Run Levincia Server first, then Levincia Client after the server is online. Use the saved configurations to keep the client on its own profile.
+If IntelliJ assigns different module names, choose levincia-server or azura-client in Edit Configurations.
+Server main: com.ruse.GameServer. Working directory: Levincia-Server. VM option: -Dlevincia.citadel.preview=true
+Client main: org.necrotic.client.Client. Working directory: Levincia-Client-Master/Levincia-Client. VM option: -Duser.home="<absolute path to the included profile folder>"
+The client points at localhost port 43594. This is a development copy. Do not deploy it as a replacement for live data.
+No old player accounts, character saves or log directories with historical data are included. Owner provisioning is local to each test workspace. See RIFT-TEST.md for trial commands.
+Owner-only ::citadel previews the staged map. The existing home is still active. Item 7995 has the new equipped cape. The raid remains disabled and its separate native asset pack is not included.

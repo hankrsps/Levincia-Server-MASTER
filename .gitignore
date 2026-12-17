@@ -1,1 +1,8 @@
 .tools/
+**/target/
+**/data/saves/
+**/data/logs/
+profile/
+*.log
+*.zip
+.idea/

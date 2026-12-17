@@ -183,6 +183,49 @@ public class Model extends Animable {
 	public int vertexSkin[][];
 	public int triangleSkin[][];
 
+	private static final Model[] sovereignFrames = new Model[48];
+	public static Model sovereignCape() {
+		int frame = (int) Math.floorMod(System.nanoTime() / 75000000L, 48L);
+		if (sovereignFrames[frame] != null) return sovereignFrames[frame];
+		Sovereign mesh = new Sovereign(frame);
+		Model m = new Model(true);
+		int n = m.numberOfVerticeCoordinates = mesh.faces.size()*3;
+		int f = m.anInt1630 = mesh.faces.size()*2;
+		m.verticesParticle = new int[n];
+		m.verticesXCoordinate = new int[n];
+		m.verticesYCoordinate = new int[n];
+		m.verticesZCoordinate = new int[n];
+		m.faces_a = new int[f];
+		m.faces_b = new int[f];
+		m.faces_c = new int[f];
+		m.face_color = new int[f];
+		m.anIntArray1634 = new int[f];
+		m.anIntArray1635 = new int[f];
+		m.anIntArray1636 = new int[f];
+		int v=0, k=0;
+		for (int[] t : mesh.faces) {
+			int rgb=t[0];
+			float[] hsb=java.awt.Color.RGBtoHSB(rgb>>16,(rgb>>8)&255,rgb&255,null);
+			double l=hsb[2]*(1-hsb[1]/2);
+			double s=(hsb[2]-l)/Math.min(l,1-l);
+			int color=((int)(hsb[0]*64)<<10) | (Math.min(7,(int)(s*8))<<7) | (int)(l*127);
+			for(int j=0;j<3;j++){
+				m.verticesXCoordinate[v+j]=t[1+j*3];
+				m.verticesYCoordinate[v+j]=t[2+j*3]-160;
+				m.verticesZCoordinate[v+j]=t[3+j*3];
+			}
+			for(int j=0;j<2;j++,k++){
+				m.faces_a[k]=v;
+				m.faces_b[k]=v+1+j;
+				m.faces_c[k]=v+2-j;
+				m.face_color[k]=m.anIntArray1634[k]=m.anIntArray1635[k]=m.anIntArray1636[k]=color;
+			}
+			v+=3;
+		}
+		m.method466();
+		return sovereignFrames[frame]=m;
+	}
+
 	private Model(boolean flag) {
 		aBoolean1618 = true;
 		aBoolean1659 = false;

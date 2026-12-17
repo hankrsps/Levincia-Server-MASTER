@@ -42,7 +42,43 @@ public final class MobDefinition {
 			return definition;
 		}
 		definition = new MobDefinition();
-		if (id >= streamIndices.length) {
+		                if ((id >= 14480 && id <= 14489) || (id >= 14493 && id <= 14495)) {
+            int index = id - (id >= 14493 ? 14483 : 14480);
+            MobDefinition base = get(new int[]{1740,1727,1712,1740,1727,1712,1727,1712,1740,1727,1712,1740,1727}[index]);
+            definition.id = id;
+            definition.name = new String[]{"Dewcap","Lantern Imp","Slateback","Reed Stalker","Glasswing","Dawn Sentinel","Salt Revenant","Emberhorn","Night Archivist","Prism Eater","Bell Keeper","Tide Collector","The Drowned Sun"}[index];
+            definition.description = "A creature of the Sunken Road.".getBytes();
+            definition.npcModels = base.npcModels.clone();
+            definition.standAnimation = base.standAnimation;
+            definition.walkAnimation = base.walkAnimation;
+            definition.scaleXZ = definition.scaleY = 68 + index * 8;
+            definition.combatLevel = 5 + index * 12;
+            definition.npcSizeInSquares = 1;
+            definition.actions = new String[]{null, "Attack", null, null, null};
+            definition.drawYellowDotOnMap = true;
+            definition.degreesToTurn = 32;
+            map.put(id, definition);
+            return definition;
+        }
+if (id >= 14490 && id <= 14492) {
+            int tier = id - 14490;
+            MobDefinition base = get(new int[]{1727, 1740, 1712}[tier]);
+            definition.id = id;
+            definition.name = new String[]{"Ashbound Scout", "Briar Warden", "Hollow Regent"}[tier];
+            definition.description = "A guardian of the Rift.".getBytes();
+            definition.npcModels = base.npcModels.clone();
+            definition.standAnimation = base.standAnimation;
+            definition.walkAnimation = base.walkAnimation;
+            definition.scaleXZ = definition.scaleY = 105 + tier * 15;
+            definition.combatLevel = 40 + tier * 50;
+            definition.npcSizeInSquares = 1;
+            definition.actions = new String[]{null, "Attack", null, null, null};
+            definition.drawYellowDotOnMap = true;
+            definition.degreesToTurn = 32;
+            map.put(id, definition);
+            return definition;
+        }
+if (id >= streamIndices.length) {
 			return null;
 		}
 		buffer.position = streamIndices[id];

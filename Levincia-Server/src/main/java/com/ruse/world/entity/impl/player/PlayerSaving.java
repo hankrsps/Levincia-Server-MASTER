@@ -447,7 +447,9 @@ public class PlayerSaving {
 
 			object.add("starter-task-amount", builder.toJsonTree(player.getStarterTasks().getAmountRemaining()));
 			object.add("starter-task-completed", builder.toJsonTree(player.getStarterTasks().getCompleted()));
-			object.add("progression-zones", builder.toJsonTree(player.getProgressionZones()));
+			object.addProperty("road-stage", player.getRoadStage());
+            object.addProperty("trial-aura", player.getTrialAura());
+            object.add("progression-zones", builder.toJsonTree(player.getProgressionZones()));
 			object.add("zones-complete", builder.toJsonTree(player.getZonesComplete()));
 
 			object.addProperty("gamble-banned", player.isGambleBanned());

@@ -1522,6 +1522,8 @@ public class PlayerLoading {
                         .setKillcount(builder.fromJson(reader.get("gwd-killcount"), int[].class));
             }
 
+            if (reader.has("road-stage")) player.setRoadStage(Math.max(0, Math.min(3, reader.get("road-stage").getAsInt())));
+            if (reader.has("trial-aura")) player.setTrialAura(reader.get("trial-aura").getAsInt());
             if (reader.has("progression-zones")) {
                 player.setProgressionZones(builder.fromJson(reader.get("progression-zones"), int[].class));
             }

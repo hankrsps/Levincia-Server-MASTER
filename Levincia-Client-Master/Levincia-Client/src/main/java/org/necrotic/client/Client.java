@@ -1485,18 +1485,8 @@ public class Client extends GameRenderer {
     }
 
     protected static void processLoadingError(String... msgs) {
-        Runtime.getRuntime().addShutdownHook(new Thread() {
-            @Override
-            public void run() {
-                try {
-                    Signlink.release();
-                    FileUtilities.delete(Signlink.getCacheDirectory());
-                } catch (IOException e) {
-                    e.printStackTrace();
-                    showErrorScreen(instance, "A fatal error occured while attempting to fix the previous loading error", "Please screenshot this message and report it to "+ Configuration.CLIENT_NAME+ " immediately", e.getMessage());
-                }
-            }
-        });
+        // Keep the local cache intact for recovery after startup failures.
+        Runtime.getRuntime().addShutdownHook(new Thread(Signlink::release));
 
         showErrorScreen(instance, msgs);
 
@@ -1717,12 +1707,11 @@ public class Client extends GameRenderer {
     }
 
     public void repackCacheIndex(int cacheIndex) {
+        File[] file = new File(indexLocation(cacheIndex, -1)).listFiles(
+                f -> f.isFile() && f.getName().matches("[0-9]+[.]gz"));
+        if (file == null || file.length == 0) return;
+        int indexLength = file.length;
         System.out.println("Started repacking index " + cacheIndex + ".");
-        int indexLength = new File(indexLocation(cacheIndex, -1)).listFiles().length;
-        File[] file = new File(indexLocation(cacheIndex, -1)).listFiles();
-        if (file == null || file.length == 0) {
-            return;
-        }
         try {
             for (int index = 0; index < indexLength; index++) {
                 int fileIndex = Integer.parseInt(getFileNameWithoutExtension(file[index].toString()));

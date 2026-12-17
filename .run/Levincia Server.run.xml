@@ -1,0 +1,8 @@
+<component name="ProjectRunConfigurationManager">
+ <configuration default="false" name="Levincia Server" type="Application" factoryName="Application">
+ <option name="MAIN_CLASS_NAME" value="com.ruse.GameServer" />
+ <module name="levincia-server" />
+ <option name="VM_PARAMETERS" value="-Xms128m -Xmx1536m -XX:MinHeapFreeRatio=5 -XX:MaxHeapFreeRatio=12 -Dlevincia.citadel.preview=true" />
+ <option name="WORKING_DIRECTORY" value="file://$PROJECT_DIR$/Levincia-Server" />
+ <method v="2"><option name="Make" enabled="true" /></method>
+ </configuration></component>

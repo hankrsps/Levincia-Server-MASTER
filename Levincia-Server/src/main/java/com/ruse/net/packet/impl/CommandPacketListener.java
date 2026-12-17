@@ -4147,6 +4147,12 @@ public class CommandPacketListener implements PacketListener {
             player.sendMessage("Please keep or gamble your reward before doing this!");
             return;
         }
+        if (com.ruse.world.content.raids.meridian.RiftTrials.command(player, parts)) return;
+        if (parts[0].equalsIgnoreCase("citadel") && Boolean.getBoolean("levincia.citadel.preview")
+                && player.getRights() == PlayerRights.OWNER && !player.busy()) {
+            player.moveTo(new Position(7008, 6368, 0));
+            return;
+        }
         if (parts[0].equalsIgnoreCase("meridian")) {
             MeridianRaid.command(player, command);
             return;

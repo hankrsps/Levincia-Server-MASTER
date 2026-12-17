@@ -74,6 +74,8 @@ public final class Player extends Entity {
 			return null;
 		}
 
+		if (desc == null && equipment[1] == 512 + 7995)
+			model = new Model(new Model[]{model, Model.sovereignCape()});
 		super.height = model.modelHeight;
 		model.aBoolean1659 = true;
 
@@ -291,6 +293,7 @@ public final class Player extends Entity {
 				}
 
 				if (i3 >= 512) {
+					if (i3 == 512 + 7995) continue;
 					Model model_4 = ItemDefinition.get(i3 - 512).method196(myGender);
 
 					if (model_4 != null) {

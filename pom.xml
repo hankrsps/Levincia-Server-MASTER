@@ -1,0 +1,8 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>net.azura</groupId>
+  <artifactId>levincia-workspace</artifactId>
+  <version>1.0</version>
+  <packaging>pom</packaging>
+  <modules><module>Levincia-Server</module><module>Levincia-Client-Master/Levincia-Client</module></modules>
+</project>
