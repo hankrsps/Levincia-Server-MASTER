@@ -29,12 +29,12 @@ public final class ChallengeArena extends MinigameInstance {
 
     ChallengeArena(Player owner, long now) {
         // Existing Dungeoneering source map, independent dynamic copy.
-        super(DestroyMode.MANUAL, 280, 624, 8, 8);
+        super(DestroyMode.MANUAL, VaultContent.chunkX(owner == null), VaultContent.chunkY(owner == null), 8, 8);
         this.owner = owner; this.invasion = owner == null; this.started = now;
         this.nextRound = now + (invasion ? LOBBY_TIME : INTERMISSION);
     }
     @Override public void createNpcs() { /* Spawn only after the ready period. */ }
-    @Override public Position getTeleportPosition(Player player) { return toPosition(45, 21); }
+    @Override public Position getTeleportPosition(Player player) { return toPosition(VaultContent.entryX(), VaultContent.entryY()); }
     @Override public Position getLobbyPosition(Player player) { return GameSettings.DEFAULT_POSITION.copy(); }
     @Override public boolean isMultiArea(Character c) { return true; }
 
@@ -119,18 +119,19 @@ public final class ChallengeArena extends MinigameInstance {
         int count = invasion ? invasionCount(wave) : count(wave);
         int participants = (int)getPlayers().stream().filter(this::fighting).count();
         for (int i = 0; i < count; i++) {
-            int id = invasion ? invasionNpc(wave, i) : dungeonNpc(wave, i);
+            int id = VaultContent.npc(invasion, wave, i, invasion ? invasionNpc(wave, i) : dungeonNpc(wave, i));
             NpcDefinition def = NpcDefinition.forId(id);
             if (def == null || !def.isAttackable()) throw new IllegalStateException("Missing arena NPC " + id);
             int hp = invasion ? invasionHp(wave, participants) : dungeonHp(wave, def.getHitpoints());
-            int x = count == 1 ? 45 : TILES[i][0], y = count == 1 ? 16 : TILES[i][1];
+            int x = VaultContent.x(count == 1, i, count == 1 ? 45 : TILES[i][0]);
+            int y = VaultContent.y(count == 1, i, count == 1 ? 16 : TILES[i][1]);
             RoundNpc n = new RoundNpc(this, id, toPosition(x,y), hp);
             alive.add(n);
             if (!World.getNpcs().add(n)) throw new IllegalStateException("NPC capacity exhausted");
             n.loadMap();
         }
         sendGroupMessage("@blu@" + (invasion ? "World invasion phase " + wave + "/3" : "Endless Dungeon wave " + wave)
-                + (invasion && wave == 3 ? " - the Rift Colossus arrives!" : milestone(wave) ? " - champion round!" : "") 
+                + (invasion && wave == 3 ? (VaultContent.MOBS ? " - the Ochre Wyrm arrives!" : " - the Rift Colossus arrives!") : milestone(wave) ? " - champion round!" : "") 
                 + " Defeat " + count + " enemies.");
     }
     void defeated(RoundNpc npc, long now) {
@@ -160,7 +161,7 @@ public final class ChallengeArena extends MinigameInstance {
             for (Player p : contributing) {
                 ArenaService.invasionReward(p, started, now); qualified++;
             }
-            World.sendMessage("@blu@[World Invasion] The Rift Colossus was defeated! " + qualified + " defenders qualified for rewards.");
+            World.sendMessage("@blu@[World Invasion] " + (VaultContent.MOBS?"The Ochre Wyrm":"The Rift Colossus") + " was defeated! " + qualified + " defenders qualified for rewards.");
             finish("Invasion complete! Returning to Levincia.");
         } else {
             nextRound = now + INTERMISSION;

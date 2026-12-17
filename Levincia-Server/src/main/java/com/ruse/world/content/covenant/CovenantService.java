@@ -54,7 +54,7 @@ public final class CovenantService {
             if(action.equals("off")){state.stopAura();p.sendMessage("Aura deactivated. Cooldown remains.");}
             else if(action.equals("activate")&&parts.length==3){
                 Aura chosen=Aura.parse(parts[2]);
-                if(chosen==null){p.sendMessage("Choose ember or glacier.");return true;}
+                if(chosen==null){p.sendMessage("Choose ember, glacier, duskfang or stormward.");return true;}
                 if(!locationAllowed(p)){p.sendMessage("Auras are disabled here.");return true;}
                 if(legacyActive(p)){p.sendMessage("Turn off existing prayers and curses before activating an aura.");return true;}
                 if(state.start(chosen,now,p.getArenaLedger().bestWave(),p.getArenaLedger().invasions())){
@@ -63,13 +63,13 @@ public final class CovenantService {
                 }else p.sendMessage(state.blocked()?"Aura ledger needs staff review.":"Aura is locked or on cooldown. Use ::aura for details.");
             }else{
                 p.sendMessage("@blu@Astral Auras - one aura, 10 minutes active, 60 minute shared cooldown.");
-                for(Aura a:Aura.values())p.sendMessage(a.label+" | "+(a.percent>0?"+"+a.percent+"% outgoing":(-a.percent)+"% incoming reduction")+" | "+(a.unlocked(p.getArenaLedger().bestWave(),p.getArenaLedger().invasions())?"unlocked":a==Aura.EMBER?"clear Endless wave 5":"win a qualifying invasion"));
+                for(Aura a:Aura.values())p.sendMessage(a.label+" | "+a.effect()+" | "+(a.unlocked(p.getArenaLedger().bestWave(),p.getArenaLedger().invasions())?"unlocked":a.requirement()));
                 Aura active=state.aura(now);
                 long cooldown=state.cooldown(now);
                 long minutes=cooldown/MINUTE+(cooldown%MINUTE==0?0:1);
                 p.sendMessage("Active: "+(active==null?"none":active.label+" "+(state.remaining(now)+999)/1000+"s")+
                         " | cooldown: "+minutes+" min.");
-                p.sendMessage("::aura activate ember | ::aura activate glacier | ::aura off");
+                p.sendMessage("::aura activate <name> | ::aura off");
             }
         }
         return true;
@@ -130,7 +130,7 @@ public final class CovenantService {
                     base[i]=Math.max(0,hits[i].getHit().getDamage());
                 int auraPercent=0;
                 Aura aura=state.aura(System.currentTimeMillis());
-                if(aura!=null&&aura.applies(outgoing))auraPercent=aura.percent;
+                if(aura!=null&&aura.applies(outgoing,style))auraPercent=aura.percent;
                 int[] adjusted=scale(base,auraPercent);
                 Oath oath=state.oath();
                 if(oath!=null){

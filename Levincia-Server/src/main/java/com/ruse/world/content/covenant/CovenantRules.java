@@ -29,12 +29,25 @@ public final class CovenantRules {
         }
     }
     public enum Aura {
-        EMBER("Ember Halo",3), GLACIER("Glacier Ward",-4);
+        EMBER("Ember Halo",3), GLACIER("Glacier Ward",-4),
+        DUSKFANG("Duskfang",3), STORMWARD("Stormward",-4);
         public final String label;
         public final int percent;
         Aura(String label,int percent) {this.label=label;this.percent=percent;}
-        public boolean applies(boolean outgoing) {return outgoing== (this==EMBER);}
-        public boolean unlocked(int bestWave,int invasions) {return this==EMBER ? bestWave>=5 : invasions>=1;}
+        public boolean applies(boolean outgoing,Style style) {
+            switch(this){
+            case EMBER:return outgoing;
+            case GLACIER:return !outgoing;
+            case DUSKFANG:return outgoing&&style==Style.MELEE;
+            case STORMWARD:return !outgoing&&(style==Style.RANGED||style==Style.MAGIC);
+            default:return false;
+            }
+        }
+        public boolean unlocked(int bestWave,int invasions) {
+            switch(this){case EMBER:return bestWave>=5;case GLACIER:return invasions>=1;case DUSKFANG:return bestWave>=3;case STORMWARD:return bestWave>=10;default:return false;}
+        }
+        public String requirement(){switch(this){case EMBER:return "clear Endless wave 5";case GLACIER:return "win a qualifying invasion";case DUSKFANG:return "clear Endless wave 3";case STORMWARD:return "clear Endless wave 10";default:return "locked";}}
+        public String effect(){switch(this){case DUSKFANG:return "+3% melee damage";case STORMWARD:return "4% ranged/magic incoming reduction";default:return percent>0?"+"+percent+"% outgoing":(-percent)+"% incoming reduction";}}
         public static Aura parse(String s) {
             if(s==null)return null;
             String q=s.trim().toLowerCase(Locale.ROOT);

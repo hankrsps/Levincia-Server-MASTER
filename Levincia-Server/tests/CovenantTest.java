@@ -70,6 +70,11 @@ public final class CovenantTest {
         Player q=new Player();q.ledger.wins=1;command(q,"aura activate glacier");command(q,"covenant activate Dawnshield");ok(hit(npc,q,CombatType.RANGED,100)==88);
         q.skills.current=15;ok(hit(npc,q,CombatType.MAGIC,100)==88);ok(q.state.oath()==null&&q.skills.current==0);ok(hit(npc,q,CombatType.MAGIC,100)==96);
         command(q,"aura off");ok(hit(npc,q,CombatType.MAGIC,100)==100);
+        Player melee=new Player();melee.ledger.wave=3;command(melee,"aura activate duskfang");ok(hit(melee,npc,CombatType.MELEE,100)==103);ok(hit(melee,npc,CombatType.RANGED,100)==100);
+        command(melee,"aura activate ember");ok(melee.state.aura(System.currentTimeMillis())==Aura.DUSKFANG);
+        Player ward=new Player();ward.ledger.wave=9;command(ward,"aura activate stormward");ok(ward.state.aura(System.currentTimeMillis())==null);
+        ward.ledger.wave=10;command(ward,"aura activate stormward");ok(hit(npc,ward,CombatType.RANGED,100)==96);ok(hit(npc,ward,CombatType.MAGIC,100)==96);ok(hit(npc,ward,CombatType.MELEE,100)==100);
+        command(ward,"covenant activate Dawnshield");ok(hit(npc,ward,CombatType.MAGIC,100)==88);
         System.out.println("Covenant pilot PASS ("+checks+" checks)");
     }
 }
