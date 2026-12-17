@@ -866,6 +866,12 @@ public class PlayerLoading {
                 catch (RuntimeException error) { ledger = "blocked"; }
                 player.setExpedition(com.ruse.world.content.expeditions.ExpeditionState.decode(ledger));
             }
+            if (reader.has("arena-v1")) {
+                String arenaLedger;
+                try { arenaLedger = reader.get("arena-v1").getAsString(); }
+                catch (RuntimeException error) { arenaLedger = "blocked"; }
+                player.setArenaLedger(com.ruse.world.content.arenas.ArenaLedger.decode(arenaLedger));
+            }
             if (reader.has("shilling-rate")) {
                 player.getPointsHandler().setSHILLINGRate(reader.get("shilling-rate").getAsInt(), false);
             }
