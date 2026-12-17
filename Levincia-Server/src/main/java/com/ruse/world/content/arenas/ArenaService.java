@@ -100,6 +100,10 @@ public final class ArenaService {
         return true;
     }
     private static ChallengeArena open(Player owner, long now) {
+        if (!VaultContent.ready(owner == null)) {
+            if (owner != null) owner.sendMessage("The new arena map or mob pack is not installed on this staging server.");
+            LOG.warning("Vault staging check failed; arena not opened."); return null;
+        }
         for (int id : VALID_IDS) {
             NpcDefinition d = NpcDefinition.forId(id);
             if (d == null || !d.isAttackable() || d.getHitpoints() <= 0) {
@@ -124,7 +128,7 @@ public final class ArenaService {
     private static void startInvasion(long now) {
         nextInvasion = now + INVASION_INTERVAL;
         invasion = open(null, now);
-        if (invasion != null) World.sendMessage("@blu@[World Invasion] The Rift Colossus approaches! ::invasion join from home in the next 60 seconds.");
+        if (invasion != null) World.sendMessage("@blu@[World Invasion] " + (VaultContent.MOBS?"The Ochre Wyrm":"The Rift Colossus") + " approaches! ::invasion join from home in the next 60 seconds.");
     }
 
     public static synchronized void tick() {
