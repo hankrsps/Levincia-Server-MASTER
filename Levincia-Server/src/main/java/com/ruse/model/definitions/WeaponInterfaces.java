@@ -326,7 +326,7 @@ public final class WeaponInterfaces {
 				weaponInterface = WeaponInterface.MACE;
 			} else if (lowerName.contains("crossbow") || lowerName.contains("ballista")) {
 				weaponInterface = WeaponInterface.CROSSBOW;
-			} else if (lowerName.contains("hammers")) {
+			} else if (lowerName.contains("warhammer") || lowerName.contains("hammers")) {
 				weaponInterface = WeaponInterface.WARHAMMER;
 			} else if (lowerName.contains("shortbow")) {
 				weaponInterface = WeaponInterface.SHORTBOW;

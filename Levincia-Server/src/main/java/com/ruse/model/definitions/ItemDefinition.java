@@ -33,7 +33,7 @@ public class ItemDefinition {
     /**
      * The max amount of items that will be loaded.-+
      */
-    private static final int MAX_AMOUNT_OF_ITEMS = 24000;
+    private static final int MAX_AMOUNT_OF_ITEMS = 32000;
 
     /**
      * ItemDefinition array containing all items' definition values.
@@ -112,6 +112,8 @@ public class ItemDefinition {
                 switch (token.toLowerCase()) {
                     case "item id":
                         int id = Integer.valueOf(value);
+                        if (id < 0 || id >= definitions.length)
+                            throw new IllegalArgumentException("Item ID out of range: " + id);
                         definition = new ItemDefinition();
                         definition.id = id;
                         break;
@@ -168,8 +170,9 @@ public class ItemDefinition {
                 switch (token.toLowerCase()) {
                     case "item id":
                         int id = Integer.valueOf(value);
-                        if (id < definitions.length)
-                            definition = ItemDefinition.forId(id);
+                        if (id < 0 || id >= definitions.length || definitions[id] == null)
+                            throw new IllegalArgumentException("Item ID missing or out of range: " + id);
+                        definition = definitions[id];
                         break;
                     case "name":
                         if (definition != null)
@@ -216,7 +219,44 @@ public class ItemDefinition {
 //        } catch (IOException e) {
 //            e.printStackTrace();
 //        }
+        if (Boolean.getBoolean("levincia.armory.enabled")) registerForgeItems();
+        else for (int id=31000;id<=31011;id++)
+            if (definitions[id]!=null && definitions[id].forgeItem) definitions[id]=null;
         dumpItems();
+    }
+
+
+    // Optional staged original models: client and server must be upgraded together.
+    private boolean forgeItem;
+    private static void registerForgeItems() {
+        for (int id = 31000; id <= 31011; id++)
+            if (definitions[id] != null && !definitions[id].forgeItem)
+                throw new IllegalStateException("Armory ID occupied: " + id);
+        ItemDefinition[] next = new ItemDefinition[12];
+        next[0] = forge(31000, "Astral Vanguard helm", EquipmentType.FULL_HELMET, false, false, com.ruse.model.Skill.DEFENCE.ordinal(), 75, new double[]{0,0,0,0,0,35,35,35,35,35,0,0,0,0,4,0,0,0});
+        next[1] = forge(31001, "Astral Vanguard platebody", EquipmentType.PLATEBODY, false, false, com.ruse.model.Skill.DEFENCE.ordinal(), 75, new double[]{0,0,0,0,0,85,85,85,85,85,0,0,0,0,10,0,0,0});
+        next[2] = forge(31002, "Astral Vanguard platelegs", EquipmentType.LEGS, false, false, com.ruse.model.Skill.DEFENCE.ordinal(), 75, new double[]{0,0,0,0,0,65,65,65,65,65,0,0,0,0,8,0,0,0});
+        next[3] = forge(31003, "Astral Vanguard gauntlets", EquipmentType.GLOVES, false, false, com.ruse.model.Skill.DEFENCE.ordinal(), 75, new double[]{0,0,0,0,0,20,20,20,20,20,0,0,0,0,5,0,0,0});
+        next[4] = forge(31004, "Astral Vanguard boots", EquipmentType.BOOTS, false, false, com.ruse.model.Skill.DEFENCE.ordinal(), 75, new double[]{0,0,0,0,0,20,20,20,20,20,0,0,0,0,4,0,0,0});
+        next[5] = forge(31005, "Astral Vanguard cape", EquipmentType.CAPE, false, false, com.ruse.model.Skill.DEFENCE.ordinal(), 75, new double[]{0,0,0,0,0,25,25,25,25,25,0,0,0,0,3,0,0,0});
+        next[6] = forge(31006, "Obsidian Warden helm", EquipmentType.FULL_HELMET, false, false, com.ruse.model.Skill.DEFENCE.ordinal(), 85, new double[]{0,0,0,0,0,48,48,48,48,48,0,0,0,0,7,0,0,0});
+        next[7] = forge(31007, "Obsidian Warden platebody", EquipmentType.PLATEBODY, false, false, com.ruse.model.Skill.DEFENCE.ordinal(), 85, new double[]{0,0,0,0,0,110,110,110,110,110,0,0,0,0,14,0,0,0});
+        next[8] = forge(31008, "Obsidian Warden platelegs", EquipmentType.LEGS, false, false, com.ruse.model.Skill.DEFENCE.ordinal(), 85, new double[]{0,0,0,0,0,85,85,85,85,85,0,0,0,0,11,0,0,0});
+        next[9] = forge(31009, "Astral longsword", EquipmentType.WEAPON, true, false, com.ruse.model.Skill.ATTACK.ordinal(), 75, new double[]{85,125,40,0,0,0,0,0,0,0,0,0,0,0,120,0,0,0});
+        next[10] = forge(31010, "Rift warhammer", EquipmentType.WEAPON, true, true, com.ruse.model.Skill.ATTACK.ordinal(), 85, new double[]{15,30,160,0,0,0,0,0,0,0,0,0,0,0,150,0,0,0});
+        next[11] = forge(31011, "Stormglass staff", EquipmentType.WEAPON, true, true, com.ruse.model.Skill.MAGIC.ordinal(), 85, new double[]{0,0,0,145,0,20,0,0,35,0,0,0,0,0,0,0,0,16});
+        for (ItemDefinition d : next) definitions[d.id] = d;
+        System.out.println("Levincia: 12 staged Armory definitions registered.");
+    }
+
+    private static ItemDefinition forge(int id, String name, EquipmentType slot,
+                                      boolean weapon, boolean twoHanded, int skill, int level,
+                                      double[] bonus) {
+        ItemDefinition d = new ItemDefinition();
+        d.id=id; d.name=name; d.description="Original Levincia armory equipment.";
+        d.equipmentType=slot; d.weapon=weapon; d.isTwoHanded=twoHanded;
+        d.isEquitable=true; d.forgeItem=true; d.value=0; d.requirement[skill]=level;
+        d.bonus=bonus; return d;
     }
 
     public boolean isEquitable;
@@ -289,7 +329,7 @@ public class ItemDefinition {
      * @return definitions[id].
      */
     public static ItemDefinition forId(int id) {
-        return (id < 0 || id > definitions.length || definitions[id] == null) ? new ItemDefinition() : definitions[id];
+        return (id < 0 || id >= definitions.length || definitions[id] == null) ? new ItemDefinition() : definitions[id];
     }
 
     /**
