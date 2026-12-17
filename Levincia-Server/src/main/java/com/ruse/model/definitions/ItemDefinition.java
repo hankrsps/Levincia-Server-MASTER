@@ -220,14 +220,17 @@ public class ItemDefinition {
 //            e.printStackTrace();
 //        }
         if (Boolean.getBoolean("levincia.armory.enabled")) registerForgeItems();
+        else for (int id=31000;id<=31011;id++)
+            if (definitions[id]!=null && definitions[id].forgeItem) definitions[id]=null;
         dumpItems();
     }
 
 
     // Optional staged original models: client and server must be upgraded together.
+    private boolean forgeItem;
     private static void registerForgeItems() {
         for (int id = 31000; id <= 31011; id++)
-            if (definitions[id] != null)
+            if (definitions[id] != null && !definitions[id].forgeItem)
                 throw new IllegalStateException("Armory ID occupied: " + id);
         ItemDefinition[] next = new ItemDefinition[12];
         next[0] = forge(31000, "Astral Vanguard helm", EquipmentType.FULL_HELMET, false, false, com.ruse.model.Skill.DEFENCE.ordinal(), 75, new double[]{0,0,0,0,0,35,35,35,35,35,0,0,0,0,4,0,0,0});
@@ -252,7 +255,7 @@ public class ItemDefinition {
         ItemDefinition d = new ItemDefinition();
         d.id=id; d.name=name; d.description="Original Levincia armory equipment.";
         d.equipmentType=slot; d.weapon=weapon; d.isTwoHanded=twoHanded;
-        d.isEquitable=true; d.value=0; d.requirement[skill]=level;
+        d.isEquitable=true; d.forgeItem=true; d.value=0; d.requirement[skill]=level;
         d.bonus=bonus; return d;
     }
 
