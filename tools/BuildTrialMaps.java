@@ -1,0 +1,96 @@
+import java.io.*;
+import java.nio.file.*;
+import java.util.*;
+import java.util.zip.GZIPOutputStream;
+
+/** Run from the repository root with java tools/BuildTrialMaps.java. */
+public class BuildTrialMaps {
+    static final Path CLIP = Path.of("Levincia-Server/data/clipping");
+    static final Path CLIENT = Path.of("Levincia-Client-Master/Levincia-Client/src/main/resources/trials");
+    static final int[] FLOOR = {139,118,149,122,118,139,149,122,118,149,139,122,139,118,149,139};
+    static boolean land(int m,int a,int b) {
+        int u=Math.abs(a), v=Math.abs(b), r=u*u+v*v, d=u+v;
+        if (Math.max(u,v)<=6) return true;
+        if (Math.max(u,v)>27) return false;
+        switch(m) {
+            case 0: return d<=20 || (u<=3 || v<=3);
+            case 1: return Math.max(u,v)<=21 && (u<=3 || v<=3 || Math.min(u,v)>=10 || d<16);
+            case 2: return (r<=490 && (r>=230 || r<=100 || Math.abs(u-v)<=2));
+            case 3: return u<=4 || v<=4 || (u<=17 && v<=17 && Math.max(u,v)>=13);
+            case 4: return (u-14)*(u-14)+v*v<=120 || v<=3;
+            case 5: return r<=100 || (u-10)*(u-10)+(v-10)*(v-10)<=81;
+            case 6: return u<=5 || (v%10<=4 && u<=19);
+            case 7: return Math.max(u,v)<=18 && (u<5 || v<5 || Math.abs(u-v)<=4);
+            case 8: return Math.abs(a-5*Math.sin(b/5.0))<=6 || (v==14 && u<17);
+            case 9: return d<=14 || (d>=19 && d<=23) || u<=2 || v<=2;
+            case 10: return r<=180 || (r<=580 && (u<=2 || v<=2 || Math.abs(u-v)<=2));
+            case 11: return u<=23 && v<=18 && (v<=5 || u%9<5);
+            case 12: return Math.abs(a-6*Math.floorDiv(b+4,9))<=7 || Math.abs(a+b)<=2;
+            case 13: return u<=19 && v<=22 && (u<=3 || v<=3 || u>=16 || v%8<4);
+            case 14: return d<=24 && (u<=4 || v<=4 || Math.abs(u-v)<=5);
+            default: return u<=6 || (v<=6 && u<24) || (b>0 && u*u+(b-14)*(b-14)<115);
+        }
+    }
+    static void smart(OutputStream out,int n) throws IOException {
+        if(n>=128) out.write(128+(n>>8));
+        out.write(n);
+    }
+    static void save(int file,byte[] data) throws IOException {
+        Path path=CLIP.resolve("maps/"+file+".gz");
+        try(OutputStream out=new GZIPOutputStream(Files.newOutputStream(path))) {out.write(data);}
+        Files.copy(path,CLIENT.resolve(path.getFileName()),StandardCopyOption.REPLACE_EXISTING);
+    }
+    static void build(int m) throws IOException {
+        ByteArrayOutputStream terrain=new ByteArrayOutputStream(), objects=new ByteArrayOutputStream();
+        Map<Integer,List<Integer>> groups=new TreeMap<>();
+        for(int z=0;z<4;z++) for(int x=0;x<64;x++) for(int y=0;y<64;y++) {
+            int a=x-32,b=y-32,u=Math.abs(a),v=Math.abs(b);
+            boolean floor=z==0 && land(m,a,b);
+            if(z==0) {
+                boolean line=(u==0 || v==0 || u+v==6 || (u+v>12 && (u+v+m)%9==0));
+                int tile=!floor?122:line?(FLOOR[m]==149?139:149):FLOOR[m];
+                terrain.write(81+tile);
+                if(floor && ((u==5 && v==5) || (u+v>12 && (x*13+y*7+m)%53==0 &&
+                        !land(m,a+Integer.signum(a),b+Integer.signum(b))))) {
+                    int id=new int[]{711,712,713,724,2440,2441}[(m+u+v)%6];
+                    groups.computeIfAbsent(id,k->new ArrayList<>()).add(x*64+y);
+                }
+            }
+            if(!floor) terrain.write(50);
+            terrain.write(1);
+            terrain.write(z>0?30:floor?32:6);
+        }
+        int prev=-1;
+        for(var g:groups.entrySet()) {
+            smart(objects,g.getKey()-prev); prev=g.getKey();
+            int pos=0;
+            for(int p:g.getValue()) { smart(objects,p-pos+1); objects.write(40); pos=p; }
+            objects.write(0);
+        }
+        objects.write(0);
+        save(6900+2*m,terrain.toByteArray()); save(6901+2*m,objects.toByteArray());
+    }
+    public static void main(String[] args) throws Exception {
+        Files.createDirectories(CLIENT);
+        Path index=CLIP.resolve("map_index");
+        Map<Integer,Integer> ids=new LinkedHashMap<>();
+        try(DataInputStream in=new DataInputStream(Files.newInputStream(index))) {
+            int count=in.readUnsignedShort();
+            for(int i=0;i<count;i++) ids.put(in.readUnsignedShort(),in.readInt());
+            if(ids.size()!=count || in.read()!=-1) throw new IOException("Unexpected map index");
+        }
+        for(int i=0;i<16;i++) {
+            int terrain=6900+i*2, pair=(terrain<<16)|(terrain+1);
+            if(ids.getOrDefault(28010+i,pair)!=pair) throw new IOException("Region occupied");
+            for(var e:ids.entrySet()) if(e.getKey()!=28010+i)
+                for(int f:new int[]{e.getValue()>>>16,e.getValue()&65535})
+                    if(f==terrain || f==terrain+1) throw new IOException("Map file occupied: "+f);
+            ids.put(28010+i,pair);
+        }
+        for(int i=0;i<16;i++) build(i);
+        try(DataOutputStream out=new DataOutputStream(Files.newOutputStream(index))) {
+            out.writeShort(ids.size());
+            for(var e:ids.entrySet()) {out.writeShort(e.getKey()); out.writeInt(e.getValue());}
+        }
+    }
+}

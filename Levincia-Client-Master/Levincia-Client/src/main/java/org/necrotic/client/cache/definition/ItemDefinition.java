@@ -338,8 +338,17 @@ public final class ItemDefinition {
 			return itemDef;
 		}
 		itemDef = new ItemDefinition();
-
-		                if (id >= 22635 && id <= 22638) {
+        if (id >= 22639 && id <= 22654) {
+            itemDef.copyItem(1601);
+            itemDef.id = id;
+            itemDef.name = TrialRelics.NAMES[id-22639];
+            itemDef.description = "Trade five matching relics at home with ::relics.".getBytes();
+            itemDef.stackable = true;
+            itemDef.actions = new String[]{null,null,null,null,"Drop"};
+            map.put(id,itemDef);
+            return itemDef;
+        }
+        if (id >= 22635 && id <= 22638) {
             int index = id - 22635;
             itemDef.copyItem(new int[]{1963,1615,1601,1603}[index]);
             itemDef.id = id;
@@ -5803,6 +5812,7 @@ if (id > streamIndices.length) {
 
 
 	public static Sprite getSprite(int i, int j, int k) {
+        if (i >= 22639 && i <= 22654) return TrialRelics.icon(i-22639,j,k);
 		if (k == 0) {
 			Sprite sprite = (Sprite) mruNodes1.insertFromCache(i);
 
@@ -6097,6 +6107,7 @@ if (id > streamIndices.length) {
 	public static HashMap<Integer, Sprite> spriteCacheEffectTimers = new HashMap<>();
 
 	public static Sprite getSprite(int i, int j, int k, double zoom, boolean effectTimers) {
+        if (i >= 22639 && i <= 22654) return TrialRelics.icon(i-22639,j,k);
 		if (k == 0 && zoom != -1) {
 			Sprite sprite = (Sprite) mruNodes1.insertFromCache(i);
 

@@ -289919,3 +289919,163 @@ Noted: false
 Double-handed: false
 Is Weapon: false
 finish
+
+Item Id: 22639
+Name: Cinder seal
+Examine: Trade five matching relics at home with ::relics.
+Value: 0
+Stackable: true
+Noted: false
+Double-handed: false
+Is Weapon: false
+finish
+
+Item Id: 22640
+Name: Thorn clasp
+Examine: Trade five matching relics at home with ::relics.
+Value: 0
+Stackable: true
+Noted: false
+Double-handed: false
+Is Weapon: false
+finish
+
+Item Id: 22641
+Name: Hollow eye
+Examine: Trade five matching relics at home with ::relics.
+Value: 0
+Stackable: true
+Noted: false
+Double-handed: false
+Is Weapon: false
+finish
+
+Item Id: 22642
+Name: Compass rose
+Examine: Trade five matching relics at home with ::relics.
+Value: 0
+Stackable: true
+Noted: false
+Double-handed: false
+Is Weapon: false
+finish
+
+Item Id: 22643
+Name: Tide pearl
+Examine: Trade five matching relics at home with ::relics.
+Value: 0
+Stackable: true
+Noted: false
+Double-handed: false
+Is Weapon: false
+finish
+
+Item Id: 22644
+Name: Dewdrop
+Examine: Trade five matching relics at home with ::relics.
+Value: 0
+Stackable: true
+Noted: false
+Double-handed: false
+Is Weapon: false
+finish
+
+Item Id: 22645
+Name: Lantern wick
+Examine: Trade five matching relics at home with ::relics.
+Value: 0
+Stackable: true
+Noted: false
+Double-handed: false
+Is Weapon: false
+finish
+
+Item Id: 22646
+Name: Slate prism
+Examine: Trade five matching relics at home with ::relics.
+Value: 0
+Stackable: true
+Noted: false
+Double-handed: false
+Is Weapon: false
+finish
+
+Item Id: 22647
+Name: Reed knot
+Examine: Trade five matching relics at home with ::relics.
+Value: 0
+Stackable: true
+Noted: false
+Double-handed: false
+Is Weapon: false
+finish
+
+Item Id: 22648
+Name: Glass petal
+Examine: Trade five matching relics at home with ::relics.
+Value: 0
+Stackable: true
+Noted: false
+Double-handed: false
+Is Weapon: false
+finish
+
+Item Id: 22649
+Name: Dawn disc
+Examine: Trade five matching relics at home with ::relics.
+Value: 0
+Stackable: true
+Noted: false
+Double-handed: false
+Is Weapon: false
+finish
+
+Item Id: 22650
+Name: Salt star
+Examine: Trade five matching relics at home with ::relics.
+Value: 0
+Stackable: true
+Noted: false
+Double-handed: false
+Is Weapon: false
+finish
+
+Item Id: 22651
+Name: Ember coil
+Examine: Trade five matching relics at home with ::relics.
+Value: 0
+Stackable: true
+Noted: false
+Double-handed: false
+Is Weapon: false
+finish
+
+Item Id: 22652
+Name: Night quill
+Examine: Trade five matching relics at home with ::relics.
+Value: 0
+Stackable: true
+Noted: false
+Double-handed: false
+Is Weapon: false
+finish
+
+Item Id: 22653
+Name: Prism heart
+Examine: Trade five matching relics at home with ::relics.
+Value: 0
+Stackable: true
+Noted: false
+Double-handed: false
+Is Weapon: false
+finish
+
+Item Id: 22654
+Name: Cathedral bell
+Examine: Trade five matching relics at home with ::relics.
+Value: 0
+Stackable: true
+Noted: false
+Double-handed: false
+Is Weapon: false
+finish

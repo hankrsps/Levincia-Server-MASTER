@@ -15,7 +15,7 @@ Rift contracts run independently of ordinary assignments and streaks.
 Ordinary Slayer filters blocked and unavailable targets before selection, avoids immediate repeats when possible,
 and gives favourites 1.5 times the normal selection weight.
 
-Maps combine existing terrain chunks. Guardian appearances and the sigil reuse existing models.
+Each arena has its own terrain and object files. Guardian appearances and the original sigil reuse existing models.
 The archive contains full replacement source and definition files. Merge any divergent edits before use.
 Account saves are excluded. The standalone test in Levincia-Server/test/RiftSmoke.java runs with the server
 module classpath and Levincia-Server as its working directory.
@@ -28,7 +28,7 @@ Dawn fruit heals up to 50 with ::fruit once every six seconds while hurt inside 
 The original progression teleports remain available through the existing interfaces.
 
 Use ::road after First Light. Clear Salt Flats, Coal Steps and Night Library in sequence.
-Defeat two guardians per zone. The last zone can be repeated.
+Defeat three guardians per zone. The last zone can be repeated.
 
 Use ::prism to fight two Prism Eaters. Leave the marked tile before each pulse.
 Keep the first aura in your inventory during the second run to receive the other.
@@ -36,7 +36,7 @@ At home use ::aura spring for 30 healing every 20 ticks, ::aura scholar for 25% 
 trial completion Slayer XP or ::aura off. The chosen aura must stay in your inventory.
 
 After Night Library use ::cathedral for the solo Sunken Cathedral raid.
-Defeat the Bell Keeper, Tide Collector and Drowned Sun. Stand east of the starting tile
+Defeat the Bell Keeper, Tide Collector and Drowned Sun, each accompanied by two guards. Stand east of the starting tile
 after the first boss and west after the second before the bell rings.
 A clear awards 8 sigils, 5,000 base Slayer XP and a crown shard. Trade three shards with ::crown.
 Use ::rift leave to forfeit any arena.
@@ -44,3 +44,38 @@ Use ::rift leave to forfeit any arena.
 To run the map smoke test after compiling, from Levincia-Server run
 javac -proc:none -cp target/classes -d target/classes test/RiftSmoke.java
 then mvn -f rift-test-pom.xml exec:java with JDK 11.
+
+## Relics and groups
+
+Every combat kill puts the arena relic in your inventory, or in your bank if your inventory is full.
+Compass Run and Split Tide award a relic on completion. Use ::relics at home to trade all complete
+sets of five matching relics. Cathedral bells pay five Slayer points per set. Other sets pay one.
+Starter waves spawn up to three monsters according to the remaining kill count. Rift contracts
+and Road arenas each spawn three. Prism Hunt spawns both Prism Eaters together.
+If a phase already has enough kills but still owes a reward, ::starterzone claims it at home.
+
+| Arena | Relic |
+| --- | --- |
+| Cinder Court | Cinder seal |
+| Thorn Maze | Thorn clasp |
+| Hollow Keep | Hollow eye |
+| Compass Run | Compass rose |
+| Split Tide | Tide pearl |
+| Dew Orchard | Dewdrop |
+| Lantern Row | Lantern wick |
+| Slate Quarry | Slate prism |
+| Reed Crossing | Reed knot |
+| Glass Garden | Glass petal |
+| First Light | Dawn disc |
+| Salt Flats | Salt star |
+| Coal Steps | Ember coil |
+| Night Library | Night quill |
+| Prism Hunt | Prism heart |
+| Sunken Cathedral | Cathedral bell |
+
+Regenerate maps from the repository root with JDK 11 using java tools/BuildTrialMaps.java.
+The generator updates the clipping index and writes matching server and client files.
+Compile both modules while the local game is stopped. Restart both together.
+To check client icons and map resources, compile tools/TrialClientSmoke.java with the client
+target/classes directory as both classpath and output, then use the same classpath to run
+org.necrotic.client.cache.definition.TrialClientSmoke.
