@@ -65,6 +65,19 @@ public class Model extends Animable {
 	public static final File raw = new File(Signlink.getCacheDirectory() + "data" + File.separator + "raw" + File.separator);
 
 	public static byte[] getData(final int model) {
+        // Trial Forge is packaged with the client independently of the legacy cache index.
+        if (model >= 110000 && model < 110160) {
+            byte[] cached = mapRS2.get(model);
+            if (cached != null) return cached;
+            try (java.io.InputStream in = Model.class.getResourceAsStream("/forge/" + model + ".dat")) {
+                if (in == null) throw new java.io.IOException("Missing resource");
+                byte[] bytes = in.readAllBytes();
+                load(bytes, model);
+                return bytes;
+            } catch (java.io.IOException e) {
+                throw new IllegalStateException("Unable to load Trial Forge model " + model, e);
+            }
+        }
 		if (raw.exists()) {
 			final String rawDat = raw.getAbsolutePath() + File.separator + model + ".dat";
 			if (new File(rawDat).exists()) {

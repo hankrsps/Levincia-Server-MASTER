@@ -41,6 +41,47 @@ public final class RiftTrials extends MapInstance {
         else p.depositItemBank(new com.ruse.model.Item(id,count));
     }
 
+    private static final List<String> PARTS = List.of("helm","cuirass","greaves","mantle");
+    private static final String[] SETS = {"Dewcap","Lamplight","Slateback","Reedveil","Glasswing","Dawnwatch","Saltbound","Emberhorn","Nightfall","Prismatic","Ashbound","Briar","Hollow","Belltower","Undertow","Eclipsed","Wayfinder","Whitecap"};
+    private static final int[] SOURCES = {5,6,7,8,9,10,11,12,13,14,0,1,2,15,15,15,3,4};
+
+    private static void gearDrop(Player p, int set) {
+        java.util.concurrent.ThreadLocalRandom random = java.util.concurrent.ThreadLocalRandom.current();
+        if (set < 13 && random.nextInt(4) != 0) return;
+        int part = random.nextInt(4);
+        grant(p,22700 + set*4 + part,1);
+        p.sendMessage("Gear drop: " + SETS[set] + " " + PARTS.get(part) + ". Set " + (set+1) + " at ::forge.");
+    }
+
+    private static void forge(Player p, String[] args) {
+        if (args.length < 2 || !args[1].matches("([1-9]|1[0-8])")) {
+            p.sendMessage("::forge <set> <helm|cuirass|greaves|mantle>  Example: ::forge 1 helm");
+            for (int i=0; i<SETS.length; i+=3)
+                p.sendMessage((i+1)+" "+SETS[i]+" | "+(i+2)+" "+SETS[i+1]+" | "+(i+3)+" "+SETS[i+2]);
+            return;
+        }
+        int set = Integer.parseInt(args[1])-1;
+        boolean starter = set < 6;
+        if (starter && !p.getZonesComplete()[set]) {
+            p.sendMessage("Complete this starter phase before forging its equipment.");
+            return;
+        }
+        int currency = starter ? SIGIL : RELIC + SOURCES[set];
+        int cost = starter ? 3 : set >= 13 && set <= 15 ? 9 : 4;
+        int part = args.length > 2 ? PARTS.indexOf(args[2]) : -1;
+        if (part < 0 || p.getInventory().getAmount(currency) < cost) {
+            p.sendMessage(SETS[set]+" costs "+cost+(starter ? " Rift sigils" : " relics from "+NAMES[SOURCES[set]])+" per piece.");
+            p.sendMessage("Choose helm, cuirass, greaves or mantle. Example: ::forge "+(set+1)+" helm");
+            return;
+        }
+        if (p.getInventory().getFreeSlots() == 0) {
+            p.sendMessage("Free one inventory slot for the equipment.");
+            return;
+        }
+        p.getInventory().delete(currency,cost);
+        grant(p,22700 + set*4 + part,1);
+        p.sendMessage("Forged "+SETS[set]+" "+PARTS.get(part)+".");
+    }
     private static boolean active(Player p, int item) {
         return p.getTrialAura() == item && p.getInventory().contains(item);
     }
@@ -82,7 +123,7 @@ public final class RiftTrials extends MapInstance {
             return true;
         }
         int route = journey(p,cmd);
-        if (route == -1 && !List.of("rift","aura","crown","relics").contains(cmd)) return false;
+        if (route == -1 && !List.of("rift","aura","crown","relics","forge").contains(cmd)) return false;
         if (route == -2) {
             p.sendMessage("Finish ::starterzone, then all three ::road zones to unlock ::cathedral.");
             return true;
@@ -106,6 +147,7 @@ public final class RiftTrials extends MapInstance {
                 return true;
             }
         }
+        if ("forge".equals(cmd)) { forge(p,args); return true; }
         if ("relics".equals(cmd)) {
             int points = 0;
             for (int id=RELIC; id<RELIC+NAMES.length; id++) {
@@ -255,7 +297,10 @@ public final class RiftTrials extends MapInstance {
     }
 
     private void reward(Player p) {
-        if (mode == 3 || mode == 4) grant(p,RELIC+mode,1);
+        if (mode == 3 || mode == 4) {
+            grant(p,RELIC+mode,1);
+            gearDrop(p,mode+13);
+        }
         int xp = mode < 3 ? 500*(mode+1) : mode == 15 ? 5000 : mode >= 11 ? 1000 : 0;
         if (xp > 0) p.getSkillManager().addExperience(Skill.SLAYER,active(p,22637) ? xp*5/4 : xp);
         if (mode >= 5 && mode <= 10) {
@@ -302,6 +347,7 @@ public final class RiftTrials extends MapInstance {
             World.deregister(npc);
             // Trial NPCs bypass global loot. Award each death once, including simultaneous kills.
             grant(p,RELIC+mode,1);
+            gearDrop(p,npc.getId()-14480);
             if (mode>=5 && mode<=10) {
                 int phase = mode-5;
                 ZoneData.Monsters zone = ZoneData.Monsters.values()[phase];

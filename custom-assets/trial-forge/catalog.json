@@ -1,0 +1,82 @@
+[
+  {
+    "name": "Dewcap",
+    "npc": 14480,
+    "faces": 1976
+  },
+  {
+    "name": "Lamplight",
+    "npc": 14481,
+    "faces": 1654
+  },
+  {
+    "name": "Slateback",
+    "npc": 14482,
+    "faces": 2012
+  },
+  {
+    "name": "Reedveil",
+    "npc": 14483,
+    "faces": 1886
+  },
+  {
+    "name": "Glasswing",
+    "npc": 14484,
+    "faces": 1664
+  },
+  {
+    "name": "Dawnwatch",
+    "npc": 14485,
+    "faces": 1978
+  },
+  {
+    "name": "Saltbound",
+    "npc": 14486,
+    "faces": 2000
+  },
+  {
+    "name": "Emberhorn",
+    "npc": 14487,
+    "faces": 1666
+  },
+  {
+    "name": "Nightfall",
+    "npc": 14488,
+    "faces": 1832
+  },
+  {
+    "name": "Prismatic",
+    "npc": 14489,
+    "faces": 1968
+  },
+  {
+    "name": "Ashbound",
+    "npc": 14490,
+    "faces": 1604
+  },
+  {
+    "name": "Briar",
+    "npc": 14491,
+    "faces": 1854
+  },
+  {
+    "name": "Hollow",
+    "npc": 14492,
+    "faces": 1800
+  },
+  {
+    "name": "Belltower",
+    "npc": 14493,
+    "faces": 1986
+  },
+  {
+    "name": "Undertow",
+    "npc": 14494,
+    "faces": 1952
+  },
+  {
+    "name": "Eclipsed",
+    "npc": 14495,
+    "faces": 2264
+  }
+]

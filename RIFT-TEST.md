@@ -1,4 +1,4 @@
-﻿# Rift Trials local playtest
+# Rift Trials local playtest
 
 Compile both modules with JDK 11. Restart the server and client together. Use the local profile.
 At home, dismiss companions and type ::rift. Each trial is a private instance.
@@ -15,7 +15,7 @@ Rift contracts run independently of ordinary assignments and streaks.
 Ordinary Slayer filters blocked and unavailable targets before selection, avoids immediate repeats when possible,
 and gives favourites 1.5 times the normal selection weight.
 
-Each arena has its own terrain and object files. Guardian appearances and the original sigil reuse existing models.
+Each arena has its own terrain and object files. The 16 enemies use original Blender models. See [Trial Forge](custom-assets/trial-forge/README.md) for matching equipment, drops and the ::forge command.
 The archive contains full replacement source and definition files. Merge any divergent edits before use.
 Account saves are excluded. The standalone test in Levincia-Server/test/RiftSmoke.java runs with the server
 module classpath and Levincia-Server as its working directory.

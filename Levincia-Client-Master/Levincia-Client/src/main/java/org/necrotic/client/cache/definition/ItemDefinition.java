@@ -338,6 +338,28 @@ public final class ItemDefinition {
 			return itemDef;
 		}
 		itemDef = new ItemDefinition();
+        if (id >= 22700 && id < 22772) {
+            int index = id - 22700;
+            int slot = index % 4;
+            itemDef.setDefaults();
+            itemDef.id = id;
+            itemDef.name = new String[]{"Dewcap","Lamplight","Slateback","Reedveil","Glasswing","Dawnwatch","Saltbound","Emberhorn","Nightfall","Prismatic","Ashbound","Briar","Hollow","Belltower","Undertow","Eclipsed","Wayfinder","Whitecap"}[index/4]
+                    + new String[]{" helm"," cuirass"," greaves"," mantle"}[slot];
+            itemDef.description = ("A piece of the " + itemDef.name.split(" ")[0] + " set.").getBytes();
+            itemDef.maleEquip1 = itemDef.femaleEquip1 = 110016 + index;
+            itemDef.modelID = 110088 + index;
+            // Framing measured with the 32-pixel inventory renderer. Leave room for outlines.
+            int set = index / 4;
+            int capeZoom = new int[]{2900,2800,2700,2800,3700,3500,2700,2800,2900,
+                    3500,2800,2800,2900,2700,3500,3500,3700,3500}[set];
+            itemDef.modelZoom = new int[]{1650,1850,2250,capeZoom+200}[slot];
+            itemDef.modelOffsetY = new int[]{-25,-30,-45,-45}[slot];
+            itemDef.rotationY = 160;
+            itemDef.rotationX = slot == 3 ? 1160 : 176;
+            itemDef.actions = new String[]{null,"Wear",null,null,"Drop"};
+            map.put(id,itemDef);
+            return itemDef;
+        }
         if (id >= 22639 && id <= 22654) {
             itemDef.copyItem(1601);
             itemDef.id = id;

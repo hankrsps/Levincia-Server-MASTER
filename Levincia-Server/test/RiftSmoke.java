@@ -7,6 +7,11 @@ public class RiftSmoke {
         ItemDefinition.init();
         NpcDefinition.parseNpcs().load();
         for (int id=22634; id<=22654; id++) if (!ItemDefinition.forId(id).isStackable()) throw new AssertionError("Sigil");
+        for (int id=22700; id<22772; id++) {
+            var gear=ItemDefinition.forId(id);
+            if (!gear.isEquitable || gear.isStackable() || gear.getEquipmentSlot()!=new int[]{0,4,7,1}[(id-22700)%4])
+                throw new AssertionError("Gear slot "+id);
+        }
         for (int i=14480; i<=14495; i++) System.out.println(NpcDefinition.forId(i).getName());
         GameObjectDefinition.init();
         RegionManager.initialise();
