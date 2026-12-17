@@ -239,7 +239,11 @@ public class PlayerSaving {
 			object.addProperty("mini-lucifer", new Boolean(player.getMiniLucifer()));
 			object.addProperty("dark-supreme", new Boolean(player.getDarkSupreme()));
 			object.addProperty("event-points", new Integer(player.getPointsHandler().getEventPoints()));
-			object.addProperty("boss-points", new Integer(player.getPointsHandler().getBossPoints()));
+			// Snapshot the bonus claim and its balance together, not as separate saves.
+            synchronized (player.getExpedition()) {
+                object.addProperty("boss-points", player.getPointsHandler().getBossPoints());
+                object.addProperty("expedition-v1", player.getExpedition().encode());
+            }
 			object.addProperty("shilling-rate", new Integer(player.getPointsHandler().getSHILLINGRate()));
 
 
