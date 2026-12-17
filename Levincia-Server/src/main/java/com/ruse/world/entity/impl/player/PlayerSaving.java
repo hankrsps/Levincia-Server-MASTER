@@ -447,6 +447,12 @@ public class PlayerSaving {
 
 			object.add("starter-task-amount", builder.toJsonTree(player.getStarterTasks().getAmountRemaining()));
 			object.add("starter-task-completed", builder.toJsonTree(player.getStarterTasks().getCompleted()));
+            object.addProperty("RoadKills", player.getRoadKills());
+            object.addProperty("EclipsePerk", player.getEclipsePerk());
+            object.addProperty("EclipseMarks", player.getEclipseMarks());
+            object.addProperty("EclipseUnlocks", player.getEclipseUnlocks());
+            object.addProperty("EclipseDay", player.getEclipseDay());
+            object.addProperty("EclipseStreak", player.getEclipseStreak());
 			object.addProperty("road-stage", player.getRoadStage());
             object.addProperty("trial-aura", player.getTrialAura());
             object.add("progression-zones", builder.toJsonTree(player.getProgressionZones()));

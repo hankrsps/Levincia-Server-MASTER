@@ -410,7 +410,7 @@ public final class OnDemandFetcher extends OnDemandFetcherParent implements Runn
 		int mapCount2;
 		int mapCount3;
 		int regionId = (regionX << 8) + regionY;
-        if (regionId >= 28010 && regionId < 28026)
+        if (regionId >= 28010 && regionId < 28030)
             return 6900 + (regionId-28010)*2 + landscapeOrObject;
         for (int j1 = 0; j1 < mapIndices1.length; j1++) {
 			if (mapIndices1[j1] == regionId) {
@@ -726,7 +726,7 @@ public final class OnDemandFetcher extends OnDemandFetcherParent implements Runn
 					&& clientInstance.decompressors.length > 4
 					&& clientInstance.decompressors[4] != null) {
                 byte[] localMap;
-                if (fileID >= 6900 && fileID < 6932) {
+                if (fileID >= 6900 && fileID < 6940) {
                     try (InputStream in = OnDemandFetcher.class.getResourceAsStream("/trials/" + fileID + ".gz")) {
                         if (in == null) throw new IOException("Missing trial map " + fileID);
                         localMap = in.readAllBytes();

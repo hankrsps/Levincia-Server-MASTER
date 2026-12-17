@@ -42,6 +42,23 @@ public final class MobDefinition {
 			return definition;
 		}
 		definition = new MobDefinition();
+        if (id>=14470 && id<=14473) {
+            int index=id-14470;
+            definition.id=id;
+            definition.name=new String[]{"Rimehart","Kiln Mother","Atlas of Thorns","The Clockless King"}[index];
+            definition.description="A sovereign of the Eclipse.".getBytes();
+            definition.npcModels=new int[]{110160+index};
+            definition.standAnimation=808;
+            definition.walkAnimation=819;
+            definition.scaleXZ=definition.scaleY=140+index*9;
+            definition.combatLevel=260+index*79;
+            definition.npcSizeInSquares=1;
+            definition.actions=new String[]{null,"Attack",null,null,null};
+            definition.drawYellowDotOnMap=true;
+            definition.degreesToTurn=32;
+            map.put(id,definition);
+            return definition;
+        }
         if ((id >= 14480 && id <= 14489) || (id >= 14493 && id <= 14495)) {
             int index = id - (id >= 14493 ? 14483 : 14480);
             definition.id = id;

@@ -338,6 +338,35 @@ public final class ItemDefinition {
 			return itemDef;
 		}
 		itemDef = new ItemDefinition();
+        if (id>=22800 && id<=22831) {
+            int k=id-22800;
+            itemDef.setDefaults();
+            itemDef.id=id;
+            itemDef.name=new String[]{"Mosslight mystery box","Cinderfall mystery box","Moonwake mystery box","Stormglass mystery box","Starveil mystery box","Solstice mystery box","Rimehart helm","Rimehart mantle","Kiln Mother helm","Kiln Mother mantle","Atlas of Thorns helm","Atlas of Thorns mantle","The Clockless King helm","The Clockless King mantle","Mosslight helm","Mosslight mantle","Mosslight pendant","Cinderfall helm","Cinderfall mantle","Cinderfall pendant","Moonwake helm","Moonwake mantle","Moonwake pendant","Stormglass helm","Stormglass mantle","Stormglass pendant","Starveil helm","Starveil mantle","Starveil pendant","Solstice helm","Solstice mantle","Solstice pendant"}[k];
+            if(k<6){
+                itemDef.modelID=110164+k;
+                itemDef.stackable=true;
+                itemDef.modelZoom=1550;
+                itemDef.modelOffsetY=-10;
+                itemDef.rotationY=204;
+                itemDef.rotationX=146;
+                itemDef.actions=new String[]{"Open",null,null,null,"Drop"};
+                itemDef.description="Open for one themed item.".getBytes();
+            }else{
+                int piece=k-6;
+                int slot=piece<8?piece%2:(piece-8)%3;
+                itemDef.modelID=110196+piece;
+                itemDef.maleEquip1=itemDef.femaleEquip1=110170+piece;
+                itemDef.modelZoom=new int[]{1650,3950,1100}[slot];
+                itemDef.modelOffsetY=new int[]{-25,-45,-12}[slot];
+                itemDef.rotationY=160;
+                itemDef.rotationX=slot==1?1160:176;
+                itemDef.actions=new String[]{null,"Wear",null,null,"Drop"};
+                itemDef.description="A treasure of the Eclipse.".getBytes();
+            }
+            map.put(id,itemDef);
+            return itemDef;
+        }
         if (id >= 22700 && id < 22772) {
             int index = id - 22700;
             int slot = index % 4;

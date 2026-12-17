@@ -35,7 +35,7 @@ public final class RiftTrials extends MapInstance {
     private int remaining;
     private int wave, intermission, lastFruit = -20;
 
-    private static void grant(Player p, int id, int count) {
+    static void grant(Player p, int id, int count) {
         if (p.getInventory().getFreeSlots() > 0 || p.getInventory().contains(id))
             p.getInventory().add(id,count);
         else p.depositItemBank(new com.ruse.model.Item(id,count));
@@ -47,7 +47,7 @@ public final class RiftTrials extends MapInstance {
 
     private static void gearDrop(Player p, int set) {
         java.util.concurrent.ThreadLocalRandom random = java.util.concurrent.ThreadLocalRandom.current();
-        if (set < 13 && random.nextInt(4) != 0) return;
+        if (set < 13 && random.nextInt(12) != 0) return;
         int part = random.nextInt(4);
         grant(p,22700 + set*4 + part,1);
         p.sendMessage("Gear drop: " + SETS[set] + " " + PARTS.get(part) + ". Set " + (set+1) + " at ::forge.");
@@ -106,6 +106,7 @@ public final class RiftTrials extends MapInstance {
 
     public static boolean command(Player p, String[] args) {
         if (args.length == 0) return false;
+        if (EclipseRewards.command(p,args) || EclipseBoss.command(p,args)) return true;
         String cmd = args[0];
         String action = args.length > 1 ? args[1] : "";
         if ("fruit".equals(cmd)) {
@@ -202,6 +203,8 @@ public final class RiftTrials extends MapInstance {
                 trial.remaining = Math.max(1, ZoneData.Monsters.values()[phase].getAmountToKill()
                         - p.getProgressionZones()[phase]);
             }
+            if (mode >= 11 && mode <= 13)
+                trial.remaining = roadGoal(mode) - Math.min(roadGoal(mode)-1,p.getRoadKills());
             trial.initialise();
             p.getCombatBuilder().reset(true);
             p.getSkillManager().stopSkilling();
@@ -248,12 +251,26 @@ public final class RiftTrials extends MapInstance {
 
     @Override public boolean isMultiArea(com.ruse.world.entity.impl.Character character) { return true; }
 
+    static int roadGoal(int mode) { return 175+(mode-11)*25; }
+
+    // Pick a spread of reachable tiles near the arena centre. No stacked spawns.
+    static List<int[]> formation(int count) {
+        List<int[]> cells = new java.util.ArrayList<>();
+        for (int i=-6;i<=6;i+=2) for (int j=-6;j<=6;j+=2) {
+            if ((i==0 && j==0) || (Math.abs(i)==6 && Math.abs(j)==6)) continue;
+            cells.add(new int[]{i,j});
+        }
+        java.util.Collections.shuffle(cells);
+        return cells.subList(0,count);
+    }
+
     @Override public void createNpcs() {
         if (mode == 3 || mode == 4) return;
-        int count = mode >= 5 && mode <= 10 ? Math.min(3,remaining) : mode == 14 ? 2 : 3;
+        int count = mode < 3 ? 25 : mode < 14 ? Math.min(25,remaining) : mode == 14 ? 2 : 3;
+        List<int[]> cells = mode >= 14 ? java.util.Arrays.asList(SPAWNS) : formation(count);
         for (int slot=0; slot<count; slot++) {
             int id = mode < 3 ? 14490+mode : mode == 15 ? (slot == 0 ? 14493+wave : 14480+wave) : 14480+mode-5;
-            NPC npc = new NPC(id,toPosition(x+SPAWNS[slot][0],y+SPAWNS[slot][1]),false) {
+            NPC npc = new NPC(id,toPosition(x+cells.get(slot)[0],y+cells.get(slot)[1]),false) {
                 @Override public void appendDeath() {
                     if (isDying()) return;
                     setDying(true);
@@ -268,11 +285,11 @@ public final class RiftTrials extends MapInstance {
     }
 
     private void begin(Player p) {
-        if (mode < 3) p.sendMessage("Slay all three guardians to earn Slayer XP and sigils.");
+        if (mode < 3) p.sendMessage("Slay all 25 guardians to earn Slayer XP and sigils.");
         else if (mode >= 5 && mode <= 10) p.sendMessage("Clear each group. Use ::fruit to heal. Progress saves after every kill.");
         else if (mode == 15) p.sendMessage("Defeat three keepers and their guards. Follow the bell between fights or lose the raid.");
         else if (mode == 14) p.sendMessage("Defeat the Prism Eater twice. Dodge each pulse by moving off its marked tile.");
-        else if (mode >= 11) p.sendMessage("Defeat three guardians to clear this zone.");
+        else if (mode >= 11) p.sendMessage(remaining+" kills left. Each wave has up to 25 guardians.");
         else if (mode == 3) p.sendMessage("Cross all four lines in 30 seconds. Move two tiles north first.");
         else p.sendMessage("Survive six tides. Stand EAST of your starting tile in six seconds.");
         TaskManager.submit(new Task(1, false) {
@@ -283,7 +300,7 @@ public final class RiftTrials extends MapInstance {
                     stop();
                     return;
                 }
-                if (++ticks > (mode == 3 ? 50 : mode == 15 ? 1500 : 750)) {
+                if (++ticks > (mode == 3 ? 50 : mode == 15 ? 2200 : 6000)) {
                     p.sendMessage("Time expired.");
                     remove(p,true);
                     stop();
@@ -301,7 +318,9 @@ public final class RiftTrials extends MapInstance {
             grant(p,RELIC+mode,1);
             gearDrop(p,mode+13);
         }
+        EclipseRewards.clear(p,mode);
         int xp = mode < 3 ? 500*(mode+1) : mode == 15 ? 5000 : mode >= 11 ? 1000 : 0;
+        if (p.getEclipsePerk()==2) xp += xp/5;
         if (xp > 0) p.getSkillManager().addExperience(Skill.SLAYER,active(p,22637) ? xp*5/4 : xp);
         if (mode >= 5 && mode <= 10) {
             p.sendMessage("Return with ::starterzone. Dawn fruit restores 50 health with ::fruit.");
@@ -348,6 +367,14 @@ public final class RiftTrials extends MapInstance {
             // Trial NPCs bypass global loot. Award each death once, including simultaneous kills.
             grant(p,RELIC+mode,1);
             gearDrop(p,npc.getId()-14480);
+            if (p.getEclipsePerk()==1) p.heal(12);
+            if (p.getEclipsePerk()==3 && java.util.concurrent.ThreadLocalRandom.current().nextInt(10)==0)
+                grant(p,RELIC+mode,1);
+            if (mode>=11 && mode<=13) {
+                remaining--;
+                p.setRoadKills(remaining==0?0:roadGoal(mode)-remaining);
+                if (remaining%10==0) p.sendMessage(remaining+" kills left in "+NAMES[mode]+".");
+            }
             if (mode>=5 && mode<=10) {
                 int phase = mode-5;
                 ZoneData.Monsters zone = ZoneData.Monsters.values()[phase];
@@ -362,6 +389,7 @@ public final class RiftTrials extends MapInstance {
             }
         }
         if (guardians.isEmpty()) {
+            if (mode >= 5 && mode <= 13) EclipseRewards.wave(p,mode);
             wave++;
             if (mode == 15 ? wave == 3 : remaining == 0) return true;
             p.getCombatBuilder().reset(true);

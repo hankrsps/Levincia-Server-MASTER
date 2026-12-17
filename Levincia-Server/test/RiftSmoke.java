@@ -26,10 +26,10 @@ public class RiftSmoke {
             System.out.println("Trial " + i + " entry " + spawn);
             var remaining = RiftTrials.class.getDeclaredField("remaining");
             remaining.setAccessible(true);
-            remaining.setInt(trial, 3);
+            remaining.setInt(trial, 25);
             int initial = com.ruse.world.World.getNpcs().size();
             trial.createNpcs();
-            int expected = i==3 || i==4 ? 0 : i==14 ? 2 : 3;
+            int expected = i==3 || i==4 ? 0 : i==14 ? 2 : i==15 ? 3 : 25;
             if (com.ruse.world.World.getNpcs().size()!=initial+expected) throw new AssertionError("Spawn count "+i);
             var field = RiftTrials.class.getDeclaredField("guardians");
             field.setAccessible(true);
@@ -43,6 +43,33 @@ public class RiftSmoke {
             }
             if (com.ruse.world.World.getNpcs().size()!=initial) throw new AssertionError("Cleanup " + i);
             trial.destroy();
+        }
+        for(int id=22800;id<=22831;id++){
+            var item=ItemDefinition.forId(id);
+            if (id<22806 ? !item.isStackable() : !item.isEquitable) throw new AssertionError(id);
+        }
+        var prize=com.ruse.world.content.raids.meridian.EclipseRewards.class.getDeclaredMethod("prize",int.class,int.class);
+        prize.setAccessible(true);
+        for(int box=0;box<6;box++){
+            int[] totals=new int[3];
+            for(int roll=0;roll<100;roll++)totals[(int)prize.invoke(null,22800+box,roll)-22814-3*box]++;
+            if(!java.util.Arrays.equals(totals,new int[]{50,35,15}))throw new AssertionError("Box "+box);
+        }
+        var streak=com.ruse.world.content.raids.meridian.EclipseRewards.class.getDeclaredMethod("nextStreak",int.class,int.class,int.class);
+        streak.setAccessible(true);
+        if ((int)streak.invoke(null,21,2,22)!=3 || (int)streak.invoke(null,21,7,22)!=7 || (int)streak.invoke(null,21,4,23)!=1)
+            throw new AssertionError("Streak");
+        var event=com.ruse.world.content.raids.meridian.EclipseBoss.class.getDeclaredMethod("eventOpen",long.class);
+        event.setAccessible(true);
+        if (!(boolean)event.invoke(null,899999L) || (boolean)event.invoke(null,900000L))throw new AssertionError("Event");
+        for(int kind=0;kind<4;kind++) {
+            var arena=new com.ruse.world.content.raids.meridian.EclipseBoss(kind);
+            int before=com.ruse.world.World.getNpcs().size();
+            arena.createMap();
+            arena.createNpcs();
+            if(com.ruse.world.World.getNpcs().size()!=before+1) throw new AssertionError("Boss "+kind);
+            arena.destroy();
+            if(com.ruse.world.World.getNpcs().size()!=before) throw new AssertionError("Boss cleanup "+kind);
         }
         System.out.println("Rift checks passed");
     }

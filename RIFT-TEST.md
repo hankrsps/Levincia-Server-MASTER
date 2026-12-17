@@ -1,5 +1,7 @@
 # Rift Trials local playtest
 
+See [Eclipse](ECLIPSE.md) for new bosses, daily boxes, challenge levels and perks.
+
 Compile both modules with JDK 11. Restart the server and client together. Use the local profile.
 At home, dismiss companions and type ::rift. Each trial is a private instance.
 
@@ -23,12 +25,12 @@ module classpath and Levincia-Server as its working directory.
 ## Sunken Road
 
 At home without a companion, enter ::starterzone. Each of six arenas saves kills toward the existing
-phase rewards. Defeat 3, 4, 5, 6, 7 and 8 guardians respectively. Re-enter after each phase.
+phase rewards. Defeat 25, 50, 75, 100, 125 and 150 guardians respectively. Re-enter after each phase.
 Dawn fruit heals up to 50 with ::fruit once every six seconds while hurt inside a trial.
 The original progression teleports remain available through the existing interfaces.
 
 Use ::road after First Light. Clear Salt Flats, Coal Steps and Night Library in sequence.
-Defeat three guardians per zone. The last zone can be repeated.
+Defeat 175, 200 and 225 guardians respectively. The last zone can be repeated.
 
 Use ::prism to fight two Prism Eaters. Leave the marked tile before each pulse.
 Keep the first aura in your inventory during the second run to receive the other.
@@ -50,8 +52,8 @@ then mvn -f rift-test-pom.xml exec:java with JDK 11.
 Every combat kill puts the arena relic in your inventory, or in your bank if your inventory is full.
 Compass Run and Split Tide award a relic on completion. Use ::relics at home to trade all complete
 sets of five matching relics. Cathedral bells pay five Slayer points per set. Other sets pay one.
-Starter waves spawn up to three monsters according to the remaining kill count. Rift contracts
-and Road arenas each spawn three. Prism Hunt spawns both Prism Eaters together.
+Starter waves spawn up to 25 monsters according to the remaining kill count. Rift contracts
+and Road arenas spawn up to 25 at a time. Prism Hunt spawns both Prism Eaters together.
 If a phase already has enough kills but still owes a reward, ::starterzone claims it at home.
 
 | Arena | Relic |

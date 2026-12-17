@@ -66,7 +66,7 @@ public class Model extends Animable {
 
 	public static byte[] getData(final int model) {
         // Trial Forge is packaged with the client independently of the legacy cache index.
-        if (model >= 110000 && model < 110160) {
+        if (model >= 110000 && model < 110222) {
             byte[] cached = mapRS2.get(model);
             if (cached != null) return cached;
             try (java.io.InputStream in = Model.class.getResourceAsStream("/forge/" + model + ".dat")) {

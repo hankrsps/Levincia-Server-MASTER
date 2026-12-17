@@ -176,6 +176,7 @@ public class ItemActionPacketListener implements PacketListener {
         if (!player.getControllerManager().processItemClick1(slot, item)) {
             return;
         }
+        if (com.ruse.world.content.raids.meridian.EclipseRewards.open(player,itemId)) return;
         if (Prayer.isBone(itemId)) {
             Prayer.buryBone(player, itemId);
             return;

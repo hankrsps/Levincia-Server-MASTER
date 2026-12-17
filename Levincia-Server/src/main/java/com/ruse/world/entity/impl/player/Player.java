@@ -685,6 +685,12 @@ public int howmuchdissolveamt = 0;
     @Getter
     @Setter
     private boolean[] zonesComplete = new boolean[6];
+    @Getter @Setter private int roadKills;
+    @Getter @Setter private int eclipsePerk;
+    @Getter @Setter private int eclipseMarks;
+    @Getter @Setter private int eclipseUnlocks;
+    @Getter @Setter private int eclipseDay;
+    @Getter @Setter private int eclipseStreak;
     @Getter @Setter private int roadStage;
     @Getter @Setter private int trialAura;
 

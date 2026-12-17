@@ -291375,3 +291375,531 @@ Bonus[9]: 174.0
 Bonus[14]: 35.0
 dropchance: 0
 finish
+
+Item Id: 22800
+Name: Mosslight mystery box
+Examine: Open for one themed item.
+Value: 0
+Stackable: true
+Noted: false
+Double-handed: false
+Is Weapon: false
+finish
+
+Item Id: 22801
+Name: Cinderfall mystery box
+Examine: Open for one themed item.
+Value: 0
+Stackable: true
+Noted: false
+Double-handed: false
+Is Weapon: false
+finish
+
+Item Id: 22802
+Name: Moonwake mystery box
+Examine: Open for one themed item.
+Value: 0
+Stackable: true
+Noted: false
+Double-handed: false
+Is Weapon: false
+finish
+
+Item Id: 22803
+Name: Stormglass mystery box
+Examine: Open for one themed item.
+Value: 0
+Stackable: true
+Noted: false
+Double-handed: false
+Is Weapon: false
+finish
+
+Item Id: 22804
+Name: Starveil mystery box
+Examine: Open for one themed item.
+Value: 0
+Stackable: true
+Noted: false
+Double-handed: false
+Is Weapon: false
+finish
+
+Item Id: 22805
+Name: Solstice mystery box
+Examine: Open for one themed item.
+Value: 0
+Stackable: true
+Noted: false
+Double-handed: false
+Is Weapon: false
+finish
+
+Item Id: 22806
+Name: Rimehart helm
+Examine: A treasure of the Eclipse.
+Value: 0
+Stackable: false
+Noted: false
+Double-handed: false
+Equipment type: FULL_HELMET
+Is Weapon: false
+Bonus[5]: 900.0
+Bonus[6]: 900.0
+Bonus[7]: 900.0
+Bonus[8]: 900.0
+Bonus[9]: 900.0
+Bonus[14]: 180.0
+dropchance: 0
+finish
+
+Item Id: 22807
+Name: Rimehart mantle
+Examine: A treasure of the Eclipse.
+Value: 0
+Stackable: false
+Noted: false
+Double-handed: false
+Equipment type: CAPE
+Is Weapon: false
+Bonus[5]: 900.0
+Bonus[6]: 900.0
+Bonus[7]: 900.0
+Bonus[8]: 900.0
+Bonus[9]: 900.0
+Bonus[14]: 180.0
+dropchance: 0
+finish
+
+Item Id: 22808
+Name: Kiln Mother helm
+Examine: A treasure of the Eclipse.
+Value: 0
+Stackable: false
+Noted: false
+Double-handed: false
+Equipment type: FULL_HELMET
+Is Weapon: false
+Bonus[5]: 1020.0
+Bonus[6]: 1020.0
+Bonus[7]: 1020.0
+Bonus[8]: 1020.0
+Bonus[9]: 1020.0
+Bonus[14]: 204.0
+dropchance: 0
+finish
+
+Item Id: 22809
+Name: Kiln Mother mantle
+Examine: A treasure of the Eclipse.
+Value: 0
+Stackable: false
+Noted: false
+Double-handed: false
+Equipment type: CAPE
+Is Weapon: false
+Bonus[5]: 1020.0
+Bonus[6]: 1020.0
+Bonus[7]: 1020.0
+Bonus[8]: 1020.0
+Bonus[9]: 1020.0
+Bonus[14]: 204.0
+dropchance: 0
+finish
+
+Item Id: 22810
+Name: Atlas of Thorns helm
+Examine: A treasure of the Eclipse.
+Value: 0
+Stackable: false
+Noted: false
+Double-handed: false
+Equipment type: FULL_HELMET
+Is Weapon: false
+Bonus[5]: 1140.0
+Bonus[6]: 1140.0
+Bonus[7]: 1140.0
+Bonus[8]: 1140.0
+Bonus[9]: 1140.0
+Bonus[14]: 228.0
+dropchance: 0
+finish
+
+Item Id: 22811
+Name: Atlas of Thorns mantle
+Examine: A treasure of the Eclipse.
+Value: 0
+Stackable: false
+Noted: false
+Double-handed: false
+Equipment type: CAPE
+Is Weapon: false
+Bonus[5]: 1140.0
+Bonus[6]: 1140.0
+Bonus[7]: 1140.0
+Bonus[8]: 1140.0
+Bonus[9]: 1140.0
+Bonus[14]: 228.0
+dropchance: 0
+finish
+
+Item Id: 22812
+Name: The Clockless King helm
+Examine: A treasure of the Eclipse.
+Value: 0
+Stackable: false
+Noted: false
+Double-handed: false
+Equipment type: FULL_HELMET
+Is Weapon: false
+Bonus[5]: 1260.0
+Bonus[6]: 1260.0
+Bonus[7]: 1260.0
+Bonus[8]: 1260.0
+Bonus[9]: 1260.0
+Bonus[14]: 252.0
+dropchance: 0
+finish
+
+Item Id: 22813
+Name: The Clockless King mantle
+Examine: A treasure of the Eclipse.
+Value: 0
+Stackable: false
+Noted: false
+Double-handed: false
+Equipment type: CAPE
+Is Weapon: false
+Bonus[5]: 1260.0
+Bonus[6]: 1260.0
+Bonus[7]: 1260.0
+Bonus[8]: 1260.0
+Bonus[9]: 1260.0
+Bonus[14]: 252.0
+dropchance: 0
+finish
+
+Item Id: 22814
+Name: Mosslight helm
+Examine: A treasure of the Eclipse.
+Value: 0
+Stackable: false
+Noted: false
+Double-handed: false
+Equipment type: FULL_HELMET
+Is Weapon: false
+Bonus[5]: 240.0
+Bonus[6]: 240.0
+Bonus[7]: 240.0
+Bonus[8]: 240.0
+Bonus[9]: 240.0
+Bonus[14]: 48.0
+dropchance: 0
+finish
+
+Item Id: 22815
+Name: Mosslight mantle
+Examine: A treasure of the Eclipse.
+Value: 0
+Stackable: false
+Noted: false
+Double-handed: false
+Equipment type: CAPE
+Is Weapon: false
+Bonus[5]: 240.0
+Bonus[6]: 240.0
+Bonus[7]: 240.0
+Bonus[8]: 240.0
+Bonus[9]: 240.0
+Bonus[14]: 48.0
+dropchance: 0
+finish
+
+Item Id: 22816
+Name: Mosslight pendant
+Examine: A treasure of the Eclipse.
+Value: 0
+Stackable: false
+Noted: false
+Double-handed: false
+Equipment type: AMULET
+Is Weapon: false
+Bonus[5]: 240.0
+Bonus[6]: 240.0
+Bonus[7]: 240.0
+Bonus[8]: 240.0
+Bonus[9]: 240.0
+Bonus[14]: 48.0
+dropchance: 0
+finish
+
+Item Id: 22817
+Name: Cinderfall helm
+Examine: A treasure of the Eclipse.
+Value: 0
+Stackable: false
+Noted: false
+Double-handed: false
+Equipment type: FULL_HELMET
+Is Weapon: false
+Bonus[5]: 292.0
+Bonus[6]: 292.0
+Bonus[7]: 292.0
+Bonus[8]: 292.0
+Bonus[9]: 292.0
+Bonus[14]: 58.0
+dropchance: 0
+finish
+
+Item Id: 22818
+Name: Cinderfall mantle
+Examine: A treasure of the Eclipse.
+Value: 0
+Stackable: false
+Noted: false
+Double-handed: false
+Equipment type: CAPE
+Is Weapon: false
+Bonus[5]: 292.0
+Bonus[6]: 292.0
+Bonus[7]: 292.0
+Bonus[8]: 292.0
+Bonus[9]: 292.0
+Bonus[14]: 58.0
+dropchance: 0
+finish
+
+Item Id: 22819
+Name: Cinderfall pendant
+Examine: A treasure of the Eclipse.
+Value: 0
+Stackable: false
+Noted: false
+Double-handed: false
+Equipment type: AMULET
+Is Weapon: false
+Bonus[5]: 292.0
+Bonus[6]: 292.0
+Bonus[7]: 292.0
+Bonus[8]: 292.0
+Bonus[9]: 292.0
+Bonus[14]: 58.0
+dropchance: 0
+finish
+
+Item Id: 22820
+Name: Moonwake helm
+Examine: A treasure of the Eclipse.
+Value: 0
+Stackable: false
+Noted: false
+Double-handed: false
+Equipment type: FULL_HELMET
+Is Weapon: false
+Bonus[5]: 344.0
+Bonus[6]: 344.0
+Bonus[7]: 344.0
+Bonus[8]: 344.0
+Bonus[9]: 344.0
+Bonus[14]: 69.0
+dropchance: 0
+finish
+
+Item Id: 22821
+Name: Moonwake mantle
+Examine: A treasure of the Eclipse.
+Value: 0
+Stackable: false
+Noted: false
+Double-handed: false
+Equipment type: CAPE
+Is Weapon: false
+Bonus[5]: 344.0
+Bonus[6]: 344.0
+Bonus[7]: 344.0
+Bonus[8]: 344.0
+Bonus[9]: 344.0
+Bonus[14]: 69.0
+dropchance: 0
+finish
+
+Item Id: 22822
+Name: Moonwake pendant
+Examine: A treasure of the Eclipse.
+Value: 0
+Stackable: false
+Noted: false
+Double-handed: false
+Equipment type: AMULET
+Is Weapon: false
+Bonus[5]: 344.0
+Bonus[6]: 344.0
+Bonus[7]: 344.0
+Bonus[8]: 344.0
+Bonus[9]: 344.0
+Bonus[14]: 69.0
+dropchance: 0
+finish
+
+Item Id: 22823
+Name: Stormglass helm
+Examine: A treasure of the Eclipse.
+Value: 0
+Stackable: false
+Noted: false
+Double-handed: false
+Equipment type: FULL_HELMET
+Is Weapon: false
+Bonus[5]: 396.0
+Bonus[6]: 396.0
+Bonus[7]: 396.0
+Bonus[8]: 396.0
+Bonus[9]: 396.0
+Bonus[14]: 79.0
+dropchance: 0
+finish
+
+Item Id: 22824
+Name: Stormglass mantle
+Examine: A treasure of the Eclipse.
+Value: 0
+Stackable: false
+Noted: false
+Double-handed: false
+Equipment type: CAPE
+Is Weapon: false
+Bonus[5]: 396.0
+Bonus[6]: 396.0
+Bonus[7]: 396.0
+Bonus[8]: 396.0
+Bonus[9]: 396.0
+Bonus[14]: 79.0
+dropchance: 0
+finish
+
+Item Id: 22825
+Name: Stormglass pendant
+Examine: A treasure of the Eclipse.
+Value: 0
+Stackable: false
+Noted: false
+Double-handed: false
+Equipment type: AMULET
+Is Weapon: false
+Bonus[5]: 396.0
+Bonus[6]: 396.0
+Bonus[7]: 396.0
+Bonus[8]: 396.0
+Bonus[9]: 396.0
+Bonus[14]: 79.0
+dropchance: 0
+finish
+
+Item Id: 22826
+Name: Starveil helm
+Examine: A treasure of the Eclipse.
+Value: 0
+Stackable: false
+Noted: false
+Double-handed: false
+Equipment type: FULL_HELMET
+Is Weapon: false
+Bonus[5]: 448.0
+Bonus[6]: 448.0
+Bonus[7]: 448.0
+Bonus[8]: 448.0
+Bonus[9]: 448.0
+Bonus[14]: 90.0
+dropchance: 0
+finish
+
+Item Id: 22827
+Name: Starveil mantle
+Examine: A treasure of the Eclipse.
+Value: 0
+Stackable: false
+Noted: false
+Double-handed: false
+Equipment type: CAPE
+Is Weapon: false
+Bonus[5]: 448.0
+Bonus[6]: 448.0
+Bonus[7]: 448.0
+Bonus[8]: 448.0
+Bonus[9]: 448.0
+Bonus[14]: 90.0
+dropchance: 0
+finish
+
+Item Id: 22828
+Name: Starveil pendant
+Examine: A treasure of the Eclipse.
+Value: 0
+Stackable: false
+Noted: false
+Double-handed: false
+Equipment type: AMULET
+Is Weapon: false
+Bonus[5]: 448.0
+Bonus[6]: 448.0
+Bonus[7]: 448.0
+Bonus[8]: 448.0
+Bonus[9]: 448.0
+Bonus[14]: 90.0
+dropchance: 0
+finish
+
+Item Id: 22829
+Name: Solstice helm
+Examine: A treasure of the Eclipse.
+Value: 0
+Stackable: false
+Noted: false
+Double-handed: false
+Equipment type: FULL_HELMET
+Is Weapon: false
+Bonus[5]: 500.0
+Bonus[6]: 500.0
+Bonus[7]: 500.0
+Bonus[8]: 500.0
+Bonus[9]: 500.0
+Bonus[14]: 100.0
+dropchance: 0
+finish
+
+Item Id: 22830
+Name: Solstice mantle
+Examine: A treasure of the Eclipse.
+Value: 0
+Stackable: false
+Noted: false
+Double-handed: false
+Equipment type: CAPE
+Is Weapon: false
+Bonus[5]: 500.0
+Bonus[6]: 500.0
+Bonus[7]: 500.0
+Bonus[8]: 500.0
+Bonus[9]: 500.0
+Bonus[14]: 100.0
+dropchance: 0
+finish
+
+Item Id: 22831
+Name: Solstice pendant
+Examine: A treasure of the Eclipse.
+Value: 0
+Stackable: false
+Noted: false
+Double-handed: false
+Equipment type: AMULET
+Is Weapon: false
+Bonus[5]: 500.0
+Bonus[6]: 500.0
+Bonus[7]: 500.0
+Bonus[8]: 500.0
+Bonus[9]: 500.0
+Bonus[14]: 100.0
+dropchance: 0
+finish

@@ -79,6 +79,7 @@ public final class GameLoader {
 		serverBootstrap.setPipelineFactory(new PipelineFactory(new HashedWheelTimer()));
 		serverBootstrap.bind(new InetSocketAddress("127.0.0.1", port));
 		engine.init();
+        com.ruse.world.content.raids.meridian.EclipseBoss.schedule();
 		TaskManager.submit(new ServerTimeUpdateTask());
 	}
 

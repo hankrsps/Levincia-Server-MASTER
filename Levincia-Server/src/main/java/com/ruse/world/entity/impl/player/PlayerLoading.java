@@ -1522,6 +1522,12 @@ public class PlayerLoading {
                         .setKillcount(builder.fromJson(reader.get("gwd-killcount"), int[].class));
             }
 
+            if (reader.has("RoadKills")) player.setRoadKills(Math.max(0,reader.get("RoadKills").getAsInt()));
+            if (reader.has("EclipsePerk")) player.setEclipsePerk(Math.max(0,reader.get("EclipsePerk").getAsInt()));
+            if (reader.has("EclipseMarks")) player.setEclipseMarks(Math.max(0,reader.get("EclipseMarks").getAsInt()));
+            if (reader.has("EclipseUnlocks")) player.setEclipseUnlocks(Math.max(0,reader.get("EclipseUnlocks").getAsInt()));
+            if (reader.has("EclipseDay")) player.setEclipseDay(Math.max(0,reader.get("EclipseDay").getAsInt()));
+            if (reader.has("EclipseStreak")) player.setEclipseStreak(Math.max(0,reader.get("EclipseStreak").getAsInt()));
             if (reader.has("road-stage")) player.setRoadStage(Math.max(0, Math.min(3, reader.get("road-stage").getAsInt())));
             if (reader.has("trial-aura")) player.setTrialAura(reader.get("trial-aura").getAsInt());
             if (reader.has("progression-zones")) {

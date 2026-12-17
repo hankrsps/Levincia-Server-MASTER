@@ -8984,42 +8984,10 @@ public class Client extends GameRenderer {
     }
 
     public void displayLoadingScreen() {
-      /*  if (loadingImages[0] == null || loadingImages[1] == null || loadingImages[2] == null || loadingImages[3] == null) {
-            return;
-        }*/
-        Graphics graphics = this.getGraphics() != null ? this.getGraphics() : canvas.getGraphics();//canvas == null ? this.getGraphics() : canvas.getGraphics();
-        if (graphics == null) {
-            return;
-        }
-
-        if (loadingImages[0]!=null)
-            graphics.drawImage(loadingImages[0], 0, 0, null);
-        if (loadingPercentage > 0) {
-            int scaleX = (loadingPercentage * 790 / 589) * 4;
-            if (scaleX > 569) {
-                scaleX = 569;
-            }
-            int addedX = 20;
-
-            if (loadingImages[3]!=null)
-                graphics.drawImage(loadingImages[3], 72 + scaleX + addedX, 410 - 130, null);
-            graphics.setFont(new Font("Serif", Font.BOLD, 16));
-
-            int drawTextX = 80 + scaleX;
-            if (loadingPercentage < 10) {
-                drawTextX += 4;
-            } else if (loadingPercentage == 100) {
-                drawTextX -= 4;
-            }
-
-            graphics.drawString("" + loadingPercentage + "", drawTextX + addedX, 432 - 130 + 5);
-
-            if (loadingImages[2]!=null)
-                graphics.drawImage(loadingImages[2].getSubimage(0, 0, scaleX + addedX, 32), 89, 453 - 130, null);
-            // canvas.getGraphics().drawImage(loadingImages[4], 18+scaleX, 453, null);
-        }
+        Graphics graphics = getGraphics();
+        if (graphics == null && canvas != null) graphics = canvas.getGraphics();
+        if (graphics != null) EclipseTitle.loading(graphics,loadingPercentage);
     }
-
 
     public int skillIdForButton(int buttonId) {
         int[] buttonIds = {4040, 4076, 4112, 4046, 4082, 4118, 4052, 4088, 4124, 4058, 4094, 4130, 4064, 4100, 4136, 4070, 4106, 4142, 4160, 2832, 13917, 28173, 28174, 28175, 28176};
@@ -9049,24 +9017,24 @@ public class Client extends GameRenderer {
 
         if (!alertScreen) {
 
-            if (mouseX >= 504 && mouseX <= 704 && mouseY >= 340 && mouseY <= 390) {
+            if (mouseX >= 282 && mouseX <= 482 && mouseY >= 340 && mouseY <= 390) {
                 //cursor = Configuration.NEW_CURSORS ? 1061 : Cursor.HAND_CURSOR;
                 loginHover = true;
             }
 
             if (showTwoFactorAuth) {
-                if (mouseX >= 300 && mouseX <= 500 && mouseY >= 191 && mouseY <= 230) {
+                if (mouseX >= 282 && mouseX <= 482 && mouseY >= 191 && mouseY <= 230) {
                     //cursor = Configuration.NEW_CURSORS ? 1061 : Cursor.HAND_CURSOR;
                     otherHover = true;
                 }
-                if (mouseX >= 300 && mouseX <= 500) {
+                if (mouseX >= 282 && mouseX <= 482) {
                     if (mouseY >= 191 && mouseY <= 230) {
                         cursor = Cursor.TEXT_CURSOR;
                         textArea1Hover = true;
                     }
                 }
             } else {
-                if (mouseX >= 300 && mouseX <= 500) {
+                if (mouseX >= 282 && mouseX <= 482) {
                     if (mouseY >= 191 && mouseY <= 230) {
                         cursor = Cursor.TEXT_CURSOR;
                         textArea1Hover = true;
@@ -9132,7 +9100,7 @@ public class Client extends GameRenderer {
 
     // class‐level fields
     private int bannerX = 0;
-    private final String bannerMessage = "Join the Levincia Realm and embark on a adventure with a wonderful community       Owner/Developer: Hank_rsps       All items in the store are currently 30% off During Beta!";
+    private final String bannerMessage = "Levincia Eclipse";
 
     public void drawLoginScreen(boolean flag) {
         // ─── Initialization ─────────────────────────────────────────────────────────
@@ -9154,38 +9122,10 @@ public class Client extends GameRenderer {
 
         // ─── Fade-in phase ──────────────────────────────────────────────────────────
         if (titleAlpha < 250) {
-            spritesMap.get(449).drawTransparentSprite(
-                    centerX - spritesMap.get(449).myWidth / 2,
-                    centerY - spritesMap.get(449).myHeight / 2,
-                    titleAlpha
-            );
-
-            // ─── Main login screen ──────────────────────────────────────────────────────
+            EclipseTitle.login().drawTransparentSprite(loginOffsetX,0,titleAlpha);
         } else {
             handleHovers(false);
-
-            // draw background/logo full-screen
-            spritesMap.get(449).drawAdvancedSprite(0, 0);
-
-            // ─── scrolling announcement banner ────────────────────────────────────
-            bannerX -= 2;
-            int textW = chatTextDrawingArea.getTextWidth(bannerMessage);
-            if (bannerX + textW < 0) {
-                bannerX = getScreenWidth();
-            }
-            // bar behind text
-            DrawingArea.drawFilledPixels(0, 10, getScreenWidth(), 20, 0x003355);
-            // announcement text
-            chatTextDrawingArea.drawRegularText(
-                    true,              // drop shadow
-                    bannerX,           // x
-                    0x38C4FF,          // text color
-                    bannerMessage,     // your announcement
-                    10 + 20 - 6        // y (baseline)
-            );
-            // ───────────────────────────────────────────────────────────────────────
-
-            // draw “Remember” checkbox text
+            EclipseTitle.login().drawAdvancedSprite(loginOffsetX,0);
             smallText.drawRegularText(true, loginOffsetX + 540, 0xFFFFFF, "Remember", 424);
 
             // ─── debug mouse coords ────────────────────────────────────────────────
@@ -9222,15 +9162,15 @@ public class Client extends GameRenderer {
             } else {
                 // username
                 if (loginScreenCursorPos == 0 && loopCycle % 45 < 10) {
-                    chatTextDrawingArea.drawRegularText(true, loginOffsetX + 350, 0xFFFFFF, myUsername + "|", 215);
+                    chatTextDrawingArea.drawRegularText(true, loginOffsetX + 296, 0xFFFFFF, myUsername + "|", 215);
                 } else {
-                    chatTextDrawingArea.drawRegularText(true, loginOffsetX + 350, 0xFFFFFF, myUsername, 215);
+                    chatTextDrawingArea.drawRegularText(true, loginOffsetX + 296, 0xFFFFFF, myUsername, 215);
                 }
                 // password (stars)
                 if (loginScreenCursorPos == 1 && loopCycle % 45 < 10) {
-                    chatTextDrawingArea.drawRegularText(true, loginOffsetX + 350, 0xFFFFFF, getStars(password) + "|", 297);
+                    chatTextDrawingArea.drawRegularText(true, loginOffsetX + 296, 0xFFFFFF, getStars(password) + "|", 297);
                 } else {
-                    chatTextDrawingArea.drawRegularText(true, loginOffsetX + 350, 0xFFFFFF, getStars(password), 297);
+                    chatTextDrawingArea.drawRegularText(true, loginOffsetX + 296, 0xFFFFFF, getStars(password), 297);
                 }
             }
 

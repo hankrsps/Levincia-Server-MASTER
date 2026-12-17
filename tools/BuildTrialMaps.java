@@ -7,7 +7,7 @@ import java.util.zip.GZIPOutputStream;
 public class BuildTrialMaps {
     static final Path CLIP = Path.of("Levincia-Server/data/clipping");
     static final Path CLIENT = Path.of("Levincia-Client-Master/Levincia-Client/src/main/resources/trials");
-    static final int[] FLOOR = {139,118,149,122,118,139,149,122,118,149,139,122,139,118,149,139};
+    static final int[] FLOOR = {139,118,149,122,118,139,149,122,118,149,139,122,139,118,149,139,118,139,149,122};
     static boolean land(int m,int a,int b) {
         int u=Math.abs(a), v=Math.abs(b), r=u*u+v*v, d=u+v;
         if (Math.max(u,v)<=6) return true;
@@ -28,6 +28,10 @@ public class BuildTrialMaps {
             case 12: return Math.abs(a-6*Math.floorDiv(b+4,9))<=7 || Math.abs(a+b)<=2;
             case 13: return u<=19 && v<=22 && (u<=3 || v<=3 || u>=16 || v%8<4);
             case 14: return d<=24 && (u<=4 || v<=4 || Math.abs(u-v)<=5);
+            case 16: return r<=100 || (r<=520 && (Math.abs(u-v)<=4 || v<=3 || u<=3 || r>=396));
+            case 17: return d<=28 && (Math.max(u,v)<=10 || Math.min(u,v)<=5 || (d>=22 && d<=26));
+            case 18: return r<=182 || (r<=625 && (r>=420 || u<=3 || v<=3 || Math.abs(u-v)<=2));
+            case 19: return r<=128 || (r<=575 && (r>=355 || Math.abs(Math.sin(6*Math.atan2(b,a)))<.45));
             default: return u<=6 || (v<=6 && u<24) || (b>0 && u*u+(b-14)*(b-14)<115);
         }
     }
@@ -79,7 +83,7 @@ public class BuildTrialMaps {
             for(int i=0;i<count;i++) ids.put(in.readUnsignedShort(),in.readInt());
             if(ids.size()!=count || in.read()!=-1) throw new IOException("Unexpected map index");
         }
-        for(int i=0;i<16;i++) {
+        for(int i=0;i<20;i++) {
             int terrain=6900+i*2, pair=(terrain<<16)|(terrain+1);
             if(ids.getOrDefault(28010+i,pair)!=pair) throw new IOException("Region occupied");
             for(var e:ids.entrySet()) if(e.getKey()!=28010+i)
@@ -87,7 +91,7 @@ public class BuildTrialMaps {
                     if(f==terrain || f==terrain+1) throw new IOException("Map file occupied: "+f);
             ids.put(28010+i,pair);
         }
-        for(int i=0;i<16;i++) build(i);
+        for(int i=0;i<20;i++) build(i);
         try(DataOutputStream out=new DataOutputStream(Files.newOutputStream(index))) {
             out.writeShort(ids.size());
             for(var e:ids.entrySet()) {out.writeShort(e.getKey()); out.writeInt(e.getValue());}

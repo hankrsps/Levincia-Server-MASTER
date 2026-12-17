@@ -27,7 +27,7 @@ new enemies. The last two are the kits awarded by the movement games.
 | 18 | Whitecap | Split Tide | 22768?22771 |
 
 Each set includes a helm, cuirass, greaves and mantle in that order. Regular
-enemies and raid guards have a one-in-four chance of dropping a random piece.
+enemies and raid guards have a one-in-twelve chance of dropping a random piece.
 Each of the three bosses and each successful movement game guarantees one
 piece. Gear goes to the bank when inventory space runs out.
 

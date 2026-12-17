@@ -196,6 +196,7 @@ public class PlayerHandler {
         }
 
         player.getDailyRewards ().handleDailyLogin ();
+        com.ruse.world.content.raids.meridian.EclipseRewards.login(player);
 
         player.lastLogin = System.currentTimeMillis ();
 
