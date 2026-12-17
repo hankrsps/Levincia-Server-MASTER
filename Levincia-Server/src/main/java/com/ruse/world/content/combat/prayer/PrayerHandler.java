@@ -382,6 +382,7 @@ public class PrayerHandler {
 		 * SoundEffects.sendSoundEffect(player,
 		 * SoundEffects.SoundData.ACTIVATE_PRAYER_OR_CURSE, 10, 0);
 		 */
+		com.ruse.world.content.covenant.CovenantService.legacySelected(player);
 		player.setPrayerActive(prayerId, true);
 		player.getPacketSender().sendConfig(pd.configId, 1);
 		if (hasNoPrayerOn(player, prayerId) && !player.isDrainingPrayer())

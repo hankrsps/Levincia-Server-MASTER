@@ -1,0 +1,27 @@
+"""Compile the real Covenant classes against narrow API stubs; run Java assertions.
+This is not a full Maven/server/client integration test."""
+from pathlib import Path
+import tempfile, subprocess
+root=Path(__file__).resolve().parents[1]
+stubs={
+'com/ruse/model/Locations.java':'''package com.ruse.model; public class Locations {public enum Location {DEFAULT,WILDERNESS,DUEL_ARENA,FREE_FOR_ALL_ARENA,FIGHT_PITS,FIGHT_PITS_WAIT_ROOM,RECIPE_FOR_DISASTER,SOD,PYRAMID,CUSTOM_RAIDS}}''',
+'com/ruse/model/Skill.java':'''package com.ruse.model; public enum Skill { PRAYER }''',
+'com/ruse/model/Position.java':'''package com.ruse.model; public class Position {public int z;public int getZ(){return z;}}''',
+'com/ruse/world/entity/impl/Character.java':'''package com.ruse.world.entity.impl; import com.ruse.model.Position;public class Character {public boolean registered=true;public int hp=1000;public Object map;public Position pos=new Position();public Position getPosition(){return pos;} public boolean isRegistered(){return registered;} public int getConstitution(){return hp;}public Object getMapInstance(){return map;}}''',
+'com/ruse/world/entity/impl/player/Player.java':'''package com.ruse.world.entity.impl.player; import com.ruse.model.*;import com.ruse.model.Locations.Location;import com.ruse.world.entity.impl.Character;import com.ruse.world.content.covenant.CovenantState;import java.util.*;public class Player extends Character {public final CovenantState state=new CovenantState();public int aonBoxItem,saved;public boolean dying,bot;public final boolean[] prayers=new boolean[30],curses=new boolean[30];public Location loc=Location.DEFAULT;public final Skills skills=new Skills();public final Ledger ledger=new Ledger();public final List<String> messages=new ArrayList<>();public CovenantState getCovenant(){return state;}public Skills getSkillManager(){return skills;}public boolean isDying(){return dying;}public boolean isBot(){return bot;}public boolean[] getPrayerActive(){return prayers;}public boolean[] getCurseActive(){return curses;}public Location getLocation(){return loc;}public Ledger getArenaLedger(){return ledger;}public void sendMessage(String s){messages.add(s);}public void save(){saved++;}public static class Skills{public int max=990,current=500;public int getMaxLevel(Skill s){return max;}public int getCurrentLevel(Skill s){return current;}public void setCurrentLevel(Skill s,int n,boolean update){current=n;}}public static class Ledger{public int wave,wins;public int bestWave(){return wave;}public int invasions(){return wins;}}}''',
+'com/ruse/world/entity/impl/mini/MiniPlayer.java':'''package com.ruse.world.entity.impl.mini; public class MiniPlayer extends com.ruse.world.entity.impl.player.Player {}''',
+'com/ruse/world/entity/impl/npc/NPC.java':'''package com.ruse.world.entity.impl.npc; import com.ruse.world.entity.impl.Character;public class NPC extends Character {public int id=9838; public boolean world=true,summoned,event;public Object owner;public boolean isExpeditionWorldSpawn(){return world;}public boolean isSummoningNpc(){return summoned;}public boolean isEventBoss(){return event;}public Object getSpawnedFor(){return owner;}public int getId(){return id;}}''',
+'com/ruse/world/content/arenas/ChallengeArena.java':'''package com.ruse.world.content.arenas; public class ChallengeArena{public static final class RoundNpc extends com.ruse.world.entity.impl.npc.NPC{}}''',
+'com/ruse/world/content/expeditions/ExpeditionRules.java':'''package com.ruse.world.content.expeditions; public class ExpeditionRules{public enum Target{EMBER(9838),GORGON(1718),SHADOW(12843),RADITZ(449),TOLROKOTH(6430),ENRAGED(2949),HOUND(9839),VALDIS(205),AVATAR(4540);public final int npcId;Target(int id){npcId=id;}}}''',
+'com/ruse/world/content/combat/CombatType.java':'''package com.ruse.world.content.combat; public enum CombatType{MELEE,RANGED,MAGIC,DRAGON_FIRE}''',
+'com/ruse/world/content/combat/CombatContainer.java':'''package com.ruse.world.content.combat; public class CombatContainer{public int fixed;public CombatType type;public ContainerHit[] hits;public CombatContainer(CombatType type,int...damage){this.type=type;hits=new ContainerHit[damage.length];for(int i=0;i<damage.length;i++)hits[i]=new ContainerHit(damage[i]);}public int getModifiedDamage(){return fixed;}public CombatType getCombatType(){return type;}public ContainerHit[] getHits(){return hits;}public static class ContainerHit{public boolean accurate=true;public Hit hit; public ContainerHit(int damage){hit=new Hit(damage);}public boolean isAccurate(){return accurate;}public Hit getHit(){return hit;}}public static class Hit{public int damage;public Hit(int n){damage=n;}public int getDamage(){return damage;}public void setDamage(int n){damage=n;}}}'''
+}
+with tempfile.TemporaryDirectory() as d:
+    out=Path(d); files=[]
+    for name,source in stubs.items():
+        p=out/name;p.parent.mkdir(parents=True,exist_ok=True);p.write_text(source);files.append(str(p))
+    files.extend(map(str,(root/'src/main/java/com/ruse/world/content/covenant').glob('*.java')))
+    files.append(str(root/'tests/CovenantTest.java'))
+    subprocess.run(['java','-m','jdk.compiler/com.sun.tools.javac.Main','-source','11','-target','11','-d',d,*files],check=True)
+    subprocess.run(['java','-Dlevincia.covenant.enabled=true','-cp',d,'com.ruse.world.content.covenant.CovenantTest'],check=True)
+    subprocess.run(['java','-cp',d,'com.ruse.world.content.covenant.CovenantTest','disabled'],check=True)

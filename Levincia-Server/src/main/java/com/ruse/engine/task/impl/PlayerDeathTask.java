@@ -59,6 +59,7 @@ public class PlayerDeathTask extends Task {
         try {
             switch (ticks) {
                 case 5:
+                    com.ruse.world.content.covenant.CovenantService.death(player);
                     player.getPacketSender().sendInterfaceRemoval();
                     player.getMovementQueue().setLockMovement(true).reset();
                     break;

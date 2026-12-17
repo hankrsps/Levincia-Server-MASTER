@@ -686,6 +686,10 @@ public int howmuchdissolveamt = 0;
     @Setter
     private boolean[] zonesComplete = new boolean[6];
 
+    private com.ruse.world.content.covenant.CovenantState covenant = new com.ruse.world.content.covenant.CovenantState();
+    public com.ruse.world.content.covenant.CovenantState getCovenant() { return covenant; }
+    public void setCovenant(com.ruse.world.content.covenant.CovenantState covenant) { this.covenant = java.util.Objects.requireNonNull(covenant); }
+
     private com.ruse.world.content.arenas.ArenaLedger arenaLedger = new com.ruse.world.content.arenas.ArenaLedger();
     public com.ruse.world.content.arenas.ArenaLedger getArenaLedger() { return arenaLedger; }
     public void setArenaLedger(com.ruse.world.content.arenas.ArenaLedger ledger) { this.arenaLedger = java.util.Objects.requireNonNull(ledger); }
@@ -3198,6 +3202,7 @@ End new teleport
     }
 
     public Player setPrayerbook(Prayerbook prayerbook) {
+        if (this.prayerbook != prayerbook) com.ruse.world.content.covenant.CovenantService.legacySelected(this);
         this.prayerbook = prayerbook;
         return this;
     }

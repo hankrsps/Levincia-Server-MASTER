@@ -198,6 +198,7 @@ public class CurseHandler {
 			player.performAnimation(curse.prayerAnimation.animation);
 			player.performGraphic(curse.prayerAnimation.graphic);
 		}
+		com.ruse.world.content.covenant.CovenantService.legacySelected(player);
 		player.setCurseActive(curse.ordinal(), true);
 		player.getPacketSender().sendConfig(curse.configId, 1);
 		int hintId = getHeadHint(player);

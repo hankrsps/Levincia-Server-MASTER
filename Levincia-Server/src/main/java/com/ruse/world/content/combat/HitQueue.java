@@ -118,6 +118,7 @@ public class HitQueue {
 
 				/** PRAYERS **/
 				CombatFactory.applyPrayerProtection(container, builder);
+				com.ruse.world.content.covenant.CovenantService.adjust(attacker, victim, container);
 
 				this.damage = container.getDamage();
 				victim.getCombatBuilder().addDamage(attacker, damage);
