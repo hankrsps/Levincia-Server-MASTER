@@ -57,7 +57,8 @@ public class PlayerSaving {
 			
 			/** HEX YELL COLORS **/
 			object.addProperty("yellhexcolor", player.getYellHex() == null ? "ffffff" : player.getYellHex());
-			object.add("position", builder.toJsonTree(player.getPosition()));
+			// Arena maps are ephemeral: a reconnect after a crash must start safely at home.
+			object.add("position", builder.toJsonTree(player.getMapInstance() instanceof com.ruse.world.content.arenas.ChallengeArena ? GameSettings.DEFAULT_POSITION : player.getPosition()));
 			object.addProperty("online-status", player.getRelations().getStatus().name());
 			object.addProperty("given-starter", new Boolean(player.didReceiveStarter()));
 			object.addProperty("has-pin2", player.getHasPin());
@@ -241,8 +242,11 @@ public class PlayerSaving {
 			object.addProperty("event-points", new Integer(player.getPointsHandler().getEventPoints()));
 			// Snapshot the bonus claim and its balance together, not as separate saves.
             synchronized (player.getExpedition()) {
-                object.addProperty("boss-points", player.getPointsHandler().getBossPoints());
-                object.addProperty("expedition-v1", player.getExpedition().encode());
+                synchronized (player.getArenaLedger()) {
+                    object.addProperty("boss-points", player.getPointsHandler().getBossPoints());
+                    object.addProperty("expedition-v1", player.getExpedition().encode());
+                    object.addProperty("arena-v1", player.getArenaLedger().encode());
+                }
             }
 			object.addProperty("shilling-rate", new Integer(player.getPointsHandler().getSHILLINGRate()));
 
