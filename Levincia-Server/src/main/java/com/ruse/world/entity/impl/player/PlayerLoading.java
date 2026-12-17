@@ -872,6 +872,12 @@ public class PlayerLoading {
                 catch (RuntimeException error) { arenaLedger = "blocked"; }
                 player.setArenaLedger(com.ruse.world.content.arenas.ArenaLedger.decode(arenaLedger));
             }
+            if (reader.has("covenant-v1")) {
+                String covenant;
+                try { covenant = reader.get("covenant-v1").getAsString(); }
+                catch (RuntimeException error) { covenant = "blocked"; }
+                player.setCovenant(com.ruse.world.content.covenant.CovenantState.decode(covenant));
+            }
             if (reader.has("shilling-rate")) {
                 player.getPointsHandler().setSHILLINGRate(reader.get("shilling-rate").getAsInt(), false);
             }
