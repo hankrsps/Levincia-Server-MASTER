@@ -89,6 +89,13 @@ public class NPCDeathTask extends Task {
     @SuppressWarnings("incomplete-switch")
     @Override
     public void execute() {
+        // Encounter clones have a dedicated lifecycle; consume their deaths before
+        // ordinary points, loot, collection log, quests, events or respawn handling.
+        if (npc instanceof com.ruse.world.content.arenas.ChallengeArena.RoundNpc) {
+            setEventRunning(false);
+            com.ruse.world.content.arenas.ArenaService.tryDeath(npc);
+            return;
+        }
         try {
             npc.setEntityInteraction(null);
             switch (ticks) {

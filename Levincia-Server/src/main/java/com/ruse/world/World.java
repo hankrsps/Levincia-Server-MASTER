@@ -290,6 +290,7 @@ public class World {
                 System.out.println("Logout queues took: " + (System.currentTimeMillis() - lastTime) + " ms");
             lastTime = System.currentTimeMillis();
         }
+        com.ruse.world.content.arenas.ArenaService.tick();
         FightPit.sequence();
         PestControl.sequence();
         DragonKingBoss.sequence();

@@ -91,7 +91,8 @@ public class PlayerDeathTask extends Task {
                 case 1:
                     this.oldPosition = player.getPosition().copy();
                     this.loc = player.getLocation();
-                    if (loc != Location.DUNGEONEERING && loc != Location.CUSTOM_RAIDS && loc != Location.PEST_CONTROL_GAME && loc != Location.DUEL_ARENA
+                    if (!(player.getMapInstance() instanceof com.ruse.world.content.arenas.ChallengeArena)
+                            && loc != Location.DUNGEONEERING && loc != Location.CUSTOM_RAIDS && loc != Location.PEST_CONTROL_GAME && loc != Location.DUEL_ARENA
                             && loc != Location.FREE_FOR_ALL_ARENA && loc != Location.FREE_FOR_ALL_WAIT
                             && loc != Location.SOULWARS && loc != Location.FIGHT_PITS
                             && loc != Location.FIGHT_PITS_WAIT_ROOM && loc != Location.FIGHT_PITS

@@ -686,6 +686,10 @@ public int howmuchdissolveamt = 0;
     @Setter
     private boolean[] zonesComplete = new boolean[6];
 
+    private com.ruse.world.content.arenas.ArenaLedger arenaLedger = new com.ruse.world.content.arenas.ArenaLedger();
+    public com.ruse.world.content.arenas.ArenaLedger getArenaLedger() { return arenaLedger; }
+    public void setArenaLedger(com.ruse.world.content.arenas.ArenaLedger ledger) { this.arenaLedger = java.util.Objects.requireNonNull(ledger); }
+
     private com.ruse.world.content.expeditions.ExpeditionState expedition = new com.ruse.world.content.expeditions.ExpeditionState();
     public com.ruse.world.content.expeditions.ExpeditionState getExpedition() { return expedition; }
     public void setExpedition(com.ruse.world.content.expeditions.ExpeditionState expedition) {
