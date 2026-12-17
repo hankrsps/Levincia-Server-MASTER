@@ -246,6 +246,7 @@ public class PlayerSaving {
                     object.addProperty("boss-points", player.getPointsHandler().getBossPoints());
                     object.addProperty("expedition-v1", player.getExpedition().encode());
                     object.addProperty("arena-v1", player.getArenaLedger().encode());
+                    object.addProperty("covenant-v1", player.getCovenant().encode());
                 }
             }
 			object.addProperty("shilling-rate", new Integer(player.getPointsHandler().getSHILLINGRate()));
