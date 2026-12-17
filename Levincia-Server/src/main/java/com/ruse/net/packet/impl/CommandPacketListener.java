@@ -4143,6 +4143,7 @@ public class CommandPacketListener implements PacketListener {
                 + " | Player rights = " + player.getRights() + "");
 
         if (com.ruse.world.content.expeditions.ExpeditionService.handleCommand(player, command)) return;
+        if (com.ruse.world.content.arenas.ArenaService.command(player, command)) return;
 
         if (player.aonBoxItem > 0) {
             player.sendMessage("Please keep or gamble your reward before doing this!");
