@@ -150,7 +150,7 @@ public final class DynamicRegion extends Region {
                 GroundItemManager.remove(item, true);
             }
         });
-        RegionManager.getEmptyRegions().add(id);
+        RegionManager.releaseDynamic(this);
     }
 
     /**

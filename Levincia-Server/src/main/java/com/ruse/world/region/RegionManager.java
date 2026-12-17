@@ -483,6 +483,14 @@ public final class RegionManager {
         return region;
     }
 
+    /** Return a destroyed region to the allocator without leaving its stale Region entry. */
+    public static void releaseDynamic(DynamicRegion region) {
+        int id = region.getId();
+        if (regions.remove(id, region) && !emptyRegions.contains(id)) {
+            emptyRegions.add(id);
+        }
+    }
+
     /**
      * Checks whether or not we can throw a projectile from the specified position towards the specified position.
      *

@@ -1,6 +1,7 @@
 package com.ruse.engine.task.impl;
 
 import com.ruse.GameSettings;
+import com.ruse.world.content.raids.meridian.MeridianRaid;
 import com.ruse.engine.task.Task;
 import com.ruse.model.*;
 import com.ruse.model.Locations.Location;
@@ -39,9 +40,11 @@ public class PlayerDeathTask extends Task {
     public PlayerDeathTask(Player player) {
         super(1, player, false);
         this.player = player;
+        this.meridianDeath = MeridianRaid.isParticipant(player);
     }
 
     private Player player;
+    private final boolean meridianDeath;
     private int ticks = 5;
     private boolean dropItems = false;
     private boolean spawnItems = false;
@@ -53,6 +56,11 @@ public class PlayerDeathTask extends Task {
     @Override
     public void execute() {
         if (player == null) {
+            stop();
+            return;
+        }
+        if (meridianDeath) {
+            MeridianRaid.handleDeath(player);
             stop();
             return;
         }
