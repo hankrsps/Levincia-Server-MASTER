@@ -2853,6 +2853,10 @@ public class ItemDef3 {
 				break;
 				
 			case 7995:
+				// Trial adjustment: equipped model 65449 sits away from the player.
+				// Negative Z is a starting value; verify direction and distance in-game.
+				itemDef.maleWieldZ = -12;
+				itemDef.femaleWieldZ = -12;
 				itemDef.name = "Owner's cape";
 				itemDef.modelID = 65448;
 				itemDef.maleEquip1 = 65449;
