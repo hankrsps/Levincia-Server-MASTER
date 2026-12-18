@@ -8,8 +8,8 @@ At home, dismiss companions and type ::rift. Each trial is a private instance.
 * ::rift ash — Cinder Court, Ashbound Scout, 500 base Slayer XP and one sigil.
 * ::rift briar — Thorn Maze, Briar Warden, 1,000 base Slayer XP and two sigils.
 * ::rift hollow — Hollow Keep, Hollow Regent, 1,500 base Slayer XP and three sigils.
-* ::rift relay — Cross the north, east, south and west lines two tiles from the start in 30 seconds.
-* ::rift tides — Alternate east and west of the start every six seconds for six rounds.
+* ::rift relay — Cross the north, east, south, west, east and north lines four tiles from the start in 30 seconds.
+* ::rift tides — Alternate at least two tiles east and west of the start every 4.8 seconds for eight rounds.
 
 Games award one sigil. Use ::rift redeem at home to exchange ten for five Slayer points.
 Use ::rift leave to forfeit. Check that forfeiting and timing out award nothing.
@@ -32,14 +32,14 @@ The original progression teleports remain available through the existing interfa
 Use ::road after First Light. Clear Salt Flats, Coal Steps and Night Library in sequence.
 Defeat 175, 200 and 225 guardians respectively. The last zone can be repeated.
 
-Use ::prism to fight two Prism Eaters. Leave the marked tile before each pulse.
+Use ::prism to fight two Prism Eaters. Move two tiles from the mark within 4.2 seconds.
 Keep the first aura in your inventory during the second run to receive the other.
 At home use ::aura spring for 30 healing every 20 ticks, ::aura scholar for 25% extra
 trial completion Slayer XP or ::aura off. The chosen aura must stay in your inventory.
 
 After Night Library use ::cathedral for the solo Sunken Cathedral raid.
-Defeat the Bell Keeper, Tide Collector and Drowned Sun, each accompanied by two guards. Stand east of the starting tile
-after the first boss and west after the second before the bell rings.
+Defeat the Orryx, the Sixth Toll, Tide Collector and Drowned Sun, each accompanied by two guards. Stand east of the starting tile
+after the first boss and west after the second within 5.4 seconds. During combat, move three tiles from each fracture within 4.2 seconds.
 A clear awards 8 sigils, 5,000 base Slayer XP and a crown shard. Trade three shards with ::crown.
 Use ::rift leave to forfeit any arena.
 

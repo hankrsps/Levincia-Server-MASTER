@@ -78,13 +78,13 @@ public class PlatinumBosses extends NPC {
     public static String getNpcName(int id) {
         switch (id) {
             case 10034:
-                return "Yugi Moto";
+                return "Cinder Maw";
             case 10035:
-                return "Dark Magician";
+                return "Mother of Moons";
             case 10036:
-                return "Armed Protector Dragon";
+                return "Thorncoil";
             case 10037:
-                return "Exodia";
+                return "The Last Witness";
             // Add more cases as needed.
             default:
                 return "Unknown NPC";
@@ -131,6 +131,7 @@ public class PlatinumBosses extends NPC {
             KillsTracker.submitById(killer, npc.getId(), true, npc.getDefinition().boss);
             KillsTracker.submitById(killer, npc.getId(), false, npc.getDefinition().boss);
             NPCDrops.handleDrops(killer, npc);
+            com.ruse.world.content.raids.meridian.RiftTrials.platinumBonus(killer);
             iterator.remove();
         }
     }

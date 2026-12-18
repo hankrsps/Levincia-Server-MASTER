@@ -338,6 +338,125 @@ public final class ItemDefinition {
 			return itemDef;
 		}
 		itemDef = new ItemDefinition();
+        if(id==22990 || id==22991){
+            itemDef.setDefaults();
+            itemDef.id=id;
+            itemDef.name=id==22990?"Levincia 2B ticket":"Tempest mystery box";
+            itemDef.modelID=id==22990?110411:110412;
+            itemDef.stackable=true;
+            itemDef.modelZoom=1550;
+            itemDef.modelOffsetY=-10;
+            itemDef.rotationY=id==22990?50:204;
+            itemDef.rotationX=146;
+            itemDef.actions=new String[]{id==22991?"Open":null,null,null,null,"Drop"};
+            map.put(id,itemDef);
+            return itemDef;
+        }
+        if(id>=22970 && id<=22989) {
+            int n=id-22970, slot=n%4;
+            itemDef.setDefaults();
+            itemDef.id=id;
+            itemDef.name=new String[]{"Chainbound","Red Vow","Sable","Dayglass","Nightglass"}[n/4]
+                    +new String[]{" helm"," cuirass"," tassets"," mantle"}[slot];
+            itemDef.modelID=110387+n;
+            itemDef.modelZoom=new int[]{2260,2050,2550,3650}[slot];
+            itemDef.modelOffsetY=new int[]{-32,-34,-46,-52}[slot];
+            itemDef.rotationY=145;
+            itemDef.rotationX=slot==3?1160:112;
+            itemDef.maleEquip1=itemDef.femaleEquip1=110367+n;
+            itemDef.actions=new String[]{null,"Wear",null,null,"Drop"};
+            itemDef.description="Use ::veildrops for drop rates.".getBytes();
+            map.put(id,itemDef);
+            return itemDef;
+        }
+        if(id>=22964 && id<=22969) {
+            int slot=id-22964;
+            itemDef.setDefaults();
+            itemDef.id=id;
+            itemDef.name=new String[]{"Starfall hood","Starfall cuirass","Starfall tassets","Starfall mantle","Levincia 1B ticket","Levincia 1T ticket"}[slot];
+            itemDef.modelID=slot<4?110350+slot:110352+slot;
+            itemDef.modelZoom=new int[]{1900,1850,2450,3500,1900,1900}[slot];
+            itemDef.modelOffsetY=new int[]{-26,-32,-46,-50,-22,-22}[slot];
+            itemDef.rotationY=slot<4?160:50;
+            itemDef.rotationX=slot==3?1160:80;
+            if(slot<4)itemDef.maleEquip1=itemDef.femaleEquip1=110346+slot;
+            else itemDef.stackable=true;
+            itemDef.actions=new String[]{null,slot<4?"Wear":null,null,null,"Drop"};
+            itemDef.description=(slot<4?"Astral Vault reward.":"Redeem at home with ::cash "+(slot==4?"1b":"1t")).getBytes();
+            map.put(id,itemDef);
+            return itemDef;
+        }
+        if(id>=22956 && id<=22963) {
+            int slot=id-22956;
+            itemDef.setDefaults();
+            itemDef.id=id;
+            itemDef.name=new String[]{"Nightveil cowl","Nightveil cuirass","Nightveil tassets","Nightveil shroud","Nightveil claws","Nightveil boots","Nightveil scythe","Nightveil heart"}[slot];
+            itemDef.modelID=110338+slot;
+            itemDef.maleEquip1=itemDef.femaleEquip1=110330+slot;
+            itemDef.modelZoom=new int[]{1650,1950,2450,3200,1900,1300,4800,1200}[slot];
+            itemDef.modelOffsetY=new int[]{-24,-34,-44,-57,-15,-13,-88,-20}[slot];
+            itemDef.rotationY=slot==6 ? 64 : 160;
+            itemDef.rotationX=slot==6 ? 64 : slot==3 ? 1160 : 168;
+            itemDef.actions=new String[]{null,slot==6 ? "Wield" : "Wear",null,null,"Drop"};
+            map.put(id,itemDef);
+            return itemDef;
+        }
+        if(id>=22924 && id<=22947) {
+            int index=id-22924, slot=index%8;
+            itemDef.setDefaults();
+            itemDef.id=id;
+            itemDef.name=new String[]{
+                "Selene moonhat",
+                "Selene robe top",
+                "Selene robe skirt",
+                "Selene veil",
+                "Selene wraps",
+                "Selene slippers",
+                "Selene staff",
+                "Selene pendant",
+                "Briarwind hood",
+                "Briarwind hide",
+                "Briarwind chaps",
+                "Briarwind plumage",
+                "Briarwind gloves",
+                "Briarwind boots",
+                "Briarwind shortbow",
+                "Briarwind charm",
+                "Ironwake helm",
+                "Ironwake platebody",
+                "Ironwake platelegs",
+                "Ironwake cloak",
+                "Ironwake gauntlets",
+                "Ironwake sabatons",
+                "Ironwake sword",
+                "Ironwake medallion"
+            }[index];
+            itemDef.modelID=110306+index;
+            itemDef.maleEquip1=itemDef.femaleEquip1=110282+index;
+            itemDef.modelZoom=new int[]{2100,1900,2500,3200,1900,1350,index==6 ? 3150 : index==14 ? 2650 : 2050,1400}[slot];
+            itemDef.modelOffsetY=new int[]{-32,-32,-46,-50,-16,-14,-30,-26}[slot];
+            itemDef.rotationY=slot==6 ? 290 : 160;
+            itemDef.rotationX=slot==6 ? 340 : slot==3 ? 1160 : 168;
+            itemDef.actions=new String[]{null,slot==6 ? "Wield" : "Wear",null,null,"Drop"};
+            map.put(id,itemDef);
+            return itemDef;
+        }
+        if(id>=22900 && id<=22923){
+            int k=id-22900,part=k%4;
+            itemDef.setDefaults();
+            itemDef.id=id;
+            itemDef.name=new String[]{"Sporeback grips","Sporeback boots","Sporeback ward","Sporeback mask","Cobalt grips","Cobalt boots","Cobalt ward","Cobalt mask","Dunefang grips","Dunefang boots","Dunefang ward","Dunefang mask","Abyssal grips","Abyssal boots","Abyssal ward","Abyssal mask","Thunderplume grips","Thunderplume boots","Thunderplume ward","Thunderplume mask","Umbral grips","Umbral boots","Umbral ward","Umbral mask"}[k];
+            itemDef.modelID=110258+k;
+            itemDef.maleEquip1=itemDef.femaleEquip1=110234+k;
+            itemDef.modelZoom=new int[]{1900,1200,2500,1750}[part];
+            itemDef.modelOffsetY=new int[]{-16,-12,-42,-25}[part];
+            itemDef.rotationY=160;
+            itemDef.rotationX=part==2 ? 450 : 168;
+            itemDef.actions=new String[]{null,"Wear",null,null,"Drop"};
+            itemDef.description=("Earned in ::wilds "+(k/4+1)).getBytes();
+            map.put(id,itemDef);
+            return itemDef;
+        }
         if (id>=22800 && id<=22831) {
             int k=id-22800;
             itemDef.setDefaults();
@@ -410,12 +529,18 @@ public final class ItemDefinition {
             map.put(id,itemDef);
             return itemDef;
         }
-if (id == 22634) {
-            itemDef.copyItem(6575);
+if (id == 995 || id == 22634) {
+            itemDef.setDefaults();
+            itemDef.modelID=id==995?110355:110354;
+            itemDef.modelZoom=1650;
+            itemDef.rotationY=90;
+            itemDef.rotationX=120;
+            itemDef.modelOffsetY=-24;
+
             itemDef.id = id;
-            itemDef.name = "Rift sigil";
+            itemDef.name = id==995?"Levincia Coins":"Rift sigil";
             itemDef.stackable = true;
-            itemDef.description = "Use ::rift redeem at home to trade ten for Slayer points.".getBytes();
+            itemDef.description = (id==995?"Use ::mint 1b at home.":"Use ::bind or ::rift redeem at home.").getBytes();
             itemDef.actions = new String[]{null, null, null, null, "Drop"};
             map.put(id, itemDef);
             return itemDef;
@@ -6607,6 +6732,74 @@ if (id > streamIndices.length) {
 		return flag;
 	}
 
+    // Worn meshes use body coordinates. Preserve the attachment height when
+    // shortening a piece. scaleT takes width, depth, then height in 128ths.
+    private static void fitForgeGear(Model mesh, int model, boolean female) {
+        int part;
+        if ((model >= 110282 && model < 110306) || (model >= 110330 && model < 110338)) {
+            int slot=(model-110282)%8;
+            if (slot==6) {
+                if (female) mesh.translate(5,-10,5);
+                return;
+            }
+            part=new int[]{0,1,2,3,5,6,-1,4}[slot];
+        } else if (model >= 110367 && model < 110387) {
+            part=(model-110367)%4;
+        } else if (model >= 110346 && model < 110350) {
+            part=model-110346;
+        } else if (model >= 110016 && model < 110088) {
+            part = (model - 110016) % 4;
+        } else if (model >= 110170 && model < 110196) {
+            int index = model - 110170;
+            int slot = index < 8 ? index % 2 : (index - 8) % 3;
+            part = slot == 0 ? 0 : slot == 1 ? 3 : 4;
+        } else if (model >= 110234 && model < 110258) {
+            int slot = (model - 110234) % 4;
+            part = slot == 3 ? 0 : 5 + slot;
+        } else return;
+
+        switch (part) {
+            case 0: // Helmet, centred at head height
+                mesh.scaleT(female ? 84 : 91, 99, 106);
+                mesh.translate(0, female ? -33 : -30, 0);
+                break;
+            case 1: // Cuirass and sleeves
+                mesh.scaleT(female ? 98 : 115, 106, female ? 108 : 128);
+                if (female) mesh.translate(0, -29, 4);
+                // Taper projecting pauldrons without bringing the wrists inward.
+                for (int v=0; v<mesh.numberOfVerticeCoordinates; v++) {
+                    int x=mesh.verticesXCoordinate[v], edge=female ? 22 : 27;
+                    if (mesh.verticesYCoordinate[v] < -138 && Math.abs(x)>edge)
+                        mesh.verticesXCoordinate[v]=Integer.signum(x)*(edge+(Math.abs(x)-edge)*2/3);
+                }
+                break;
+            case 2: // Greaves, keep waist and ankle seams
+                mesh.scaleT(115, 116, 128);
+                if (female) mesh.translate(0, -5, 3);
+                break;
+            case 3: // Mantle
+                mesh.scaleT(female ? 87 : 96, 94, 110);
+                mesh.translate(0, female ? -26 : -22, 1);
+                break;
+            case 4: // Pendant
+                mesh.scaleT(100, 108, 104);
+                mesh.translate(0, -31, 0);
+                break;
+            case 5: // Grips
+                mesh.scaleT(female ? 99 : 117, 99, 105);
+                mesh.translate(0, female ? -28 : -15, female ? 6 : 0);
+                break;
+            case 6: // Boots
+                mesh.scaleT(female ? 99 : 110, female ? 95 : 114, 111);
+                mesh.translate(0, 3, female ? 3 : 0);
+                break;
+            case 7: // Ward
+                mesh.scaleT(female ? 94 : 109, 98, 98);
+                mesh.translate(0, female ? -37 : -24, 0);
+                break;
+        }
+    }
+
 	public Model method196(int i) {
 		int j = maleEquip1;
 		int k = anInt188;
@@ -6646,6 +6839,7 @@ if (id > streamIndices.length) {
 			}
 		}
 
+        fitForgeGear(model, j, i == 1);
 		if (maleModelScale != 1) {
 			model.scaleT((int)(128D / maleModelScale), (int)(128D /maleModelScale), (int)(128D /maleModelScale));
 		}

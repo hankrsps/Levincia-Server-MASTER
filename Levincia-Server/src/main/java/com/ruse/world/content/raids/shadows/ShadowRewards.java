@@ -84,7 +84,7 @@ public class ShadowRewards {
     }
 
     public static int getRareRate(Player player) {
-        return DEFAULT_RARE_RATE - (player.getShadowRareDropBoost() * INTERVAL);
+        return Math.max(1, (DEFAULT_RARE_RATE - player.getShadowRareDropBoost() * INTERVAL) * 4 / 5);
     }
 
     public static void open(Player player) {

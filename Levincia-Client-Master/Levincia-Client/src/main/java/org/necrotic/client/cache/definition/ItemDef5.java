@@ -8,26 +8,26 @@ public class ItemDef5 {
 
 			case 10483:
 				itemDef.copyItem(23511);
-				itemDef.modelID = 22340;
-				itemDef.name = "Yugi Muto pet";
+				itemDef.modelID = 110358;
+				itemDef.name = "Cinder Maw pet";
 				break;
 			case 10484:
 				itemDef.copyItem(23511);
-				itemDef.modelID = 22345;
+				itemDef.modelID = 110359;
 				itemDef.modelZoom = 1309;
-				itemDef.name = "Dark magician pet";
+				itemDef.name = "Mother of Moons pet";
 				break;
 			case 10485:
 				itemDef.copyItem(23511);
-				itemDef.modelID = 22341;
+				itemDef.modelID = 110360;
 				itemDef.modelZoom = 1209;
-				itemDef.name = "Armed protector pet";
+				itemDef.name = "Thorncoil pet";
 				break;
 			case 10486:
 				itemDef.copyItem(23511);
-				itemDef.modelID = 22342;
+				itemDef.modelID = 110361;
 				itemDef.modelZoom = 1109;
-				itemDef.name = "Exodia pet";
+				itemDef.name = "The Last Witness pet";
 				break;
 			case 11426:
 				itemDef.copyItem(23511);
@@ -37,45 +37,45 @@ public class ItemDef5 {
 				break;
 			case 10502:
 				itemDef.copyItem(10483);
-				itemDef.name = "Yugi Muto Transformer";
+				itemDef.name = "Cinder Maw Transformer";
 				break;
 			case 10503:
 				itemDef.certID = 10502;
 				itemDef.certTemplateID = 23652;
-				itemDef.name = "Yugi Muto Transformer";
+				itemDef.name = "Cinder Maw Transformer";
 				itemDef.actions = new String[]{"Transform", null, null, null, null};
 				break;
 
 			case 10597:
 				itemDef.copyItem(10484);
-				itemDef.name = "Dark Magician Transformer";
+				itemDef.name = "Mother of Moons Transformer";
 				break;
 			case 10598:
 				itemDef.certID = 10597;
 				itemDef.certTemplateID = 23652;
-				itemDef.name = "Dark Magician Transformer";
+				itemDef.name = "Mother of Moons Transformer";
 				itemDef.actions = new String[]{"Transform", null, null, null, null};
 				break;
 
 			case 10506:
 				itemDef.copyItem(10485);
-				itemDef.name = "Armed Protector Transformer";
+				itemDef.name = "Thorncoil Transformer";
 				break;
 			case 10585:
 				itemDef.certID = 10506;
 				itemDef.certTemplateID = 23652;
-				itemDef.name = "Armed Protector Transformer";
+				itemDef.name = "Thorncoil Transformer";
 				itemDef.actions = new String[]{"Transform", null, null, null, null};
 				break;
 
 			case 10586:
 				itemDef.copyItem(10486);
-				itemDef.name = "Exodia Transformer";
+				itemDef.name = "The Last Witness Transformer";
 				break;
 			case 10587:
 				itemDef.certID = 10486;
 				itemDef.certTemplateID = 23652;
-				itemDef.name = "Exodia Transformer";
+				itemDef.name = "The Last Witness Transformer";
 				itemDef.actions = new String[]{"Transform", null, null, null, null};
 				break;
 

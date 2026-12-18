@@ -1,4 +1,9 @@
 [
+{"npc-id":14455,"face":"SOUTH","position":{"x":7004,"y":8547,"z":0},"walking-policy":{"coordinate":false,"radius":1}},
+{"npc-id":14456,"face":"NORTH","position":{"x":7004,"y":8541,"z":0},"walking-policy":{"coordinate":false,"radius":1}},
+{"npc-id":14457,"face":"SOUTH","position":{"x":7012,"y":8547,"z":0},"walking-policy":{"coordinate":false,"radius":1}},
+{"npc-id":14458,"face":"NORTH","position":{"x":7012,"y":8541,"z":0},"walking-policy":{"coordinate":false,"radius":1}},
+
   {
     "npc-id": 6792,
     "face": "NORTH",

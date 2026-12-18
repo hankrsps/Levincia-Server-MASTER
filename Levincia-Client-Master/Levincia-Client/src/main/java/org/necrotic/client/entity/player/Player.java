@@ -272,6 +272,7 @@ public final class Player extends Entity {
 		if (model_1 == null) {
 			Model aclass30_sub2_sub4_sub6s[] = new Model[12];
 			int j2 = 0;
+            boolean forgeGear = false;
 
 			for (int l2 = 0; l2 < 12; l2++) {
 				int i3 = equipment[l2];
@@ -294,7 +295,10 @@ public final class Player extends Entity {
 
 				if (i3 >= 512) {
 					if (i3 == 512 + 7995) continue;
-					Model model_4 = ItemDefinition.get(i3 - 512).method196(myGender);
+                    ItemDefinition worn = ItemDefinition.get(i3 - 512);
+                    Model model_4 = worn.method196(myGender);
+                    if (model_4 != null && worn.maleEquip1 >= 110000 && worn.maleEquip1 < 110413)
+                        forgeGear = true;
 
 					if (model_4 != null) {
 						aclass30_sub2_sub4_sub6s[j2++] = model_4;
@@ -316,7 +320,8 @@ public final class Player extends Entity {
 
 			model_1.createBones();
 			//model_1.scaleT(132, 132, 132);
-			model_1.light(84, 1000, -90, -580, -90, true);
+            if (forgeGear) model_1.light(92, 880, -50, -100, -80, true);
+            else model_1.light(84, 1000, -90, -580, -90, true);
 			//model_1.light(64, 850, -30, -50, -30, true);
 			mruNodes.removeFromCache(model_1, l);
 			aLong1697 = l;

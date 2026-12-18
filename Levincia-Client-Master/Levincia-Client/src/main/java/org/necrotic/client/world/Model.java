@@ -66,7 +66,7 @@ public class Model extends Animable {
 
 	public static byte[] getData(final int model) {
         // Trial Forge is packaged with the client independently of the legacy cache index.
-        if (model >= 110000 && model < 110222) {
+        if (model >= 110000 && model < 110413) {
             byte[] cached = mapRS2.get(model);
             if (cached != null) return cached;
             try (java.io.InputStream in = Model.class.getResourceAsStream("/forge/" + model + ".dat")) {
@@ -128,6 +128,9 @@ public class Model extends Animable {
 			return j;
 		}
 
+        // Retain a light floor on saturated Forge crystals in shadow.
+        if ((i & 0xffff0000) == 0x40000000) j = Math.max(105,j);
+        if ((i & 0xffff0000) == 0x50000000) j = Math.max(145,j);
 		j = j * (i & 0x7f) >> 7;
 
 		if (j < 2) {
@@ -404,6 +407,13 @@ public class Model extends Animable {
 		} else {
 			readOldModel(data);
 		}
+        if (modelId>=110000 && modelId<110413) {
+            for(int face=0;face<anInt1630;face++) {
+                int hsl=face_color[face];
+                if (((hsl>>7)&7)>=5 && (hsl&127)>=78 && hsl!=65535)
+                    face_color[face] |= modelId>=110330 ? 0x50000000 : 0x40000000;
+            }
+        }
 		int[] priorityFix = new int[]{64448, 100_009};
 		for (int z : priorityFix) {
 			if (modelId == z) {

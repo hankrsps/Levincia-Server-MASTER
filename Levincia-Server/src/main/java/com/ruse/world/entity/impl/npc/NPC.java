@@ -376,7 +376,7 @@ public class NPC extends Character {
     @Override
     public void heal(int heal) {
         System.out.println("HEALING NPC");
-        if ((this.constitution + heal) > getDefaultConstitution()) {
+        if (((long)this.constitution + heal) > getDefaultConstitution()) {
             setConstitution(getDefaultConstitution());
             return;
         }

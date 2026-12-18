@@ -140,7 +140,15 @@ public final class MeridianRaid extends MapInstance {
     }
 
     static boolean atHome(Player p) {
-        return p.isRegistered() && p.getPosition().isWithinDistance(GameSettings.DEFAULT_POSITION, 12)
+        return safeEntry(p) && p.getPosition().isWithinDistance(GameSettings.DEFAULT_POSITION, 12);
+    }
+
+    static boolean vaultEntry(Player p) {
+        return atHome(p) || (safeEntry(p) && p.getPosition().isWithinDistance(new com.ruse.model.Position(2661,2639,0),24));
+    }
+
+    private static boolean safeEntry(Player p) {
+        return p.isRegistered()
             && p.getPosition().getZ() == GameSettings.DEFAULT_POSITION.getZ()
             && p.getMapInstance() == null && p.getRegionInstance() == null
             && !p.isDying() && p.getConstitution() > 0 && !p.isTeleporting() && !p.busy()
@@ -388,7 +396,7 @@ public final class MeridianRaid extends MapInstance {
             boss.getCombatBuilder().attack(alive.get(0));
         }
         stageTicks++;
-        boolean enraged = stage == 3 && boss.getConstitution() * 2L <= boss.getDefaultConstitution();
+        boolean enraged = boss.getConstitution() * 100L <= boss.getDefaultConstitution() * (stage==3 ? 60L : 30L);
         int interval = Math.max(10, difficulty.interval() - (enraged ? 4 : 0));
         if (resolveTick == stageTicks) {
             resolve(alive, enraged);
@@ -494,6 +502,7 @@ public final class MeridianRaid extends MapInstance {
             p.sendMessage("@mag@The Shattered Meridian has been restored! The vault closes in 15 seconds.");
             if (rewardEligible(participation.getOrDefault(p, 0))) {
                 p.getPointsHandler().incrementBossPoints(difficulty.points());
+                RiftTrials.armory(p,java.util.concurrent.ThreadLocalRandom.current().nextInt(3),1);
                 p.sendMessage("Meridian completion reward: " + difficulty.points() + " boss points.");
             } else {
                 p.sendMessage("No reward: you must survive and contribute at least 1% damage to every guardian.");

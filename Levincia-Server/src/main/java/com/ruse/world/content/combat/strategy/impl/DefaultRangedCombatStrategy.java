@@ -222,6 +222,8 @@ public class DefaultRangedCombatStrategy implements CombatStrategy {
 	 */
 	private boolean checkAmmo(Player player) {
 		RangedWeaponData data = player.getRangedWeaponData();
+        if (data==null) return false;
+        if (data.suppliesArrows()) return true;
 		if (data.getType() == RangedWeaponType.THROW)
 			return true;
 		if (player.getEquipment().get(Equipment.WEAPON_SLOT).getId() == 22010
@@ -323,6 +325,7 @@ public class DefaultRangedCombatStrategy implements CombatStrategy {
 	 * @param player the player to decrement ammo for.
 	 */
 	public static void decrementAmmo(Player player, Position pos) {
+        if (player.getRangedWeaponData()!=null && player.getRangedWeaponData().suppliesArrows()) return;
 
 		// Determine which slot we are decrementing ammo from.
 		int slot = player.getWeapon() == WeaponInterface.SHORTBOW || player.getWeapon() == WeaponInterface.LONGBOW

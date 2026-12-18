@@ -65,13 +65,18 @@ public class MovementPacketListener implements PacketListener {
 			return;
 		}
 
-		if (!player.getPosition().isViewableFrom(positions[0])) {
+		com.ruse.world.content.raids.meridian.RiftTrials trial =
+				player.getMapInstance() instanceof com.ruse.world.content.raids.meridian.RiftTrials
+				? (com.ruse.world.content.raids.meridian.RiftTrials) player.getMapInstance() : null;
+		if (trial != null ? !trial.validWalk(player.getPosition(), positions[0])
+				: !player.getPosition().isViewableFrom(positions[0])) {
 			invalidStep = true;
 		} else {
 			for (int i = 0; i < steps; i++) {
 				positions[i + 1] = new Position(path[i][0] + firstStepX, path[i][1] + firstStepY,
 						player.getPosition().getZ());
-				if (!positions[i + 1].isWithinDistance(player.getPosition(), 40)) {
+				if (!positions[i + 1].isWithinDistance(player.getPosition(), 40)
+						|| (trial != null && !trial.validWalk(positions[i], positions[i+1]))) {
 					invalidStep = true;
 					break;
 				}

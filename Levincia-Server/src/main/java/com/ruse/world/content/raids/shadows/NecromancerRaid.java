@@ -153,8 +153,8 @@ public class NecromancerRaid {
         ArrayList<NPC> npcs = new ArrayList<NPC>();
 
             NPC npc = new NPC(9894, new Position(1821, 4255, party.getHeight()));
-            npc.setDefaultConstitution((int) ((double) (npc.getConstitution()  * (party.getDifficulty().ordinal() + 1))));
-            npc.setConstitution((int) ((double) (npc.getConstitution()  * (party.getDifficulty().ordinal() + 1))));
+            npc.setDefaultConstitution((int) Math.min(2_100_000_000L, npc.getConstitution() * 6L * (party.getDifficulty().ordinal() + 1) / 5));
+            npc.setConstitution(npc.getDefaultConstitution());
             npcs.add(npc);
         TaskManager.submit(new Task(5, false) {
 
@@ -367,7 +367,7 @@ public class NecromancerRaid {
         Box[] possibleDrops = new Box[loot.length];
         int possibleDropsCount = 0;
         for (Box drop : loot) {
-            if (Misc.getRandom(100 * size) <= drop.getRate()) {
+            if (Misc.getRandom(100 * size) <= drop.getRate() * 1.25D) {
                 possibleDrops[possibleDropsCount++] = drop;
             }
         }

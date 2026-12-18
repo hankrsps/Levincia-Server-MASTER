@@ -23,11 +23,12 @@ public final class RiftTrials extends MapInstance {
     private static final List<String> MODES = List.of("ash", "briar", "hollow", "relay", "tides");
     private static final String[] NAMES = {"Cinder Court", "Thorn Maze", "Hollow Keep", "Compass Run", "Split Tide",
         "Dew Orchard","Lantern Row","Slate Quarry","Reed Crossing","Glass Garden","First Light",
-        "Salt Flats","Coal Steps","Night Library","Prism Hunt","Sunken Cathedral"};
+        "Salt Flats","Coal Steps","Night Library","Prism Hunt","Sunken Cathedral",
+        "Mosslight Fen","Copper Fault","Amber Expanse","Brine Grotto","Roost of Echoes","Starless Rift","Astral Vault","Veil Gate"};
     private static final int RELIC = 22639;
     private static final int[][] SPAWNS = {{0,3},{-3,0},{3,0}};
-    private static final int[][] STEPS = {{0,2},{2,0},{0,-2},{-2,0}};
-    private static final String[] DIRECTIONS = {"north","east","south","west"};
+    private static final int[][] STEPS = {{0,1},{1,0},{0,-1},{-1,0},{1,0},{0,1}};
+    private static final String[] DIRECTIONS = {"north","east","south","west","east","north"};
     private final int mode;
     private DynamicMap map;
     private int x, y, ticks, score, target;
@@ -36,7 +37,7 @@ public final class RiftTrials extends MapInstance {
     private int wave, intermission, lastFruit = -20;
 
     static void grant(Player p, int id, int count) {
-        if (p.getInventory().getFreeSlots() > 0 || p.getInventory().contains(id))
+        if (p.getInventory().getFreeSlots() > 0 || (p.getInventory().contains(id) && com.ruse.model.definitions.ItemDefinition.forId(id).isStackable()))
             p.getInventory().add(id,count);
         else p.depositItemBank(new com.ruse.model.Item(id,count));
     }
@@ -47,7 +48,7 @@ public final class RiftTrials extends MapInstance {
 
     private static void gearDrop(Player p, int set) {
         java.util.concurrent.ThreadLocalRandom random = java.util.concurrent.ThreadLocalRandom.current();
-        if (set < 13 && random.nextInt(12) != 0) return;
+        if (set < 13 && random.nextInt(8) != 0) return;
         int part = random.nextInt(4);
         grant(p,22700 + set*4 + part,1);
         p.sendMessage("Gear drop: " + SETS[set] + " " + PARTS.get(part) + ". Set " + (set+1) + " at ::forge.");
@@ -108,7 +109,16 @@ public final class RiftTrials extends MapInstance {
         if (args.length == 0) return false;
         if (EclipseRewards.command(p,args) || EclipseBoss.command(p,args)) return true;
         String cmd = args[0];
+        if (MoonCourt.command(p,args)) return true;
+        if ("armory".equals(cmd)) {
+            p.sendMessage("Nightveil armor and scythe: ::cathedral (1 in 4) or ::wilds 6 (1 in 3).");
+            p.sendMessage("Selene robes & staff: ::prism | Briarwind & shortbow: ::rift relay or tides");
+            p.sendMessage("Ironwake & sword: ::cathedral | All styles: ::wilds, Eclipse bosses and Meridian.");
+            p.sendMessage("Bows generate arrows. Staff attacks cost no runes. Selene casts Lunar Crescent.");
+            return true;
+        }
         String action = args.length > 1 ? args[1] : "";
+        if (Starbinding.command(p,cmd,action)) return true;
         if ("fruit".equals(cmd)) {
             if (p.getMapInstance() instanceof RiftTrials && !p.isDying() && p.getConstitution()>0) {
                 RiftTrials trial = (RiftTrials)p.getMapInstance();
@@ -123,7 +133,29 @@ public final class RiftTrials extends MapInstance {
             p.sendMessage("Use Dawn fruit when hurt in a trial, once per six seconds.");
             return true;
         }
-        int route = journey(p,cmd);
+        if ("veildrops".equals(cmd) || "trialdrops".equals(cmd)) {
+            p.sendMessage("Starter, road, Slayer and Prism: matching gear 1/8 per kill. Cathedral keepers: guaranteed.");
+            p.sendMessage("Vault guards and Wilds creatures: 1/10 sigil. Vault and Wilds clears: guaranteed rotating gear.");
+            p.sendMessage("Eclipse: qualifying kills earn gear and a box. Platinum: bonus Starfall piece 1/20.");
+            p.sendMessage("Veil bosses guarantee 1, 2 and 3 sigils plus 12 for the final clear.");
+            p.sendMessage("Veil Gate: 1/5 Chainbound, 1/4 Red Vow, 1/3 Sable. One random piece per success.");
+            p.sendMessage("Prysm: 1/12 Dayglass. Dark Prysm: 1/8 Nightglass. Each set has four pieces.");
+            return true;
+        }
+        int route = List.of("veil","shadowgate","sololeveling").contains(cmd) ? 23 : List.of("vault","pest","pc","pestcontrol").contains(cmd) ? 22 : journey(p,cmd);
+        if ("wilds".equals(cmd)) {
+            if (!action.matches("[1-6]")) {
+                p.sendMessage("::wilds 1 to ::wilds 6. Complete First Light to enter, then clear each hunt in order.");
+                for (int i=0;i<6;i++) p.sendMessage((i+1)+" "+NAMES[16+i]+" - clears: "+p.getWildClears()[i]);
+                return true;
+            }
+            int tier=Integer.parseInt(action)-1;
+            if (!p.getZonesComplete()[5] || (tier>0 && p.getWildClears()[tier-1]==0)) {
+                p.sendMessage(tier==0 || !p.getZonesComplete()[5] ? "Finish ::starterzone first." : "Clear ::wilds "+tier+" first.");
+                return true;
+            }
+            route=16+tier;
+        }
         if (route == -1 && !List.of("rift","aura","crown","relics","forge").contains(cmd)) return false;
         if (route == -2) {
             p.sendMessage("Finish ::starterzone, then all three ::road zones to unlock ::cathedral.");
@@ -134,7 +166,7 @@ public final class RiftTrials extends MapInstance {
             else p.sendMessage("Use ::rift leave to forfeit.");
             return true;
         }
-        if (!MeridianRaid.atHome(p)) {
+        if (!(route==22 ? MeridianRaid.vaultEntry(p) : MeridianRaid.atHome(p))) {
             p.sendMessage("Start at home, out of combat, without companions.");
             return true;
         }
@@ -151,7 +183,7 @@ public final class RiftTrials extends MapInstance {
         if ("forge".equals(cmd)) { forge(p,args); return true; }
         if ("relics".equals(cmd)) {
             int points = 0;
-            for (int id=RELIC; id<RELIC+NAMES.length; id++) {
+            for (int id=RELIC; id<RELIC+16; id++) {
                 int sets = p.getInventory().getAmount(id)/5;
                 if (sets == 0) continue;
                 p.getInventory().delete(id,sets*5);
@@ -223,7 +255,7 @@ public final class RiftTrials extends MapInstance {
     }
 
     @Override public DynamicMap getMap() { return map; }
-    @Override public boolean canTeleport(Player p, Position pos) { return false; }
+    @Override public boolean canTeleport(Player p, Position pos) { return mode>=5 && mode<=13 || pos.sameAs(GameSettings.DEFAULT_POSITION); }
     @Override public Position getTeleportPosition(Player p) { return toPosition(x,y); }
 
     @Override public void createMap() {
@@ -232,7 +264,7 @@ public final class RiftTrials extends MapInstance {
             map = null;
             throw new IllegalStateException("No available region");
         }
-        int region = 28010+mode;
+        int region = mode==23 ? 28036 : mode==22 ? 28035 : 28010+mode+(mode>=16?4:0);
         int cx = (region >> 8)*8, cy = (region & 255)*8;
         if (RegionManager.getRegion(region) == null || !RegionManager.isBlocked(0,cx*8+1,cy*8+1))
             throw new IllegalStateException("Missing trial region " + region);
@@ -254,11 +286,29 @@ public final class RiftTrials extends MapInstance {
     static int roadGoal(int mode) { return 175+(mode-11)*25; }
 
     // Pick a spread of reachable tiles near the arena centre. No stacked spawns.
-    static List<int[]> formation(int count) {
+    public boolean validWalk(Position from, Position to) {
+        if (!isWithin(from) || !isWithin(to) || from.getZ()!=to.getZ()) return false;
+        int px=from.getX(), py=from.getY();
+        while (px!=to.getX() || py!=to.getY()) {
+            int dx=Integer.compare(to.getX(),px), dy=Integer.compare(to.getY(),py);
+            if (!RegionManager.canWalk(from.getZ(),px,py,dx,dy,1)) return false;
+            px+=dx;
+            py+=dy;
+        }
+        return true;
+    }
+
+    private List<int[]> formation(int count) {
         List<int[]> cells = new java.util.ArrayList<>();
         for (int i=-6;i<=6;i+=2) for (int j=-6;j<=6;j+=2) {
-            if ((i==0 && j==0) || (Math.abs(i)==6 && Math.abs(j)==6)) continue;
+            if (Math.max(Math.abs(i),Math.abs(j))<=2 || (Math.abs(i)==6 && Math.abs(j)==6)) continue;
             cells.add(new int[]{i,j});
+        }
+        if (mode>=5 && mode<=10) {
+            for (int i=-16;i<=16;i+=2) for (int j=-16;j<=16;j+=2) {
+                if (Math.max(Math.abs(i),Math.abs(j))<=6 || i==0 || j==0) continue;
+                if (validWalk(toPosition(x,y),toPosition(x+i,y+j))) cells.add(new int[]{i,j});
+            }
         }
         java.util.Collections.shuffle(cells);
         return cells.subList(0,count);
@@ -267,9 +317,13 @@ public final class RiftTrials extends MapInstance {
     @Override public void createNpcs() {
         if (mode == 3 || mode == 4) return;
         int count = mode < 3 ? 25 : mode < 14 ? Math.min(25,remaining) : mode == 14 ? 2 : 3;
-        List<int[]> cells = mode >= 14 ? java.util.Arrays.asList(SPAWNS) : formation(count);
+        if (mode==23) count=1; else if (mode==22) count=6+wave*4; else if (mode>=16) count = wave==0 ? 25 : 1;
+        List<int[]> cells = (mode==14 || mode==15 || count==1) ? java.util.Arrays.asList(SPAWNS) : formation(count);
         for (int slot=0; slot<count; slot++) {
             int id = mode < 3 ? 14490+mode : mode == 15 ? (slot == 0 ? 14493+wave : 14480+wave) : 14480+mode-5;
+            if(mode==23) id=14452+wave;
+            else if (mode==22) id=14490+wave;
+            else if (mode>=16) id=14440+mode-16+(wave==0?0:6);
             NPC npc = new NPC(id,toPosition(x+cells.get(slot)[0],y+cells.get(slot)[1]),false) {
                 @Override public void appendDeath() {
                     if (isDying()) return;
@@ -278,20 +332,28 @@ public final class RiftTrials extends MapInstance {
                     getMovementQueue().setLockMovement(true).reset();
                 }
             };
-            npc.setAggressive(false);
+            if (mode==15 && slot==0) {
+                int hp=(int)Math.min(Integer.MAX_VALUE, (long)npc.getDefaultConstitution()*(2+wave));
+                npc.setDefaultConstitution(hp);
+                npc.setConstitution(hp);
+            }
+            npc.setAggressive(mode==22 || mode==23);
             guardians.add(npc);
             addNpc(npc);
         }
     }
 
     private void begin(Player p) {
-        if (mode < 3) p.sendMessage("Slay all 25 guardians to earn Slayer XP and sigils.");
+        if(mode==23) p.sendMessage("Veil Gate: defeat each guardian. Move three tiles when marked. Use ::veildrops.");
+        else if(mode==22) p.sendMessage("Astral Vault: survive three assaults. Move away from marked tiles!");
+        else if (mode>=16) p.sendMessage("Defeat 25 creatures, then evade the boss pulse. Four wins earn the entire set.");
+        else if (mode < 3) p.sendMessage("Slay all 25 guardians to earn Slayer XP and sigils.");
         else if (mode >= 5 && mode <= 10) p.sendMessage("Clear each group. Use ::fruit to heal. Progress saves after every kill.");
-        else if (mode == 15) p.sendMessage("Defeat three keepers and their guards. Follow the bell between fights or lose the raid.");
-        else if (mode == 14) p.sendMessage("Defeat the Prism Eater twice. Dodge each pulse by moving off its marked tile.");
+        else if (mode == 15) p.sendMessage("Clear each chamber to open the next. Evade the fractures.");
+        else if (mode == 14) p.sendMessage("Defeat the Prism Eater twice. Dodge each pulse by moving at least two tiles.");
         else if (mode >= 11) p.sendMessage(remaining+" kills left. Each wave has up to 25 guardians.");
-        else if (mode == 3) p.sendMessage("Cross all four lines in 30 seconds. Move two tiles north first.");
-        else p.sendMessage("Survive six tides. Stand EAST of your starting tile in six seconds.");
+        else if (mode == 3) p.sendMessage("Cross six lines in 30 seconds. Move four tiles north first.");
+        else p.sendMessage("Survive eight tides. Move 2+ tiles EAST in 4.8 seconds.");
         TaskManager.submit(new Task(1, false) {
             @Override public void execute() {
                 if (getPlayers().isEmpty()) { stop(); return; }
@@ -313,10 +375,53 @@ public final class RiftTrials extends MapInstance {
         });
     }
 
+    static void armory(Player p, int style, int odds) {
+        var random=java.util.concurrent.ThreadLocalRandom.current();
+        if (random.nextInt(odds)!=0) return;
+        int id=(style==3 ? 22956 : 22924+8*style)+random.nextInt(8);
+        grant(p,id,1);
+        p.sendMessage("Armory treasure: "+com.ruse.model.definitions.ItemDefinition.forId(id).getName()+"!");
+    }
+
     private void reward(Player p) {
+        if(mode==23){
+            Starbinding.earn(p,p.getStarPrayer()==3?16000:8000);
+            grant(p,SIGIL,12);
+            p.sendMessage("Veil Gate cleared! Twelve Rift sigils earned.");
+            return;
+        }
+        Starbinding.earn(p,(mode==15?6000:mode==22?3500:750)*(p.getStarPrayer()==3?2:1));
+        if(mode==22){
+            int part=p.getVaultWins()%4;
+            grant(p,22964+part,1);
+            p.setVaultWins(p.getVaultWins()+1);
+            grant(p,SIGIL,5);
+            p.sendMessage("Vault secured! A Starfall armor piece and five sigils earned.");
+            return;
+        }
+        if (mode==3 || mode==4) armory(p,1,6);
+        if (mode==14) armory(p,0,2);
+        if (mode==15) armory(p,2,1);
+        if (mode==15 || mode==21) armory(p,3,mode==15?4:3);
+        if (mode>=16) armory(p,(mode-16)%3,3);
         if (mode == 3 || mode == 4) {
             grant(p,RELIC+mode,1);
             gearDrop(p,mode+13);
+        }
+        if (mode>=16) {
+            int tier=mode-16;
+            int part=p.getWildClears()[tier]++ % 4;
+            int item=22900+tier*4+part;
+            grant(p,item,1);
+            grant(p,SIGIL,3+tier);
+            p.setEclipseMarks(p.getEclipseMarks()+2+tier);
+            int xp=(tier+1)*1200;
+            if (p.getEclipsePerk()==2) xp+=xp/5;
+            p.getSkillManager().addExperience(Skill.SLAYER,active(p,22637)?xp*5/4:xp);
+            p.sendMessage("Trophy: "+com.ruse.model.definitions.ItemDefinition.forId(item).getName()+
+                ". Hunt clears: "+p.getWildClears()[tier]+".");
+            if (p.getWildClears()[tier]==1 && tier<5) p.sendMessage("Unlocked ::wilds "+(tier+2)+"!");
+            return;
         }
         EclipseRewards.clear(p,mode);
         int xp = mode < 3 ? 500*(mode+1) : mode == 15 ? 5000 : mode >= 11 ? 1000 : 0;
@@ -345,14 +450,30 @@ public final class RiftTrials extends MapInstance {
     }
 
     private Position marked;
+    private static final int[] VEIL_ODDS={5,4,3,12,8};
+    public static void platinumBonus(Player p) {
+        var rng=java.util.concurrent.ThreadLocalRandom.current();
+        if(rng.nextInt(20)==0){
+            grant(p,22964+rng.nextInt(4),1);
+            p.sendMessage("Platinum bonus! You earned a piece of Starfall armor.");
+        }
+    }
+    public static void veilLoot(Player p,int set) {
+        var rng=java.util.concurrent.ThreadLocalRandom.current();
+        if(set<3)grant(p,SIGIL,1+set);
+        if(rng.nextInt(VEIL_ODDS[set])!=0)return;
+        int item=22970+4*set+rng.nextInt(4);
+        grant(p,item,1);
+        p.sendMessage("Rare drop: "+com.ruse.model.definitions.ItemDefinition.forId(item).getName()+"!");
+    }
+
     private boolean encounter(Player p) {
         if (intermission != 0) {
             if (ticks < intermission) return false;
-            int dx = p.getPosition().getX()-toPosition(x,y).getX();
-            if (mode == 15 && (wave == 1 ? dx <= 0 : dx >= 0)) {
-                p.sendMessage("The bell tolls on the wrong side. Raid lost.");
-                remove(p,true);
-                return false;
+            if (mode == 15 || mode==23) {
+                x=wave==1?12:52;
+                p.moveTo(toPosition(x,y));
+                p.sendMessage("Chamber "+(wave+1)+" of 3. Fractures accelerate.");
             }
             intermission = 0;
             createNpcs();
@@ -364,11 +485,26 @@ public final class RiftTrials extends MapInstance {
             if (!npc.isDying() || npc.getConstitution()>0) continue;
             it.remove();
             World.deregister(npc);
+            MoonCourt.kill(p,npc.getId());
+            if(mode==23) {
+                veilLoot(p,wave);
+                continue;
+            }
+            if((mode==22 || mode>=16 && wave==0) && java.util.concurrent.ThreadLocalRandom.current().nextInt(10)==0)
+                grant(p,SIGIL,1);
+            if(mode==22)continue;
+            if (mode>=16) {
+                if (p.getEclipsePerk()==1) p.heal(12);
+                if (p.getEclipsePerk()==3 && java.util.concurrent.ThreadLocalRandom.current().nextInt(8)==0)
+                    grant(p,SIGIL,1);
+                if(wave==0 && guardians.size()%5==0) p.sendMessage(guardians.size()+" creatures left.");
+                continue;
+            }
             // Trial NPCs bypass global loot. Award each death once, including simultaneous kills.
             grant(p,RELIC+mode,1);
             gearDrop(p,npc.getId()-14480);
             if (p.getEclipsePerk()==1) p.heal(12);
-            if (p.getEclipsePerk()==3 && java.util.concurrent.ThreadLocalRandom.current().nextInt(10)==0)
+            if (p.getEclipsePerk()==3 && java.util.concurrent.ThreadLocalRandom.current().nextInt(8)==0)
                 grant(p,RELIC+mode,1);
             if (mode>=11 && mode<=13) {
                 remaining--;
@@ -391,20 +527,40 @@ public final class RiftTrials extends MapInstance {
         if (guardians.isEmpty()) {
             if (mode >= 5 && mode <= 13) EclipseRewards.wave(p,mode);
             wave++;
-            if (mode == 15 ? wave == 3 : remaining == 0) return true;
+            if (mode>=22 ? wave==3 : mode>=16 ? wave==2 : mode == 15 ? wave == 3 : remaining == 0) return true;
             p.getCombatBuilder().reset(true);
             marked = null;
-            intermission = ticks + (mode == 15 ? 12 : 3);
-            if (mode == 15) p.sendMessage("Bell! Stand " + (wave == 1 ? "EAST" : "WEST") + " of the entry in seven seconds.");
+            pulse=0;
+            intermission = ticks + (mode == 15 || mode==23 ? 9 : 3);
+            if (mode == 15 || mode==23) p.sendMessage("Chamber cleared! The next gate opens in 5.4 seconds.");
             return false;
         }
+        if(mode==22 || mode>=16 && wave==1) wildPulse(p);
+        if (mode==15 || mode==23) {
+            // Reset the pulse at each bell so the next wave always has a full warning.
+            int period=(mode==23?24:28)-wave*4;
+            if (++pulse==period-7) {
+                marked=p.getPosition().copy();
+                p.performGraphic(new Graphic(342));
+                p.sendMessage("Fracture! Move three tiles within 4.2 seconds.");
+            } else if (pulse>=period) {
+                pulse=0;
+                if (marked!=null && Math.max(Math.abs(marked.getX()-p.getPosition().getX()),
+                        Math.abs(marked.getY()-p.getPosition().getY()))<3) {
+                    int hp=p.getConstitution()-Math.max(1,p.getSkillManager().getMaxLevel(Skill.CONSTITUTION)/(p.getStarPrayer()==2?5:3));
+                    if(hp<=0){p.sendMessage("The chamber collapsed.");remove(p,true);}
+                    else {p.setConstitution(hp);p.sendMessage("The fracture drained a third of your health.");}
+                }
+                marked=null;
+            }
+        }
         if (mode == 14) {
-            if (ticks%20 == 10) {
+            if (ticks%16 == 9) {
                 marked = p.getPosition().copy();
                 p.performGraphic(new Graphic(342));
-                p.sendMessage("Prism pulse! Move off this tile within six seconds.");
-            } else if (ticks%20 == 0 && marked != null && marked.getX()==p.getPosition().getX()
-                    && marked.getY()==p.getPosition().getY()) {
+                p.sendMessage("Prism pulse! Move at least two tiles within 4.2 seconds.");
+            } else if (ticks%16 == 0 && marked != null && Math.abs(marked.getX()-p.getPosition().getX())<2
+                    && Math.abs(marked.getY()-p.getPosition().getY())<2) {
                 p.sendMessage("The Prism Eater captured your aura. Try again.");
                 remove(p,true);
             }
@@ -412,7 +568,39 @@ public final class RiftTrials extends MapInstance {
         return false;
     }
 
+    private int pulse;
+    private void wildPulse(Player p) {
+        if (++pulse < 22) return;
+        int pattern=(mode-16)%3;
+        if (pulse==22) {
+            marked=p.getPosition().copy();
+            p.performGraphic(new Graphic(342));
+            p.sendMessage("@red@"+new String[]{"Spore burst! Move at least three tiles.",
+                "Fault line! Move off BOTH centre axes.","Undertow! Stand within three tiles of the centre."}[pattern]);
+        } else if (pulse>=32-(mode>=19 ? 3 : 0)) {
+            pulse=0;
+            Position here=p.getPosition(), centre=toPosition(x,y);
+            int dx=Math.abs(here.getX()-centre.getX()),dy=Math.abs(here.getY()-centre.getY());
+            boolean safe=pattern==0 ? Math.max(Math.abs(here.getX()-marked.getX()),Math.abs(here.getY()-marked.getY()))>=3 :
+                pattern==1 ? dx>0 && dy>0 : Math.max(dx,dy)<=3;
+            if (!safe) {
+                int hp=p.getConstitution()-Math.max(1,p.getSkillManager().getMaxLevel(Skill.CONSTITUTION)/(p.getStarPrayer()==2?5:3));
+                if(hp<=0){p.sendMessage("The pulse forced you out.");remove(p,true);}
+                else {p.setConstitution(hp);p.sendMessage("The pulse drained your health.");}
+            }
+        }
+    }
+
+    static boolean relayReached(int target, int dx, int dy) {
+        return dx*STEPS[target][0]+dy*STEPS[target][1] >= 4;
+    }
+
+    static boolean tideSafe(int score, int dx) {
+        return (score%2==0 ? dx : -dx) >= 2;
+    }
+
     private boolean won(Player p) {
+        Starbinding.tick(p,ticks);
         if (ticks%20 == 0 && active(p,22636)) {
             p.heal(30);
             p.performGraphic(new Graphic(730));
@@ -421,17 +609,17 @@ public final class RiftTrials extends MapInstance {
         int dx = p.getPosition().getX()-toPosition(x,y).getX();
         int dy = p.getPosition().getY()-toPosition(x,y).getY();
         if (mode == 3) {
-            if (dx*STEPS[target][0]+dy*STEPS[target][1] < 4) return false;
-            if (++target == 4) return true;
-            p.sendMessage("Cross two tiles " + DIRECTIONS[target] + " of the start.");
-        } else if (ticks%10 == 0) {
-            if ((score%2==0 ? dx : -dx) <= 0) {
+            if (!relayReached(target,dx,dy)) return false;
+            if (++target == STEPS.length) return true;
+            p.sendMessage("Cross four tiles " + DIRECTIONS[target] + " of the start.");
+        } else if (ticks%8 == 0) {
+            if (!tideSafe(score,dx)) {
                 p.sendMessage("Swept away! Try again.");
                 remove(p,true);
                 return false;
             }
-            if (++score == 6) return true;
-            p.sendMessage("Safe side in six seconds: " + (score%2==0 ? "EAST" : "WEST"));
+            if (++score == 8) return true;
+            p.sendMessage("Move 2+ tiles in 4.8 seconds: " + (score%2==0 ? "EAST" : "WEST"));
         }
         return false;
     }

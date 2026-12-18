@@ -93,6 +93,10 @@ public class NPCOptionPacketListener implements PacketListener {
                     }
                     return;
                 }
+                if(npc.getId()>=14455 && npc.getId()<=14458){
+                    com.ruse.world.content.raids.meridian.MoonCourt.interact(player,npc.getId());
+                    return;
+                }
                 if (ConstructionActions.handleFirstClickNpc(player, npc)) {
                     return;
                 }

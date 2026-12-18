@@ -274,7 +274,8 @@ public class NPCDrops {
 
             double divide = (CustomDropUtils.drBonus(player, npc.getId()) > 0 ? (CustomDropUtils.drBonus(player, npc.getId()) / 70.0) + 1 : 1);
 
-            double required = 1 / dropRate;
+            // Apply the Armory bonus once per standard loot tier, after player modifiers.
+            double required = Math.min(1.0, 1.25 / dropRate);
             if (roll_chance / divide <= required) {
                 potentialDrops.add(dropRates.get(dropRate).get(Misc.getRandom(dropRates.get(dropRate).size() - 1)));
             }

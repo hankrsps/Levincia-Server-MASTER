@@ -12,9 +12,9 @@ public final class MeridianRules {
     public static final int WARNING_TICKS = 5;
 
     public enum Difficulty {
-        NORMAL(100, 25, 22, 3),
-        ELITE(155, 35, 18, 6),
-        NIGHTMARE(220, 45, 14, 10);
+        NORMAL(100, 25, 19, 4),
+        ELITE(155, 35, 16, 8),
+        NIGHTMARE(220, 45, 13, 13);
 
         private final int healthPercent, damagePercent, interval, rewardPoints;
 

@@ -18,6 +18,15 @@ import java.util.Optional;
  * @author lare96
  */
 public enum CombatSpells {
+    LUNAR_CRESCENT(new StaffSpell(50001,2923,367,1150)),
+    GALE_DART(new StaffSpell(50002,2699,2700,90)),
+    TIDAL_DART(new StaffSpell(50003,2703,2708,100)),
+    STONE_DART(new StaffSpell(50004,2718,2723,110)),
+    CINDER_DART(new StaffSpell(50005,2729,2737,120)),
+    MAGMA_PULSE(new StaffSpell(50006,2735,2740,220)),
+    GLACIAL_PULSE(new StaffSpell(50007,2706,2711,210)),
+    ARCANE_PULSE(new StaffSpell(50008,500,502,150)),
+    ECLIPSE_PULSE(new StaffSpell(50009,2126,367,300)),
 
 	
 	/** Normal spellbook spells. */
@@ -4922,6 +4931,7 @@ ICEYBLAST(new CombatNormalSpell() {
 	 */
 	public static CombatSpell getSpell(int spellId) {
 		for (CombatSpells spell : CombatSpells.values()) {
+            if (spell.spell instanceof StaffSpell) continue;
 			if (spell.getSpell() == null) {
 				continue;
 			}

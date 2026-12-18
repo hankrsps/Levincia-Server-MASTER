@@ -685,8 +685,13 @@ public int howmuchdissolveamt = 0;
     @Getter
     @Setter
     private boolean[] zonesComplete = new boolean[6];
+    @Getter private final int[] wildClears = new int[6];
     @Getter @Setter private int roadKills;
     @Getter @Setter private int eclipsePerk;
+    @Getter @Setter private int courtContracts,courtKills,courtMarks,courtGift;
+    @Getter @Setter private boolean courtHunt;
+    @Getter @Setter private int starXp, vaultWins;
+    @Getter @Setter private transient int starPrayer;
     @Getter @Setter private int eclipseMarks;
     @Getter @Setter private int eclipseUnlocks;
     @Getter @Setter private int eclipseDay;
@@ -1894,6 +1899,8 @@ public int howmuchdissolveamt = 0;
             }
         }
 
+        var innate=AutoCastSpell.getAutoCastSpell(this);
+        if (innate!=null) setAutocastSpell(innate.getSpell());
         if (castSpell != null || autocastSpell != null) {
             return CombatStrategies.getDefaultMagicStrategy();
         }

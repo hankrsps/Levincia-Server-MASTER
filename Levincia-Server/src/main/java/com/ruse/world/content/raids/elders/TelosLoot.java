@@ -224,7 +224,7 @@ public class TelosLoot {
 
         }
         for (double dropRate : dropRates.keySet()) {
-            double rate = dropRate * 1000;
+            double rate = Math.min(100000D, dropRate * 1250D);
             if (Misc.getRandom(100000) <= rate) {
                 potentialDrops.add(dropRates.get(dropRate).get(Misc.getRandom(dropRates.get(dropRate).size() - 1)));
             }

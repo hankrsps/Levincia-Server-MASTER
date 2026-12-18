@@ -42,6 +42,23 @@ public final class MobDefinition {
 			return definition;
 		}
 		definition = new MobDefinition();
+        if(id>=14440 && id<=14451){
+            int k=id-14440;
+            definition.id=id;
+            definition.name=new String[]{"Capling","Cobalt Drillbug","Dune Scarab","Lantern Squid","Storm Owlet","Shade Wyrm","Morel the Mireback","Vesper the Ironclad","Sirocco the Buried","Nacre the Deep Queen","Veyra the Stormcaller","Zerath the Hollow Coil"}[k];
+            definition.description="A creature of the Wilds.".getBytes();
+            definition.npcModels=new int[]{110222+k};
+            definition.standAnimation=808;
+            definition.walkAnimation=819;
+            definition.scaleXZ=definition.scaleY=k<6 ? 84 : 144;
+            definition.combatLevel=110+40*(k%6)+(k>=6?185:0);
+            definition.npcSizeInSquares=1;
+            definition.actions=new String[]{null,"Attack",null,null,null};
+            definition.drawYellowDotOnMap=true;
+            definition.degreesToTurn=32;
+            map.put(id,definition);
+            return definition;
+        }
         if (id>=14470 && id<=14473) {
             int index=id-14470;
             definition.id=id;
@@ -59,15 +76,46 @@ public final class MobDefinition {
             map.put(id,definition);
             return definition;
         }
+        if(id>=14455 && id<=14458){
+            int k=id-14455;
+            definition.id=id;
+            definition.name=new String[]{"Maelis, Slayer master","Vesper, 1B trader","Ione, 2B trader","Oris, banker"}[k];
+            definition.description="A member of Moon Court.".getBytes();
+            definition.npcModels=new int[]{110407+k};
+            definition.standAnimation=808;
+            definition.walkAnimation=819;
+            definition.scaleXZ=definition.scaleY=98;
+            definition.actions=new String[]{new String[]{"Talk-to","Trade","Trade","Bank"}[k],null,null,null,null};
+            definition.drawYellowDotOnMap=true;
+            map.put(id,definition);
+            return definition;
+        }
+        if ((id>=14452 && id<=14454) || id==9890 || id==9891) {
+            int index=id>=14452?id-14452:id-9887;
+            definition.id=id;
+            definition.name=new String[]{"Keeper of Chains","Veyra the Red","Sable Heir","Prysm","Dark Prysm"}[index];
+            definition.description="A guardian of the veil.".getBytes();
+            definition.npcModels=new int[]{110362+index};
+            definition.standAnimation=808;
+            definition.walkAnimation=819;
+            definition.scaleXZ=definition.scaleY=new int[]{149,158,175,146,175}[index];
+            definition.combatLevel=new int[]{180,245,330,500,500}[index];
+            definition.npcSizeInSquares=(byte)(index<3?1:index-1);
+            definition.actions=new String[]{null,"Attack",null,null,null};
+            definition.drawYellowDotOnMap=true;
+            definition.degreesToTurn=32;
+            map.put(id,definition);
+            return definition;
+        }
         if ((id >= 14480 && id <= 14489) || (id >= 14493 && id <= 14495)) {
             int index = id - (id >= 14493 ? 14483 : 14480);
             definition.id = id;
-            definition.name = new String[]{"Dewcap","Lantern Imp","Slateback","Reed Stalker","Glasswing","Dawn Sentinel","Salt Revenant","Emberhorn","Night Archivist","Prism Eater","Bell Keeper","Tide Collector","The Drowned Sun"}[index];
+            definition.name = new String[]{"Dewcap","Lantern Imp","Slateback","Reed Stalker","Glasswing","Dawn Sentinel","Salt Revenant","Emberhorn","Night Archivist","Prism Eater","Orryx, the Sixth Toll","Tide Collector","The Drowned Sun"}[index];
             definition.description = "A creature of the Sunken Road.".getBytes();
             definition.npcModels = new int[]{110000 + id - 14480};
             definition.standAnimation = 808;
             definition.walkAnimation = 819;
-            definition.scaleXZ = definition.scaleY = new int[]{104,110,112,112,118,124,121,126,126,128,132,138,146}[index];
+            definition.scaleXZ = definition.scaleY = new int[]{104,110,112,112,118,124,121,126,126,128,174,188,204}[index];
             definition.combatLevel = 5 + index * 12;
             definition.npcSizeInSquares = 1;
             definition.actions = new String[]{null, "Attack", null, null, null};
@@ -146,8 +194,8 @@ if (id >= streamIndices.length) {
         switch (id) {
 
 			case 10034:
-				definition.name = "Yugi Muto";
-				definition.npcModels = new int[]{22340};
+				definition.name = "Cinder Maw";
+				definition.npcModels = new int[]{110358};
 				definition.walkAnimation = 819;
 				definition.standAnimation = 808;
 				definition.scaleXZ = 300;
@@ -160,8 +208,8 @@ if (id >= streamIndices.length) {
 				definition.headIcon = -1;
 				break;
 			case 10035:
-				definition.name = "Dark Magician";
-				definition.npcModels = new int[]{22345};//22346 for staff
+				definition.name = "Mother of Moons";
+				definition.npcModels = new int[]{110359};//22346 for staff
 				definition.walkAnimation = 819;
 				definition.standAnimation = 808;
 				definition.scaleXZ = 200;
@@ -178,8 +226,8 @@ if (id >= streamIndices.length) {
 				definition.originalModelColours[0] = 102; // the new texture u want it to have
 				break;
 			case 10036:
-				definition.name = "Armed Protector Dragon";
-				definition.npcModels = new int[]{22341};
+				definition.name = "Thorncoil";
+				definition.npcModels = new int[]{110360};
 				definition.walkAnimation = 819;
 				definition.standAnimation = 808;
 				definition.scaleXZ = 200;
@@ -193,8 +241,8 @@ if (id >= streamIndices.length) {
 				break;
 
 			case 10037:
-				definition.name = "Exodia the forgotten one";
-				definition.npcModels = new int[]{22342};
+				definition.name = "The Last Witness";
+				definition.npcModels = new int[]{110361};
 				definition.walkAnimation = 819;
 				definition.standAnimation = 808;
 				definition.scaleXZ = 300;
@@ -208,8 +256,8 @@ if (id >= streamIndices.length) {
 				break;
 
 			case 10038:
-				definition.name = "Yugi Muto";
-				definition.npcModels = new int[]{22340};
+				definition.name = "Cinder Maw";
+				definition.npcModels = new int[]{110358};
 				definition.walkAnimation = 819;
 				definition.standAnimation = 808;
 				definition.scaleXZ = 70;
@@ -222,8 +270,8 @@ if (id >= streamIndices.length) {
 				definition.headIcon = -1;
 				break;
 			case 10039:
-				definition.name = "Dark Magician";
-				definition.npcModels = new int[]{22345};
+				definition.name = "Mother of Moons";
+				definition.npcModels = new int[]{110359};
 				definition.walkAnimation = 819;
 				definition.standAnimation = 808;
 				definition.scaleXZ = 50;
@@ -240,8 +288,8 @@ if (id >= streamIndices.length) {
 				definition.originalModelColours[0] = 102; // the new texture u want it to have
 				break;
 			case 10040:
-				definition.name = "Armed Protector Dragon";
-				definition.npcModels = new int[]{22341};
+				definition.name = "Thorncoil";
+				definition.npcModels = new int[]{110360};
 				definition.walkAnimation = 819;
 				definition.standAnimation = 808;
 				definition.scaleXZ = 70;
@@ -255,8 +303,8 @@ if (id >= streamIndices.length) {
 				break;
 
 			case 10041:
-				definition.name = "Exodia the forgotten one";
-				definition.npcModels = new int[]{22342};
+				definition.name = "The Last Witness";
+				definition.npcModels = new int[]{110361};
 				definition.walkAnimation = 819;
 				definition.standAnimation = 808;
 				definition.scaleXZ = 80;
@@ -270,8 +318,8 @@ if (id >= streamIndices.length) {
 				break;
 
 			case 10042:
-				definition.name = "Yugi Muto";
-				definition.npcModels = new int[]{22340};
+				definition.name = "Cinder Maw";
+				definition.npcModels = new int[]{110358};
 				definition.walkAnimation = 819;
 				definition.standAnimation = 808;
 				definition.scaleXZ = 120;
@@ -284,8 +332,8 @@ if (id >= streamIndices.length) {
 				definition.headIcon = -1;
 				break;
 			case 10026:
-				definition.name = "Dark Magician";
-				definition.npcModels = new int[]{22345};
+				definition.name = "Mother of Moons";
+				definition.npcModels = new int[]{110359};
 				definition.walkAnimation = 819;
 				definition.standAnimation = 808;
 				definition.scaleXZ = 70;
@@ -302,8 +350,8 @@ if (id >= streamIndices.length) {
 				definition.originalModelColours[0] = 102; // the new texture u want it to have
 				break;
 			case 10044:
-				definition.name = "Armed Protector Dragon";
-				definition.npcModels = new int[]{22341};
+				definition.name = "Thorncoil";
+				definition.npcModels = new int[]{110360};
 				definition.walkAnimation = 819;
 				definition.standAnimation = 808;
 				definition.scaleXZ = 100;
@@ -317,8 +365,8 @@ if (id >= streamIndices.length) {
 				break;
 
 			case 10045:
-				definition.name = "Exodia the forgotten one";
-				definition.npcModels = new int[]{22342};
+				definition.name = "The Last Witness";
+				definition.npcModels = new int[]{110361};
 				definition.walkAnimation = 819;
 				definition.standAnimation = 808;
 				definition.scaleXZ = 115;
@@ -8348,7 +8396,9 @@ if (id >= streamIndices.length) {
 
 			applyTexturing1(model, id);
 			model.createBones();
-			model.light(84 + modelLightning, 1000 + modelShadowing, -90, -580, -90, true);
+            if (npcModels.length>0 && npcModels[0]>=110000 && npcModels[0]<110413)
+                model.light(92 + modelLightning, 880 + modelShadowing, -50, -100, -80, true);
+            else model.light(84 + modelLightning, 1000 + modelShadowing, -90, -580, -90, true);
 			mruNodes.removeFromCache(model, id);
 		}
 

@@ -72,21 +72,7 @@ public class PestControl {
 	 * @param p The player entering
 	 */
 	public static void boardBoat(Player p) {
-		if (p.getSummoning().getFamiliar() != null) {
-			p.getPacketSender().sendMessage("Familiars are not allowed on the boat.");
-			return;
-		}
-		if (getState(p) == null) {
-			playerMap.put(p, WAITING);
-			TOTAL_PLAYERS++;
-			PLAYERS_IN_BOAT++;
-		}
-		//p.getSession().clearMessages();
-		p.moveTo(new Position(2661, 2639, 0));
-		p.getPacketSender().sendString(21117, "");
-		p.getPacketSender().sendString(21118, "");
-		p.getPacketSender().sendString(21008, "(Need "+MIN_PLAYERS+" to 100 players)");
-		p.getMovementQueue().setLockMovement(false).reset();
+        com.ruse.world.content.raids.meridian.RiftTrials.command(p,new String[]{"vault"});
 	}
 
 	/**
@@ -306,7 +292,7 @@ public class PestControl {
 					if(ServerPerks.getInstance().getActivePerk() == ServerPerks.Perk.PEST_CONTROL) {
 						points *= 2;
 					}
-					int tokens =  125000;
+					int tokens = 156250;
 
 					if(ServerPerks.getInstance().getActivePerk() == ServerPerks.Perk.PEST_CONTROL) {
 						tokens *= 2;
@@ -398,7 +384,7 @@ public class PestControl {
 	}
 
 	public static int getDefaultPortalConstitution() {
-		return 15_000_000 + (PLAYERS_IN_BOAT * 6_000_000);
+		return 18_000_000 + (PLAYERS_IN_BOAT * 7_200_000);
 	}
 
 	/**

@@ -2,81 +2,81 @@
   {
     "name": "Dewcap",
     "npc": 14480,
-    "faces": 1976
+    "faces": 3438
   },
   {
     "name": "Lamplight",
     "npc": 14481,
-    "faces": 1654
+    "faces": 3380
   },
   {
     "name": "Slateback",
     "npc": 14482,
-    "faces": 2012
+    "faces": 3496
   },
   {
     "name": "Reedveil",
     "npc": 14483,
-    "faces": 1886
+    "faces": 3628
   },
   {
     "name": "Glasswing",
     "npc": 14484,
-    "faces": 1664
+    "faces": 3532
   },
   {
     "name": "Dawnwatch",
     "npc": 14485,
-    "faces": 1978
+    "faces": 3758
   },
   {
     "name": "Saltbound",
     "npc": 14486,
-    "faces": 2000
+    "faces": 3444
   },
   {
     "name": "Emberhorn",
     "npc": 14487,
-    "faces": 1666
+    "faces": 3428
   },
   {
     "name": "Nightfall",
     "npc": 14488,
-    "faces": 1832
+    "faces": 3232
   },
   {
     "name": "Prismatic",
     "npc": 14489,
-    "faces": 1968
+    "faces": 3720
   },
   {
     "name": "Ashbound",
     "npc": 14490,
-    "faces": 1604
+    "faces": 3274
   },
   {
     "name": "Briar",
     "npc": 14491,
-    "faces": 1854
+    "faces": 3564
   },
   {
     "name": "Hollow",
     "npc": 14492,
-    "faces": 1800
+    "faces": 3468
   },
   {
     "name": "Belltower",
     "npc": 14493,
-    "faces": 1986
+    "faces": 3414
   },
   {
     "name": "Undertow",
     "npc": 14494,
-    "faces": 1952
+    "faces": 3804
   },
   {
     "name": "Eclipsed",
     "npc": 14495,
-    "faces": 2264
+    "faces": 4484
   }
 ]

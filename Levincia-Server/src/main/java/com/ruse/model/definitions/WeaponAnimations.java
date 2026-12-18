@@ -292,6 +292,7 @@ public final class WeaponAnimations {
 			case 23787:
 			playerStandIndex = 809;
 			break;
+		case 22962:
 		case 1419:
 			playerStandIndex = 847;
 			break;
@@ -328,7 +329,7 @@ public final class WeaponAnimations {
 		int shieldId = c.getEquipment().getItems()[Equipment.SHIELD_SLOT].getId();
 		String weaponName = ItemDefinition.forId(weaponId).getName().toLowerCase();
 		String prop = c.getFightType().toString().toLowerCase();
-		if (weaponId == 1419) {
+		if (weaponId == 1419 || weaponId == 22962) {
 			if (prop.contains("jab")) {
 				return 11981;
 			}
@@ -587,6 +588,7 @@ public final class WeaponAnimations {
 		case 4153:
 		case 17734:
 			return 1666;
+		case 22962:
 		case 1419:
 			return 7050;
 		case 4151:

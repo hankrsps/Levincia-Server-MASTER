@@ -145,6 +145,8 @@ public class NPCDeathTask extends Task {
 //                        killer = damageDealer == null ? null : damageDealer.getPlayer();
 //                    }
                     if (killer != null) {
+                        if(npc.getId()==9890 || npc.getId()==9891)
+                            com.ruse.world.content.raids.meridian.RiftTrials.veilLoot(killer,npc.getId()-9887);
                         killer.getCollectionLog2().registerkill(npc.getId());
                         boolean boss = (npc.getDefaultConstitution() > 2000);
                         if (!Nex.nexMinion(npc.getId()) && npc.getId() != 1158

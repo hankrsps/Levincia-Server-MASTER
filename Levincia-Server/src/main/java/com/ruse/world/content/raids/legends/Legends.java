@@ -271,6 +271,8 @@ public class Legends {
     }
 
     public static void spawnNpc(LegendsRaidParty party, NPC npc) {
+        npc.setDefaultConstitution((int) Math.min(2_100_000_000L, npc.getConstitution() * 6L / 5));
+        npc.setConstitution(npc.getDefaultConstitution());
         World.register(npc);
         Player player = randomPlayer(party);
         npc.getMovementQueue().setFollowCharacter(player);
@@ -346,7 +348,7 @@ public class Legends {
         Box[] possibleDrops = new Box[loot.length];
         int possibleDropsCount = 0;
         for (Box drop : loot) {
-            if (Misc.getRandom(100 * size) <= drop.getRate()) {
+            if (Misc.getRandom(100 * size) <= drop.getRate() * 1.25D) {
                 possibleDrops[possibleDropsCount++] = drop;
             }
         }

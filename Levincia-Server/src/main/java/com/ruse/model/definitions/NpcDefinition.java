@@ -127,7 +127,8 @@ public class NpcDefinition {
 				definitions[index].setPoisonous(reader.get("poisonous").getAsBoolean());
 				definitions[index].setRespawnTime(reader.get("respawn").getAsInt());
 				definitions[index].setMaxHit(reader.get("maxHit").getAsInt());
-				definitions[index].setHitpoints(reader.get("hitpoints").getAsInt());
+				definitions[index].setHitpoints(scaledHealth(index,reader.get("hitpoints").getAsLong(),
+                        definitions[index].isAttackable(),reader.has("boss") && reader.get("boss").getAsBoolean()));
 				definitions[index].setAttackSpeed(reader.get("attackSpeed").getAsInt());
 				definitions[index].setAttackAnimation(reader.get("attackAnim").getAsInt());
 				definitions[index].setDefenceAnimation(reader.get("defenceAnim").getAsInt());
@@ -535,4 +536,12 @@ public class NpcDefinition {
 	public void setSlayerLevel(int slayerLevel) {
 		this.slayerLevel = slayerLevel;
 	}
+    /** Scale once at definition load. The game stores health in signed 32-bit integers. */
+    public static int scaledHealth(int id,long base,boolean attackable,boolean boss) {
+        if (!attackable) return (int)Math.min(base,Integer.MAX_VALUE);
+        int percent = boss || (id>=14446 && id<=14451) || (id>=14470 && id<=14473)
+                || (id>=14493 && id<=14495) ? 150 : 135;
+        long hp = Math.max(100L,Math.min(2100000000L,base));
+        return (int)Math.min(2100000000L,(hp*percent+99)/100);
+    }
 }

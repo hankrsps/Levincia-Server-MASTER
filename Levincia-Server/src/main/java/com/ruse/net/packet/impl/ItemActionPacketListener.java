@@ -1221,28 +1221,28 @@ public class ItemActionPacketListener implements PacketListener {
             case 15501:
                 int[] commonsuper = new int[] {19582, 14525, 11858,18686,18799,5095,10025 };
                 int[] uncommonsuper = new int[] { 19116, 21218,17714,17686,15924,16023,15935,15888,15818,12994,16272};
-                int[] raresuper = new int[] {8800,8801, 8802,8803,8804,8805,8806,8807,8808,3907,10946,6769,20489};
+                int[] raresuper = new int[] {22802,8800,8801, 8802,8803,8804,8805,8806,8807,8808,3907,10946,6769,20489};
                 player.getMysteryBoxOpener().display(15501, "Vote Mystery Box", commonsuper, uncommonsuper, raresuper);
                 break;
 
             case 19116:
                 int[] commonsuper1 = new int[] {12855, 989, 4888, 18332, 14377,13902,13899 ,11730};
                 int[] uncommonsuper1 = new int[] {13922,13952,13940,13910,13946,13934,13916,13949,13937,14915,14919,14924};
-                int[] raresuper1 = new int[] {16140,2021,12860,12565,12634,22077,19136,6936,14008,14009,14010,455};
+                int[] raresuper1 = new int[] {22801,16140,2021,12860,12565,12634,22077,19136,6936,14008,14009,14010,455};
                 player.getMysteryBoxOpener().display(19116, "Sapphire Box", commonsuper1, uncommonsuper1, raresuper1);
                 break;
 
             case 19115:
                 int[] commonextreme = new int[] { 15442, 15443, 15444, 18351, 18349, 18353, 6500, 13740 };
                 int[] uncommonsuper11 = new int[] {22077,19136,6936,666,15424,674};
-                int[] raresuper11extreme = new int[] {8800, 8803, 8806, 8801, 8804, 8807, 8802, 8805, 8808,20549,20173,8809,10946,};
+                int[] raresuper11extreme = new int[] {22803,8800, 8803, 8806, 8801, 8804, 8807, 8802, 8805, 8808,20549,20173,8809,10946,};
                 player.getMysteryBoxOpener().display(19115, "Emerald Box", commonextreme, uncommonsuper11, raresuper11extreme);
                 break;
 
             case 19114:// grandmbox
                 int[] commongrand = new int[] { 13740, 15290};
                 int[] uncommongrand = new int[] {20549, 20173, 8809,8834,8835,8860,8861,8862,15830,3318,15418};
-                int[] raresgrand = new int[] {8326, 8330, 8323, 8327, 8331, 8324, 8328, 8332, 8325,22084,22083,22092,10946,10942,6769};
+                int[] raresgrand = new int[] {22804,8326, 8330, 8323, 8327, 8331, 8324, 8328, 8332, 8325,22084,22083,22092,10946,10942,6769};
                 player.getMysteryBoxOpener().display(19114, "Ruby Box", commongrand, uncommongrand, raresgrand);
                 break;
 
@@ -2255,7 +2255,7 @@ public class ItemActionPacketListener implements PacketListener {
             case 6199:
                 int[] common = new int[] {1149,1249,3204,1305,1215,1377,1434,7158,989,536};
                 int[] uncommon = new int[] {6739, 11728, 15259, 6570,3320,3318,4888,18332,14377};
-                int[] rare = new int[] {18686,18799,5095,13996,18834,19140,13913,18801,19139,13919,18800,19138,14915,14919,14924};
+                int[] rare = new int[] {22800,18686,18799,5095,13996,18834,19140,13913,18801,19139,13919,18800,19138,14915,14919,14924};
                 player.getMysteryBoxOpener().display(6199, "Beginner Box", common, uncommon, rare);
                 break;
 

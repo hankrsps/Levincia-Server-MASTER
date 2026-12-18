@@ -1,0 +1,227 @@
+[
+  {
+    "name": "Dewcap",
+    "model": 110000,
+    "triangles": 2472
+  },
+  {
+    "name": "Lantern Imp",
+    "model": 110001,
+    "triangles": 1549
+  },
+  {
+    "name": "Slateback",
+    "model": 110002,
+    "triangles": 3042
+  },
+  {
+    "name": "Reed Stalker",
+    "model": 110003,
+    "triangles": 1880
+  },
+  {
+    "name": "Glasswing",
+    "model": 110004,
+    "triangles": 3834
+  },
+  {
+    "name": "Dawn Sentinel",
+    "model": 110005,
+    "triangles": 4017
+  },
+  {
+    "name": "Salt Revenant",
+    "model": 110006,
+    "triangles": 2557
+  },
+  {
+    "name": "Emberhorn",
+    "model": 110007,
+    "triangles": 2502
+  },
+  {
+    "name": "Night Archivist",
+    "model": 110008,
+    "triangles": 4005
+  },
+  {
+    "name": "Prism Eater",
+    "model": 110009,
+    "triangles": 7121
+  },
+  {
+    "name": "Orryx, the Sixth Toll",
+    "model": 110013,
+    "triangles": 7067
+  },
+  {
+    "name": "Tide Collector",
+    "model": 110014,
+    "triangles": 5558
+  },
+  {
+    "name": "The Drowned Sun",
+    "model": 110015,
+    "triangles": 4568
+  },
+  {
+    "name": "Rimehart",
+    "model": 110160,
+    "triangles": 3942
+  },
+  {
+    "name": "Kiln Mother",
+    "model": 110161,
+    "triangles": 3242
+  },
+  {
+    "name": "Atlas of Thorns",
+    "model": 110162,
+    "triangles": 5491
+  },
+  {
+    "name": "The Clockless King",
+    "model": 110163,
+    "triangles": 2797
+  },
+  {
+    "name": "Capling",
+    "model": 110222,
+    "triangles": 2046
+  },
+  {
+    "name": "Cobalt Drillbug",
+    "model": 110223,
+    "triangles": 1802
+  },
+  {
+    "name": "Dune Scarab",
+    "model": 110224,
+    "triangles": 2458
+  },
+  {
+    "name": "Lantern Squid",
+    "model": 110225,
+    "triangles": 1390
+  },
+  {
+    "name": "Storm Owlet",
+    "model": 110226,
+    "triangles": 3024
+  },
+  {
+    "name": "Shade Wyrm",
+    "model": 110227,
+    "triangles": 1770
+  },
+  {
+    "name": "Morel the Mireback",
+    "model": 110228,
+    "triangles": 2490
+  },
+  {
+    "name": "Vesper the Ironclad",
+    "model": 110229,
+    "triangles": 3845
+  },
+  {
+    "name": "Sirocco the Buried",
+    "model": 110230,
+    "triangles": 2738
+  },
+  {
+    "name": "Nacre the Deep Queen",
+    "model": 110231,
+    "triangles": 2026
+  },
+  {
+    "name": "Veyra the Stormcaller",
+    "model": 110232,
+    "triangles": 3677
+  },
+  {
+    "name": "Zerath the Hollow Coil",
+    "model": 110233,
+    "triangles": 3513
+  },
+  {
+    "name": "Cinder Maw",
+    "model": 110358,
+    "triangles": 4321
+  },
+  {
+    "name": "Mother of Moons",
+    "model": 110359,
+    "triangles": 2678
+  },
+  {
+    "name": "Thorncoil",
+    "model": 110360,
+    "triangles": 7414
+  },
+  {
+    "name": "The Last Witness",
+    "model": 110361,
+    "triangles": 3340
+  },
+  {
+    "name": "Keeper of Chains",
+    "model": 110362,
+    "triangles": 6504
+  },
+  {
+    "name": "Veyra the Red",
+    "model": 110363,
+    "triangles": 7605
+  },
+  {
+    "name": "Sable Heir",
+    "model": 110364,
+    "triangles": 6357
+  },
+  {
+    "name": "Prysm",
+    "model": 110365,
+    "triangles": 3022
+  },
+  {
+    "name": "Dark Prysm",
+    "model": 110366,
+    "triangles": 3682
+  },
+  {
+    "name": "Ashbound Scout",
+    "model": 110010,
+    "triangles": 6873
+  },
+  {
+    "name": "Briar Warden",
+    "model": 110011,
+    "triangles": 7341
+  },
+  {
+    "name": "Hollow Regent",
+    "model": 110012,
+    "triangles": 6613
+  },
+  {
+    "name": "Maelis",
+    "model": 110407,
+    "triangles": 6897
+  },
+  {
+    "name": "Vesper",
+    "model": 110408,
+    "triangles": 7365
+  },
+  {
+    "name": "Ione",
+    "model": 110409,
+    "triangles": 6637
+  },
+  {
+    "name": "Oris",
+    "model": 110410,
+    "triangles": 6637
+  }
+]

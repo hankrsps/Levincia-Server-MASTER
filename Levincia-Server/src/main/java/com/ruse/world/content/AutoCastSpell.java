@@ -5,6 +5,7 @@ import com.ruse.world.content.combat.magic.CombatSpells;
 import com.ruse.world.entity.impl.player.Player;
 
 public enum AutoCastSpell {
+    SELENE(22930, CombatSpells.LUNAR_CRESCENT),
 
     BLASTER(17017, CombatSpells.BATTLESTAFF),
     EVIL_STAFF(5096, CombatSpells.DARKSTAFF),
@@ -59,15 +60,29 @@ public enum AutoCastSpell {
     }
 
     public static CombatSpells getAutoCastSpell(Player player) {
-        if (player.getEquipment().get(Equipment.WEAPON_SLOT).getId() == 18629) {
+        var weapon=player.getEquipment().get(Equipment.WEAPON_SLOT);
+        if (weapon==null || weapon.getId()<=0) return null;
+        if (weapon.getId() == 18629) {
             return CombatSpells.MEDIUM;
         }
         for (AutoCastSpell d : AutoCastSpell.values()) {
-            if (player.getEquipment().get(Equipment.WEAPON_SLOT).getId() == d.getItemId()) {
+            if (weapon.getId() == d.getItemId()) {
                 return d.getSpell();
             }
         }
-        return null;
+        var def=weapon.getDefinition();
+        if (def==null || !def.isWeapon() || def.getName()==null) return null;
+        String name=def.getName().toLowerCase(java.util.Locale.ROOT);
+        if (!name.contains("staff")) return null;
+        if (name.contains("lava") || name.contains("steam")) return CombatSpells.MAGMA_PULSE;
+        if (name.contains("mud") || name.contains("ice")) return CombatSpells.GLACIAL_PULSE;
+        if (name.contains("fire") || name.contains("zamorak")) return CombatSpells.CINDER_DART;
+        if (name.contains("water") || name.contains("saradomin")) return CombatSpells.TIDAL_DART;
+        if (name.contains("earth") || name.contains("guthix")) return CombatSpells.STONE_DART;
+        if (name.contains("air") || name.contains("armadyl")) return CombatSpells.GALE_DART;
+        if (name.contains("ancient") || name.contains("ahrim") || name.contains("zuriel")
+                || name.contains("lunar") || name.contains("light")) return CombatSpells.ECLIPSE_PULSE;
+        return CombatSpells.ARCANE_PULSE;
     }
 
 

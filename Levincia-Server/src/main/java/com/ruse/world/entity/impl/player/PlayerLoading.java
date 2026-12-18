@@ -1522,7 +1522,18 @@ public class PlayerLoading {
                         .setKillcount(builder.fromJson(reader.get("gwd-killcount"), int[].class));
             }
 
+            if (reader.has("wild-clears")) {
+                int[] clears=builder.fromJson(reader.get("wild-clears"),int[].class);
+                for (int i=0; i<Math.min(6,clears.length); i++) player.getWildClears()[i]=Math.max(0,clears[i]);
+            }
             if (reader.has("RoadKills")) player.setRoadKills(Math.max(0,reader.get("RoadKills").getAsInt()));
+            if(reader.has("CourtContracts"))player.setCourtContracts(Math.max(0,reader.get("CourtContracts").getAsInt()));
+            if(reader.has("CourtKills"))player.setCourtKills(Math.max(0,reader.get("CourtKills").getAsInt()));
+            if(reader.has("CourtMarks"))player.setCourtMarks(Math.max(0,reader.get("CourtMarks").getAsInt()));
+            if(reader.has("CourtGift"))player.setCourtGift(Math.max(0,Math.min(3,reader.get("CourtGift").getAsInt())));
+            if(reader.has("CourtHunt"))player.setCourtHunt(reader.get("CourtHunt").getAsBoolean());
+            if (reader.has("StarXp")) player.setStarXp(Math.max(0,Math.min(960400,reader.get("StarXp").getAsInt())));
+            if (reader.has("VaultWins")) player.setVaultWins(Math.max(0,reader.get("VaultWins").getAsInt()));
             if (reader.has("EclipsePerk")) player.setEclipsePerk(Math.max(0,reader.get("EclipsePerk").getAsInt()));
             if (reader.has("EclipseMarks")) player.setEclipseMarks(Math.max(0,reader.get("EclipseMarks").getAsInt()));
             if (reader.has("EclipseUnlocks")) player.setEclipseUnlocks(Math.max(0,reader.get("EclipseUnlocks").getAsInt()));

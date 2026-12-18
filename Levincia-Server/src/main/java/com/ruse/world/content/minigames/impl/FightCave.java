@@ -36,7 +36,10 @@ public class FightCave {
 				}
 				NPC n = new NPC(JAD_NPC_ID, new Position(2399, 5083, player.getPosition().getZ()))
 						.setSpawnedFor(player);
-				World.register(n);
+				int hp = (int) Math.min(2_100_000_000L, n.getConstitution() * 6L / 5);
+                n.setDefaultConstitution(hp);
+                n.setConstitution(hp);
+                World.register(n);
 				player.getRegionInstance().getNpcsList().add(n);
 				n.getCombatBuilder().attack(player);
 				stop();
@@ -49,7 +52,7 @@ public class FightCave {
 			if (player.getRegionInstance() != null)
 				player.getRegionInstance().getNpcsList().remove(n);
 			DialogueManager.start(player, 37);
-			player.getInventory().add(6570, 1).add(6529, 1000 + Misc.getRandom(2000));
+			player.getInventory().add(6570, 1).add(6529, 1250 + Misc.getRandom(2500));
 		}
 	}
 

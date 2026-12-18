@@ -32,6 +32,12 @@
     </repositories>
 
     <dependencies>
+        <!-- Direct OpenCL bindings for the optional world effects pass. -->
+        <dependency>
+            <groupId>net.java.dev.jna</groupId>
+            <artifactId>jna</artifactId>
+            <version>4.4.0</version>
+        </dependency>
         <dependency>
             <groupId>com.google.code.gson</groupId>
             <artifactId>gson</artifactId>

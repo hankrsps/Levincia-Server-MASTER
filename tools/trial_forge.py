@@ -4,6 +4,7 @@ from mathutils import Vector
 from pathlib import Path
 from math import sin, cos, pi
 root=Path.cwd()
+game_detail=globals().get("game_detail",False)
 assets=root/'custom-assets'/'trial-forge'
 out=root/'Levincia-Client-Master/Levincia-Client/src/main/resources/forge'
 for d in (assets,out): d.mkdir(parents=True,exist_ok=True)
@@ -25,6 +26,74 @@ def hsl(col):
 def smart(n):
     assert -16384<=n<16384
     return bytes([n+64]) if -64<=n<64 else struct.pack('>H',n+49152)
+def wearable_group(mid, bone, vertex):
+    # Player frame pivots are averages of vertices in named groups. A missing
+    # group rotates the limb around the world origin instead of the joint.
+    if 110367 <= mid < 110387:
+        part=(mid-110367)%4
+    elif 110346 <= mid < 110350:
+        part=mid-110346
+    elif 110330 <= mid < 110338:
+        part = (0,1,2,3,5,6,-1,4)[mid-110330]
+    elif 110282 <= mid < 110306:
+        part = (0,1,2,3,5,6,-1,4)[(mid-110282)%8]
+    elif 110016 <= mid < 110088:
+        part = (mid-110016)%4
+    elif 110170 <= mid < 110196:
+        slot = (mid-110170)%2 if mid<110178 else (mid-110178)%3
+        part = (0,3,4)[slot]
+    elif 110234 <= mid < 110258:
+        part = (5,6,7,0)[(mid-110234)%4]
+    else:
+        return bone
+    x,down,z = vertex
+    h = -down
+    left = x < 0
+    if part == 0 and h == 163:
+        return 3
+    if part == 1:
+        if bone == 8 and h == 165:
+            return 2
+        if bone in (18,24) and h == 156:
+            return 21 if left else 25
+        if bone in (17,23):
+            if h < 120:
+                return 19 if left else 22
+            if h > 125:
+                return 20 if left else 26
+    if part == 2:
+        if bone in (34,35):
+            if h == 94:
+                return 42 if left else 40
+            if h > 65:
+                return 44 if left else 43
+        if bone == 29 and h == 114:
+            return 8
+    if part == 3:
+        # Pin the collar, then follow the player's linked cloak transforms.
+        if h == 160 and abs(x)<=20 and z <= 21:
+            return 10
+        if h >= 140 or abs(x)>40:
+            return 8
+        if h >= 120:
+            return 9
+        if h >= 90:
+            return 14
+        return 13 if h >= 54 else 12
+    if part == 5:
+        if h == 92:
+            return 207 if left else 204
+        if h < 92:
+            return 196 if left else 195
+    if part == 6:
+        if h >= 14:
+            return 32 if left else 38
+        if z < -10:
+            return 45 if left else 46
+    if part == 7:
+        return 22
+    return bone
+
 def export(mid,objs,icon=False):
     verts=[]; faces=[]; colors=[]; bones=[]
     for ob in objs:
@@ -33,10 +102,32 @@ def export(mid,objs,icon=False):
         for v in mesh.vertices:
             x,y,z=v.co
             verts.append((round(x),round(-z),round(y)))
-            bones.append(int(ob.vertex_groups[v.groups[0].group].name))
+            group=int(ob.vertex_groups[v.groups[0].group].name)
+            bones.append(wearable_group(mid,group,verts[-1]))
         for f in mesh.polygons:
             faces.append(tuple(i+base for i in f.vertices))
             colors.append(hsl(palette[f.material_index]))
+    # Bake contact shadows and a broad cool skylight into the 317 HSL palette.
+    # Separate worn pieces remain modular, while complete creatures self-shadow.
+    if not 110164 <= mid < 110170:
+        from mathutils.bvhtree import BVHTree
+        coords=[Vector(v) for v in verts]
+        tree=BVHTree.FromPolygons(coords,faces,all_triangles=True)
+        sky=Vector((-.45,-.8,-.4)).normalized()
+        for i,tri in enumerate(faces):
+            a,b,c=(coords[k] for k in tri)
+            normal=(b-a).cross(c-a).normalized()
+            if normal.length_squared<.5: continue
+            centre=(a+b+c)/3+normal*.8
+            occlusion=0
+            for d in (normal, (normal+sky*.7).normalized(), (normal-sky*.7).normalized()):
+                distance=tree.ray_cast(centre,d,15)[3]
+                if distance is not None: occlusion+=1-distance/15
+            light=colors[i]&127
+            if light>=78 and ((colors[i]>>7)&7)>=5:continue
+            shine=max(0,normal.dot(sky))**10
+            light=round(light*(1.04-.135*occlusion+.12*normal.dot(sky))+shine*9)
+            colors[i]=(colors[i]&0xff80)|max(4,min(123,light))
     if icon:
         midpt=[(max(t)+min(t))/2 for t in zip(*verts)]
         verts=[tuple(round(c-m) for c,m in zip(v,midpt)) for v in verts]
@@ -60,8 +151,55 @@ def begin():
     points=[]; faces=[]; colors=[]; bones=[]
 def face(ids,col):
     faces.append(tuple(ids)); colors.append(col)
+def tendon(b,a,control,end,r,col,flat=.62,tip=.6,n=6):
+    # Swept elliptical section. Keep the normal continuous through the bend.
+    a,control,end=map(Vector,(a,control,end))
+    prev=None
+    steps=2 if game_detail else 4
+    if game_detail: n=min(5,n)
+    for i in range(steps+1):
+        t=i/steps
+        p=a*(1-t)**2+control*2*t*(1-t)+end*t*t
+        tangent=((control-a)*(1-t)+(end-control)*t).normalized()
+        if prev is None:
+            prev=Vector((0,1,0)) if abs(tangent.y)<.9 else Vector((1,0,0))
+        u=tangent.cross(prev).normalized()
+        prev=u.cross(tangent).normalized()
+        width=r*(1-t*t)+tip*t*t
+        start=len(points)
+        for j in range(n):
+            angle=2*pi*j/n
+            points.append(tuple(p+width*(cos(angle)*u+sin(angle)*flat*prev)))
+            bones.append(b)
+        if i:
+            for j in range(n):
+                q=start+j;w=start+(j+1)%n
+                face([q-n,w-n,w,q],col)
+        else:face(reversed(range(start,start+n)),col)
+    face(range(start,start+n),col)
+
+def oval(b,x,y,z,w,d,h,col,n=10):
+    ring(b,x,y,[(z+h*sin(a),max(1,w*cos(a)),max(1,d*cos(a)))
+                for a in ((-1.5,-.72,0,.72,1.5) if game_detail else (-1.52,-.94,-.45,0,.45,.94,1.52))],col,n)
+
+def layers(s,style):
+    # Segmented breastplate, gorget and raised ribs following the rib cage.
+    for j in range(3):
+        h=119+j*10
+        tendon(8,(s*(13+3*j),-8,h+9),(s*11,-19,h+5),(0,-16-j*2,h-3),5+j,1 if j!=1 else 0,.54)
+        tendon(8,(s*(13+3*j),-10,h+7),(s*11,-20,h+2),(0,-17-j*2,h-4),2,2)
+    tendon(8,(s*5,-15,145),(s*16,-15,151),(s*18,-4,164+style%4),4,2)
+    tendon(8,(s*15,-9,116),(s*21,-12,110),(s*20,-8,102),5,1)
+
+def brow(s):
+    tendon(1,(s*2,-21,190),(s*13,-25,191),(s*18,-14,198),3,2)
+    tendon(1,(s*3,-23,181),(s*9,-24,182),(s*14,-21,185),1.7,3)
+    tendon(1,(s*15,-15,185),(s*18,-20,172),(s*10,-15,160),4,1)
+
 def ring(bone,x,y,rows,col,n=8):
     # Tapered shells. Rows contain height, radii and optional lateral offsets.
+    if n>=6 and len(rows)>=4: n=max(12,n)
+    if game_detail: n=min(n,8 if max(row[1] for row in rows)<20 else 10)
     start=len(points)
     for i,row in enumerate(rows):
         z,w,d,*offset=row
@@ -76,8 +214,18 @@ def ring(bone,x,y,rows,col,n=8):
     face(reversed(range(start,start+n)),col if type(col)==int else col[0])
     face(range(len(points)-n,len(points)),col if type(col)==int else col[-1])
 def gem(b,x,y,z,w,d,h,c,n=6):
+    if n>=6 and min(w,d)>=6 and max(w,d)>=12:
+        oval(b,x,y,z,w,d,h,c,max(n,10))
+        return
     ring(b,x,y,[(z-h,1,1),(z,w,d),(z+h,1,1)],c,n)
 def horn(b,src,dst,r,c,n=5):
+    if r>=3 and (Vector(dst)-Vector(src)).length>14:
+        mid=(Vector(src)+Vector(dst))*.5
+        mid.y-=r*.62
+        mid.z+=r*.8
+        if abs(src[0])>10:mid.x+=math.copysign(r*.75,src[0])
+        tendon(b,src,mid,dst,r,c,.68)
+        return
     a=Vector(src); d=Vector(dst)-a
     v=d.orthogonal().normalized()*r; w=d.normalized().cross(v)
     start=len(points)
@@ -95,6 +243,7 @@ def finish(label):
     bmesh.ops.triangulate(bm,faces=list(bm.faces))
     bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces))
     bm.to_mesh(mesh);bm.free()
+    for poly in mesh.polygons:poly.use_smooth=True
     obj=bpy.data.objects.new(label,mesh); collection.objects.link(obj)
     for b in sorted(set(bones)):
         obj.vertex_groups.new(name=str(b)).add([j for j,g in enumerate(bones) if g==b],1,'REPLACE')
@@ -102,12 +251,11 @@ def finish(label):
     return obj
 def helm(t):
     begin()
-    ring(1,0,0,[(163,15,14),(169,20,19),(187,21,21),(199,18,19),(205,9,11)],[2,0,1,2],10)
-    ring(1,0,-17,[(167,6,4),(179,16,6),(187,18,5),(191,15,4)],[1,0,2])
+    ring(1,0,0,[(163,14,13),(170,18,17),(181,20,20),(190,20,20),(197,18,18),(203,12,14),(206,5,6)],[2,0,0,1,1,2],14)
+    ring(1,0,-15,[(165,5,5),(174,12,7),(184,15,8),(190,12,5)],[1,0,1])
     gem(1,0,-22,192,5,4,8,3)
     for s in [-1,1]:
-        horn(1,(s*5,-23,181),(s*15,-22,185),3,3)
-        horn(1,(s*16,-9,188),(s*16,-15,159),6,2)
+        brow(s)
         if t==0:
             ring(1,0,0,[(190,32,30),(196,35,32),(209,23,21),(214,9,9)],[3,1,2],12) if s==1 else None
             gem(1,s*18,-21,203,5,5,4,3)
@@ -143,14 +291,14 @@ def helm(t):
     return finish(names[t]+' helm')
 def body(t):
     begin()
-    ring(8,0,0,[(108,20,14),(113,22,16),(129,20,15),(150,27,20),(159,25,15),(165,14,12)],[2,0,1,1,2])
+    ring(8,0,0,[(107,18,13),(113,18,14),(122,16,12),(131,18,13),(144,23,17),(152,24,16),(159,20,13),(165,11,10)],[2,0,0,1,1,0,2],14)
     for s in (-1,1):
         upper,fore=(18,17) if s<0 else (24,23)
-        ring(upper,s*26,0,[(127,8,9),(150,11,12),(156,9,9)],0)
-        ring(fore,s*29,0,[(100,8,9),(106,10,11),(122,9,10),(133,8,8)],[2,1,0])
-        ring(upper,s*26,0,[(140,13,14),(144,15,16),(156,13,14),(161,7,9)],[2,1,2],6+t%3)
-        horn(8,(s*19,-11,151),(0,-19,131),5,2)
-        horn(8,(s*16,-10,128),(0,-16,118),4,1)
+        ring(upper,s*26,0,[(123,7,7),(134,9,10),(142,10,10),(156,7,8)],0)
+        ring(fore,s*29,0,[(98,6,7),(104,7,8),(116,9,10),(122,8,9),(130,7,7)],[2,1,1,0])
+        ring(upper,s*26,0,[(138,11,13),(141,13,14),(149,13,14),(156,10,11),(161,6,7),(162,3,4)],[2,1,1,1,2])
+        layers(s,t)
+        tendon(fore,(s*23,-6,118),(s*28,-13,109),(s*36,-5,113),2,2)
         if t in (1,2,7,9,12,15):
             for j in range(2): horn(upper,(s*(25+j*6),0,157-j*3),(s*(29+j*13),2,177-j*6),6,2+j)
         elif t in (0,6,8,13):
@@ -166,8 +314,10 @@ def legs(t):
     ring(29,0,0,[(87,20,14),(104,21,14),(114,20,14)],[0,2])
     for s in (-1,1):
         thigh,knee,shin=(34,31,32) if s<0 else (35,37,38)
-        ring(thigh,10*s,0,[(54,9,11),(74,12,12),(94,12,13),(106,10,12)],[0,1,0])
-        ring(shin,s*10,0,[(8,8,9),(14,10,11),(43,11,12),(51,9,10)],[2,1,0])
+        ring(thigh,10*s,0,[(49,7,8),(58,8,9),(74,10,11),(86,11,13),(94,10,12),(106,9,11)],[0,1,1,0,0])
+        ring(shin,s*10,0,[(8,7,8),(17,7,8),(32,9,10),(39,9,10),(51,7,8)],[2,1,1,0])
+        tendon(shin,(s*17,-5,43),(s*11,-15,36),(s*10,-9,16),3,1)
+        tendon(thigh,(s*6,-12,99),(s*14,-15,87),(s*9,-10,65),5,1)
         gem(knee,s*10,-10,51,11,7,14,2,5)
         gem(knee,s*10,-15,52,6,4,8,3,4)
         horn(shin,(s*10,-10,42),(s*10,-11,15),4,2)
@@ -176,7 +326,10 @@ def legs(t):
 def cape(t):
     begin()
     # Solid, tapered cloak with layered feather vanes.
-    ring(8,0,0,[(30+t%4*7,32,5,0,33),(54,30,5,0,31),(126,25,5,0,24),(160,20,6,0,15)],[2,1,0],6)
+    ring(8,0,0,[(30+t%4*7,29,4,0,33),(54,28,5,0,31),(100,23,5,0,27),(126,21,5,0,24),(160,18,6,0,15)],[2,1,1,0],16)
+    for j in range(len(points)):
+        x,y,z=points[j]
+        points[j]=(x,y+2*sin(x*.5),z-(j%3)*3 if j<len(points)//5 else z)
     for s in (-1,1):
         horn(8,(s*14,21,146),(s*25,38,38),6,2)
         if t in (4,5,9,14,15,16,17):

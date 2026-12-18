@@ -142,9 +142,10 @@ public class TelosRaid {
 
         NPC npc = new NPC(9899, new Position(2922, 2927, party.getHeight()));
 
-        double hp = (npc.getConstitution() + ((party.getPlayers().size() - 1) * npc.getConstitution()));
+        double hp = 1.2D * npc.getConstitution() * party.getPlayers().size();
         if (party.getDifficulty() == RaidDifficulty.ADVANCED)
             hp *= 2.5D;
+        hp = Math.min(hp, 2_100_000_000D);
         /*
         boss.setConstitution((long) hp);
         boss.setDefaultConstitution((long) hp);
@@ -166,8 +167,8 @@ public class TelosRaid {
         Dragonkin.minions_spawned = false;
         ArrayList<NPC> npcs = new ArrayList<NPC>();
         NPC npc = new NPC(9993, new Position(2961, 2927, party.getHeight()));
-        npc.setDefaultConstitution((int) ((double) (npc.getConstitution()  * (party.getDifficulty().ordinal() + 1))));
-        npc.setConstitution((int) ((double) (npc.getConstitution()  * (party.getDifficulty().ordinal() + 1))));
+        npc.setDefaultConstitution((int) Math.min(2_100_000_000L, npc.getConstitution() * 6L * (party.getDifficulty().ordinal() + 1) / 5));
+        npc.setConstitution(npc.getDefaultConstitution());
         npcs.add(npc);
         TaskManager.submit(new Task(3, false) {
 
@@ -183,8 +184,8 @@ public class TelosRaid {
         ArrayList<NPC> npcs = new ArrayList<NPC>();
 
         NPC npc = new NPC(9884, new Position(2943, 2968, party.getHeight()));
-        npc.setDefaultConstitution((int) ((double) (npc.getConstitution()  * (party.getDifficulty().ordinal() + 1))));
-        npc.setConstitution((int) ((double) (npc.getConstitution()  * (party.getDifficulty().ordinal() + 1))));
+        npc.setDefaultConstitution((int) Math.min(2_100_000_000L, npc.getConstitution() * 6L * (party.getDifficulty().ordinal() + 1) / 5));
+        npc.setConstitution(npc.getDefaultConstitution());
         npcs.add(npc);
         TaskManager.submit(new Task(3, false) {
 
@@ -398,7 +399,7 @@ public class TelosRaid {
         Box[] possibleDrops = new Box[loot.length];
         int possibleDropsCount = 0;
         for (Box drop : loot) {
-            if (Misc.getRandom(100 * size) <= drop.getRate()) {
+            if (Misc.getRandom(100 * size) <= drop.getRate() * 1.25D) {
                 possibleDrops[possibleDropsCount++] = drop;
             }
         }

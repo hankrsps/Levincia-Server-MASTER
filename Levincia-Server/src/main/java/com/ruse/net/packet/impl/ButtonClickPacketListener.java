@@ -126,7 +126,8 @@ public class ButtonClickPacketListener implements PacketListener {
     public void handleMessage(Player player, Packet packet) {
         int bankid = 0;
         int id = packet.readInt();
-        if (id >= 32768 && id < 65535) {
+        // Starbinding controls use their unsigned interface IDs.
+        if (id >= 32768 && id < 65535 && (id < 64981 || id > 64987)) {
             id -= 65536;
         }
 
@@ -3728,6 +3729,12 @@ public class ButtonClickPacketListener implements PacketListener {
             return true;
         }
         if (Sounds.handleButton(player, id)) {
+            return true;
+        }
+        if (com.ruse.world.content.raids.meridian.MoonCourt.click(player,id)) return true;
+        if (id>=64981 && id<=64987) {
+            String action=id>=64984?"":player.getStarPrayer()==id-64980?"off":new String[]{"dawn","veil","echo"}[id-64981];
+            com.ruse.world.content.raids.meridian.RiftTrials.command(player,new String[]{id>=64984?"starbinding":"invocation",action});
             return true;
         }
         if (PrayerHandler.isButton(id)) {

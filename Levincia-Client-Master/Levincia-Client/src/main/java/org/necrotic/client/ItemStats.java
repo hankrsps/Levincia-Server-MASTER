@@ -75,6 +75,29 @@ public class ItemStats {
 			fileReader.close();
 		} catch (IOException e) {
 			e.printStackTrace();
+        } finally {
+            readForgeStats();
 		}
 	}
+    // Load the bundled combat values last so an old local cache cannot override new equipment.
+    public static void readForgeStats() {
+        try (BufferedReader in = new BufferedReader(new java.io.InputStreamReader(
+                ItemStats.class.getResourceAsStream("/forge/gear-stats.txt"),java.nio.charset.StandardCharsets.UTF_8))) {
+            String row;
+            while ((row=in.readLine())!=null) {
+                String[] data=row.split(" ");
+                int id=Integer.parseInt(data[0]);
+                ItemStats stat=new ItemStats(id,1);
+                for (int i=0;i<5;i++){
+                    stat.attackBonus[i]=Integer.parseInt(data[1+i]);
+                    stat.defenceBonus[i]=Integer.parseInt(data[6+i]);
+                }
+                stat.strengthBonus=Integer.parseInt(data[11]);
+                stat.rangeBonus=Integer.parseInt(data[12]);
+                stat.prayerBonus=Integer.parseInt(data[13]);
+                stat.magicBonus=Integer.parseInt(data[14]);
+                itemstats[id]=stat;
+            }
+        } catch(IOException ex){ throw new IllegalStateException("Could not read gear stats",ex); }
+    }
 }

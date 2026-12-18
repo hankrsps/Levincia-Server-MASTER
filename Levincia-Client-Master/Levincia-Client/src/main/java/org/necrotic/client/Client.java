@@ -70,6 +70,8 @@ import java.util.zip.CRC32;
 //import org.necrotic.client.graphics.particles.Particle;
 
 public class Client extends GameRenderer {
+    private final WorldRenderer worldRenderer =
+            new WorldRenderer(java.nio.file.Paths.get(Signlink.getSettingsDirectory()));
     //public static final RichPresense RICH_PRESENCE = new RichPresense();
     public static final int CACHE_INDEX_COUNT = 6;
     public static final int[] anIntArray1204 = {9104, 10275, 7595, 3610, 7975, 8526, 918, 38802, 24466, 10145, 58654, 5027, 1457, 16565, 34991, 25486};
@@ -4108,6 +4110,26 @@ public class Client extends GameRenderer {
         }
     }
 
+    private java.util.List<int[]> trialLanterns=java.util.Collections.emptyList();
+    private void lightLanterns(){
+        if(plane!=0 || trialLanterns.isEmpty() || Rasterizer.depthBuffer==null)return;
+        double time=System.nanoTime()/1.0e9;
+        for(int[] anchor:trialLanterns){
+            int color=anchor[2]%2==0?0xffb157:0xb883ff;
+            for(int i=0;i<5;i++){
+                double a=time*1.55+anchor[0]+i*1.257;
+                int h=90+(int)(32*Math.sin(a*.8));
+                int r=i==0?0:48;
+                calcEntityScreenPos(anchor[0]+(int)(r*Math.cos(a)),h,anchor[1]+(int)(r*Math.sin(a)));
+                int x=spriteDrawX,y=spriteDrawY;
+                if(x<18 || y<18 || x>=DrawingArea.width-18 || y>=DrawingArea.height-18)continue;
+                DrawingArea.fillCircle(x,y,0,i==0?15:5,color,i==0?28:44);
+                DrawingArea.fillCircle(x,y,0,i==0?6:2,color,105);
+                DrawingArea.fillCircle(x,y,0,i==0?2:1,0xfff6ef,205);
+            }
+        }
+    }
+
     private void calcEntityScreenPos(int i, int j, int l) {
         if (i < 128 || l < 128 || i > 13056 || l > 13056) {
             spriteDrawX = -1;
@@ -4249,6 +4271,7 @@ public class Client extends GameRenderer {
 
     @Override
     public void cleanUpForQuit() {
+        worldRenderer.close();
         Signlink.reporterror = false;
         mapIcon = null;
         try {
@@ -12399,9 +12422,13 @@ public class Client extends GameRenderer {
                 Rasterizer.drawFog(0x101820, 7900, 7900);
 
             }
+            // Apply effects before overhead names, chat, widgets and the minimap.
+            worldRenderer.render(DrawingArea.raster, Rasterizer.depthBuffer,
+                    DrawingArea.width, DrawingArea.height);
 
         }
 
+        lightLanterns();
         updateEntities();
         drawTimers();
         drawHeadIcon();
@@ -12471,6 +12498,7 @@ public class Client extends GameRenderer {
             }
 
             ObjectManager objectManager = new ObjectManager(tileFlags, tileHeights);
+            trialLanterns=objectManager.lanterns;
             int k2 = terrainData.length;
 
             if (loggedIn) {
@@ -12483,6 +12511,9 @@ public class Client extends GameRenderer {
                     int k5 = (mapCoordinates[i3] & 0xff) * 64 - regionBaseY;
                     byte[] abyte0 = terrainData[i3];
                     if (abyte0 != null) {
+                        if(mapCoordinates[i3]>=28010 && mapCoordinates[i3]<28038)
+                            for(int sx=0;sx<64;sx+=8) for(int sy=0;sy<64;sy+=8)
+                                objectManager.lightTrialChunk(i4+sx,k5+sy,sx,sy,mapCoordinates[i3]-28010);
                         objectManager.method180(abyte0, k5, i4, (currentRegionX - 6) * 8, (currentRegionY - 6) * 8, collisionData);
                     }
                 }
@@ -12529,6 +12560,8 @@ public class Client extends GameRenderer {
                                         continue;
                                     }
 
+                                    if (mapRegion >= 28010 && mapRegion < 28038 && plane == 0)
+                                        objectManager.lightTrialChunk(x * 8, y * 8, (xCoord & 7) * 8, (yCoord & 7) * 8,mapRegion-28010);
                                     objectManager.method179(z, rotation, collisionData, x * 8, (xCoord & 7) * 8, terrainData[l11], (yCoord & 7) * 8, plane, y * 8);
                                     break;
                                 }
@@ -14413,6 +14446,13 @@ public class Client extends GameRenderer {
                         return;
                     }
 
+                    if (inputString.equalsIgnoreCase("::graphics")
+                            || inputString.regionMatches(true,0,"::graphics ",0,11)) {
+                        pushMessage(worldRenderer.command(inputString.substring(10)),0,"");
+                        inputString="";
+                        inputTaken=true;
+                        return;
+                    }
                     if (inputString.equalsIgnoreCase("::reload")) {
                         reloadInterface();
                         inputString = "";
@@ -15342,7 +15382,8 @@ public class Client extends GameRenderer {
                     }
                     if (pktType == 241) {
                         l2 = getInputBuffer().getUnsignedShort();
-                        i11 = getInputBuffer().method435();
+                        // Packet 241 sends both chunk coordinates as standard big-endian shorts.
+                        i11 = getInputBuffer().getUnsignedShort();
                         for (int j16 = 0; j16 < 4; j16++) {
                             for (int l20 = 0; l20 < 13; l20++) {
                                 for (int j23 = 0; j23 < 13; j23++) {

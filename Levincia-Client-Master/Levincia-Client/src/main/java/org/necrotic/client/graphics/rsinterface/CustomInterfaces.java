@@ -3057,7 +3057,15 @@ public class CustomInterfaces extends RSInterface {
 	}
 
 
-	private void skillTabInterface() {
+	private static void riteButton(int id,int rite,int size,String hint){
+        RSInterface b=addInterface(id);
+        b.type=5;
+        b.enabledSprite=b.disabledSprite=org.necrotic.client.graphics.RiteIcons.sprite(rite,size);
+        b.width=b.height=size;
+        b.atActionType=1;
+        b.tooltip=hint;
+    }
+    private void skillTabInterface() {
 		RSInterface skill = addTabInterface(3917);
 		addSpriteLoader(28100, 623);
 		skill.totalChildren(1);
@@ -3139,7 +3147,8 @@ public class CustomInterfaces extends RSInterface {
 			addSkillText(newText[0][i], false, i + 21);
 			addSkillText(newText[1][i], true, i + 21);
 		}
-		skill.totalChildren(icons.length + (text.length * 2) + hovers.length + buttons.length * 5 + 1);
+		// 24 standard skill tiles, total level and three Starbinding controls.
+        skill.totalChildren(24*9+4);
 
 
 
@@ -3156,25 +3165,31 @@ public class CustomInterfaces extends RSInterface {
 		totalLevel.child(3, 31192, 38, 230);
 		skill.child(frame, 3984, 0, 0); 
 		frame++;
-		for (int i = 0; i < buttons.length; i++) {
+		for (int i = 0; i < buttons.length-1; i++) {
 			skill.child(frame++, 80000 + i, buttonCoords[i][0], buttonCoords[i][1]);
 			skill.child(frame++, 79974 + i, buttonCoords[i][0], buttonCoords[i][1]);
 			skill.child(frame++, 79949 + i, buttonCoords[i][0], buttonCoords[i][1]);
 			skill.child(frame++, 79924 + i, buttonCoords[i][0], buttonCoords[i][1]);
 			skill.child(frame, buttons[i], buttonCoords[i][0], buttonCoords[i][1]); frame++;
 		}
-		for (int i = 0; i < icons.length; i++) {
+		for (int i = 0; i < icons.length-1; i++) {
 			skill.child(frame, icons[i], iconCoords[i][0], iconCoords[i][1]); frame++;
 		}
-		for (int i = 0; i < text.length; i++) {
+		for (int i = 0; i < text.length-1; i++) {
 			skill.child(frame, text[i][0], textCoords[i][0], textCoords[i][1]); frame++;
 		}
-		for (int i = 0; i < text.length; i++) {
+		for (int i = 0; i < text.length-1; i++) {
 			skill.child(frame, text[i][1], textCoords[i][2], textCoords[i][3]); frame++;
 		}
-		for (int i = 0; i < hovers.length; i++) {
+		for (int i = 0; i < hovers.length-1; i++) {
 			skill.child(frame, hovers[i], buttonCoords[i][0], buttonCoords[i][1]); frame++;
 		}
+        riteButton(64985,3,25,"View Starbinding");
+        addClickableText(64986,"Stars","View Starbinding XP",tda,0,0xffd678,34,12);
+        addClickableText(64987,"1/99","View Starbinding XP",tda,0,0x99ddff,35,12);
+        skill.child(frame++,64985,4,230);
+        skill.child(frame++,64986,31,230);
+        skill.child(frame,64987,31,243);
 	}
 	public static void slayerFavourites() {
 		RSInterface main = addInterface(142500);
@@ -5752,7 +5767,33 @@ newInterface.child(6, 11009, 75+63, 16+6-8);
 		rsi.disabledColor = 0xff981f;
 	}
 
-	private void prayerTabInterface() {
+	private static void courtShop(int base,String title){
+        RSInterface panel=addInterface(base);
+        panel.totalChildren(8);
+        RSInterface bg=addInterface(base+1);
+        bg.type=5;bg.width=394;bg.height=300;
+        java.awt.image.BufferedImage art=new java.awt.image.BufferedImage(394,300,2);
+        java.awt.Graphics2D g=art.createGraphics();
+        g.setRenderingHint(java.awt.RenderingHints.KEY_ANTIALIASING,java.awt.RenderingHints.VALUE_ANTIALIAS_ON);
+        g.setPaint(new java.awt.GradientPaint(0,0,new java.awt.Color(0x382257),200,265,new java.awt.Color(0x100f21)));
+        g.fillRoundRect(0,0,393,299,20,20);
+        g.setColor(new java.awt.Color(0xd4ae75));g.drawRoundRect(2,2,389,295,20,20);
+        g.setFont(new java.awt.Font("Serif",1,20));g.drawString(title,28,37);
+        for(int i=0;i<6;i++){
+            int y=54+36*i;
+            g.setColor(new java.awt.Color(0x18152b));g.fillRoundRect(18,y,358,32,8,8);
+            g.setColor(new java.awt.Color(0xb898ff));g.drawPolygon(new int[]{35,40,35,30},new int[]{y+9,y+16,y+23,y+16},4);
+            addClickableText(base+2+i,"","Buy one",tda,1,0xffecc9,322,23);
+            panel.child(i+1,base+2+i,108,24+y);
+        }
+        g.dispose();
+        bg.enabledSprite=bg.disabledSprite=new org.necrotic.client.graphics.Sprite(art);
+        panel.child(0,base+1,59,17);
+        addClickableText(base+8,"Close","Close",tda,1,0xd8c3ff,46,20);
+        panel.child(7,base+8,391,40);
+    }
+
+    private void prayerTabInterface() {
 		RSInterface prayerMenu = addTabInterface(5608);
 		int index = 0;
 		int prayIndex = 0;
@@ -5854,7 +5895,13 @@ newInterface.child(6, 11009, 75+63, 16+6-8);
 		addTooltip(25102, "Level 70\nPiety\nIncreases your Defence by 25%,\nStrength by 23%, and Attack by\n20%");
 		addTooltip(25106, "Level 80\nRigour\nIncreases your Ranging by 22%\nand Defence by 25%");
 		addTooltip(25110, "Level 80\nAugury\nIncreases your Magic by 22%\nand Defence by 25%");
-		setChildren(86, prayerMenu);
+		setChildren(90, prayerMenu);
+        String[] rites={"Dawn","Veil","Echo","Starbinding"};
+        String[] hints={"Toggle trial healing","Toggle fracture protection","Toggle double Starbinding XP","View skill level and recipes"};
+        for(int i=0;i<4;i++){
+            riteButton(64981+i,i,24,rites[i]+" - "+hints[i]);
+            setBounds(64981+i,116+i%2*31,190+i/2*28,index++,prayerMenu);
+        }
 		setBounds(687, 85, 241, index, prayerMenu);
 		index++;
 		setBounds(25112, 65, 241, index, prayerMenu);
@@ -8114,6 +8161,8 @@ newInterface.child(6, 11009, 75+63, 16+6-8);
 		loyaltyShop();
 		emoteTab();
 		prayerTabInterface();
+        courtShop(30810,"Vesper   /   1B Exchange");
+        courtShop(30820,"Ione   /   2B Exchange");
 		curseTabInterface();
 		HolyPrayerTab.Holy_Prayer();
 		opacityInterface();

@@ -401,6 +401,29 @@ public final class ObjectManager {
 	private final int[] blendedDivisor;
 	private final int[] blendDirectionTracker;
 	private final int[][] tileLightingIntensity;
+	private final byte[][] trialLight = new byte[105][105];
+
+	private final int[][] inlay=new int[105][105];
+    public final java.util.List<int[]> lanterns=new java.util.ArrayList<>();
+    public void lightTrialChunk(int x, int y, int sourceX, int sourceY,int theme) {
+		for (int i=0;i<8;i++) for (int j=0;j<8;j++) {
+			int u=Math.abs(sourceX+i-32), v=Math.abs(sourceY+j-32);
+			if(x+i<0||y+j<0||x+i>=104||y+j>=104)continue;
+            if(u==5 && v==5 || theme==27 && (u==10 && v==3 || v==10 && u==3))
+                lanterns.add(new int[]{(x+i)*128+64,(y+j)*128+64,theme});
+            int distance=Math.min(u+v, Math.abs(u-5)+Math.abs(v-5));
+            int r=u*u+v*v;
+            boolean rim=r>=72 && r<93 || theme==27 && r>=234 && r<261;
+            boolean sigil=u+v==4 || u==v && u<5 || u+v==11;
+            int hue=theme==27?193:new int[]{6,98,186,150,140,66,26,151,91,198,44,136,11,184,160,178}[theme%16];
+            int tone=48+((u/2+v/2)%2)*13+(int)(6*Math.cos(.7*r));
+            if(u<2||v<2)tone+=23;
+            if(rim||sigil){hue=theme%2==0?34:189;tone=126;}
+            if(u==0&&v==0)tone=180;
+            inlay[x+i][y+j]=method177(hue,rim||sigil?148:83,tone);
+			trialLight[x+i][y+j]=(byte)(23+Math.max(0,15-distance*3));
+		}
+	}
 	private final int[][][] tileHeights;
 	private final int[][][] tileCullingBitmap;
 
@@ -461,7 +484,8 @@ public final class ObjectManager {
 					int normalizedY = (heightDifferenceY << 8) / normalLength;
 					int directionalLightIntensity = initialDirectionalIntensity + (directionalLightX * normalizedX + directionalLightZ * normalizedZ + directionalLightY * normalizedY) / normalizedDistributionFactor;
 					int weightedShadowIntensity = (shadowIntensity[y - 1][x] >> 2) + (shadowIntensity[y + 1][x] >> 3) + (shadowIntensity[y][x - 1] >> 2) + (shadowIntensity[y][x + 1] >> 3) + (shadowIntensity[y][x] >> 1);
-					tileLightingIntensity[y][x] = directionalLightIntensity - weightedShadowIntensity;
+					tileLightingIntensity[y][x] = directionalLightIntensity - weightedShadowIntensity
+							+ (plane==0 ? trialLight[y][x] : 0);
 				}
 
 			}
@@ -559,6 +583,8 @@ public final class ObjectManager {
 										l22 = 255;
 									}
 									k21 = method177(l21, j22, l22);
+                                    if(plane==0 && inlay[x][y]!=0 && (tileFlags[0][x][y]&1)==0)
+                                        j21=k21=inlay[x][y];
 								}
 								if (plane > 0) {
 									boolean occlude = true;

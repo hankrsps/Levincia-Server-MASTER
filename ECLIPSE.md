@@ -13,7 +13,7 @@ Start from home. Each starter phase saves kills and retains previously earned co
 | `::road` | Salt Revenant, Emberhorn, Night Archivist | 175, 200, 225 |
 | `::rift ash`, `::rift briar`, `::rift hollow` | Slayer contracts | 25 each |
 
-Waves start with up to 25 monsters on separate tiles. Ordinary Forge equipment drops at a rate of 1 in 12 per kill. Each cleared starter or Road wave awards a mark and has a 20% box chance. Completing a zone also guarantees a box. The Cathedral and Prism Hunt keep their encounter mechanics.
+Waves start with up to 25 monsters on separate tiles. Ordinary Forge equipment drops at a rate of 1 in 8 per kill. Each cleared starter or Road wave awards a mark and has a 25% box chance. Completing a zone also guarantees a box. See [the Armory guide](ARMORY.md) for new rewards and dodge timings.
 
 ## Bosses
 
@@ -38,7 +38,7 @@ Use `::talents` to check marks. Unlock a talent once and switch for free at home
 
 * `::talents siphon` costs 12 marks and heals 12 per trial kill.
 * `::talents insight` costs 18 and boosts trial completion Slayer XP by 20%.
-* `::talents salvage` costs 24 and adds a 10% chance for an extra relic per trial kill.
+* `::talents salvage` costs 24 and adds a 12.5% chance for an extra relic per trial kill.
 * `::talents off` disables the active talent.
 
 ## Development

@@ -8,7 +8,7 @@ public final class Skills {
 			"Smithing", "Defence", "Herblore", "Fishing", "Ranged", "Thieving",
 			"Cooking", "Prayer", "Crafting", "Firemaking", "Magic", "Fletching", "Woodcutting",
 			"Runecrafting", "Slayer", "Farming", "Invention", "Hunter", "Summoning",
-			"PVP"
+			"Starbinding"
 	};
 
 	public static int SKILL_ID(int ids) {
@@ -50,7 +50,7 @@ public final class Skills {
 				"Smithing", "Defence", "Herblore", "Fishing", "Ranged", "Thieving",
 				"Cooking", "Prayer", "Crafting", "Firemaking", "Magic", "Fletching", "Woodcutting",
 				"Runecrafting", "Slayer", "Farming", "Invention", "Hunter", "Summoning",
-				"PVP"
+				"Starbinding"
 		};
 		for (int i = 0; i < names.length; i++) {
 			if (names[i].equalsIgnoreCase(name)) {

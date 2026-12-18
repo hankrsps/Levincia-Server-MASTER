@@ -149,6 +149,7 @@ public final class EclipseBoss extends MapInstance {
                 }
                 grant(p,22806+2*kind+ThreadLocalRandom.current().nextInt(2),1);
                 grant(p,22802+kind,1);
+                RiftTrials.armory(p,ThreadLocalRandom.current().nextInt(3),kind>=2?1:2);
                 p.setEclipseMarks(p.getEclipseMarks()+4+kind);
                 p.sendMessage("You earned equipment, a mystery box and talent marks.");
             }
@@ -156,7 +157,7 @@ public final class EclipseBoss extends MapInstance {
             finish("Victory!");return;
         }
         if(++ticks>1500){finish("Time expired.");return;}
-        int period=46-kind*5;
+        int period=40-kind*5;
         boolean vertical=(kind==1 || kind==3) && pulses%2==0;
         boolean positive=(pulses+(kind==3?pulses/2:0))%2==0;
         Position centre=toPosition(32,32);

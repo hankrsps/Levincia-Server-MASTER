@@ -55,7 +55,7 @@ public class CombatRangedAmmo {
 						AmmunitionData.STEEL_ARROW, AmmunitionData.MITHRIL_ARROW, AmmunitionData.ADAMANT_ARROW,
 						AmmunitionData.RUNE_ARROW, AmmunitionData.ICE_ARROW, AmmunitionData.BROAD_ARROW },
 				RangedWeaponType.LONGBOW),
-		MAGIC_SHORTBOW(new int[] { 861, 6724 },
+		MAGIC_SHORTBOW(new int[] { 861, 6724, 22938 },
 				new AmmunitionData[] { AmmunitionData.BRONZE_ARROW, AmmunitionData.IRON_ARROW,
 						AmmunitionData.STEEL_ARROW, AmmunitionData.MITHRIL_ARROW, AmmunitionData.ADAMANT_ARROW,
 						AmmunitionData.RUNE_ARROW, AmmunitionData.ICE_ARROW, AmmunitionData.BROAD_ARROW },
@@ -88,13 +88,13 @@ public class CombatRangedAmmo {
 				RangedWeaponType.BSOAT),
 		AOEWEAPONS(new int[] {3738 }, new AmmunitionData[] { AmmunitionData.AOE_AMMO },
 				RangedWeaponType.BSOAT),
-		MINIGUN(new int[] { 11235,19137, 19136,23226, 19843, 9941,23228,15872, 5012, 18636,8088,5073,23785,8411,5011,22113,5010,8001,21606,15785,14919, 8253,22089,7543,9929,14056, 20173, 671, 16879,18332,17672, 22083 },
+		MINIGUN(new int[] { 19137, 19136,23226, 19843, 9941,23228,15872, 5012, 18636,8088,5073,23785,8411,5011,22113,5010,8001,21606,15785,14919, 8253,22089,7543,9929,14056, 20173, 671, 16879,18332,17672, 22083 },
 				new AmmunitionData[] { AmmunitionData.CANNON_AMMO }, RangedWeaponType.BSOAT),
 
 		PIPE(new int[] {20553 },
 				new AmmunitionData[] { AmmunitionData.DRAGON_DART }, RangedWeaponType.BSOAT),
 
-		DARK_BOW(new int[] { 13405, 15701, 15702, 15703, 15704 },
+		DARK_BOW(new int[] { 11235, 13405, 15701, 15702, 15703, 15704 },
 				new AmmunitionData[] { AmmunitionData.BRONZE_ARROW, AmmunitionData.IRON_ARROW,
 						AmmunitionData.STEEL_ARROW, AmmunitionData.MITHRIL_ARROW, AmmunitionData.ADAMANT_ARROW,
 						AmmunitionData.RUNE_ARROW, AmmunitionData.DRAGON_ARROW },
@@ -235,7 +235,15 @@ public class CombatRangedAmmo {
 
 			String weaponName = p.getEquipment().getItems()[Equipment.WEAPON_SLOT].getDefinition().getName().toLowerCase();
 
-			if (weaponName.contains(" bow") || weaponName.contains(" crossbow")) {
+            if (!weaponName.contains("crossbow") && !weaponName.contains("bowstring")
+                    && (weaponName.contains("shortbow") || weaponName.contains("longbow")
+                        || weaponName.contains(" bow") || weaponName.equals("bow"))) {
+                if (weaponName.contains("dark bow")) return DARK_BOW;
+                if (weaponName.contains("shortbow")) return MAGIC_SHORTBOW;
+                if (weaponName.contains("longbow")) return MAGIC_LONGBOW;
+                return ZARYTE_BOW;
+            }
+			if (weaponName.contains("crossbow")) {
 				if (p.getWeapon().equals(WeaponInterfaces.WeaponInterface.CROSSBOW)) {
 					return RangedWeaponData.ARMADYL_CROSSBOW;
 				}
@@ -248,12 +256,18 @@ public class CombatRangedAmmo {
 			return null;
 		}
 
+        public boolean suppliesArrows() {
+            return type==RangedWeaponType.SHORTBOW || type==RangedWeaponType.LONGBOW
+                    || type==RangedWeaponType.DARK_BOW;
+        }
+
 		public static AmmunitionData getAmmunitionData(Player p) {
 			RangedWeaponData data = p.getRangedWeaponData();
 			if (data != null) {
 				if (data.getType() != RangedWeaponType.THROW){
-					RangedWeaponData data1 = getData(p);
-					return data1.getAmmunitionData()[data1.getAmmunitionData().length - 1];
+                    // Projectiles come from the selected weapon. No inventory arrows are created.
+                    AmmunitionData[] options=data.getAmmunitionData();
+                    return options[options.length-1];
 				}
 				int ammunition = p.getEquipment().getItems()[data.getType() == RangedWeaponType.THROW
 						? Equipment.WEAPON_SLOT

@@ -447,7 +447,15 @@ public class PlayerSaving {
 
 			object.add("starter-task-amount", builder.toJsonTree(player.getStarterTasks().getAmountRemaining()));
 			object.add("starter-task-completed", builder.toJsonTree(player.getStarterTasks().getCompleted()));
+            object.add("wild-clears", builder.toJsonTree(player.getWildClears()));
             object.addProperty("RoadKills", player.getRoadKills());
+            object.addProperty("CourtContracts",player.getCourtContracts());
+            object.addProperty("CourtKills",player.getCourtKills());
+            object.addProperty("CourtMarks",player.getCourtMarks());
+            object.addProperty("CourtGift",player.getCourtGift());
+            object.addProperty("CourtHunt",player.isCourtHunt());
+            object.addProperty("StarXp", player.getStarXp());
+            object.addProperty("VaultWins", player.getVaultWins());
             object.addProperty("EclipsePerk", player.getEclipsePerk());
             object.addProperty("EclipseMarks", player.getEclipseMarks());
             object.addProperty("EclipseUnlocks", player.getEclipseUnlocks());
