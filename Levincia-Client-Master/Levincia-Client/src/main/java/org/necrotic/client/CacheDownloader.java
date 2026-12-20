@@ -2,197 +2,157 @@ package org.necrotic.client;
 
 import org.necrotic.Configuration;
 
-import java.io.*;
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
-import java.util.zip.ZipEntry;
-import java.util.zip.ZipInputStream;
-//you may start
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 
-/**
- * Handles cache downloading
- * blah balh **BAD ASS cODE ***
- */
+/** Downloads and validates the optional full-cache update. */
 public class CacheDownloader {
+    private static final String CACHE_FILE_NAME = "." + Configuration.CLIENT_NAME + ".zip";
+    private static final String CACHE_URL = "https://www.dropbox.com/s/k1s1smkiykb8elo/.Avalon.zip?dl=1";
+    private static final String NEWEST_VERSION_FILE_URL = "https://www.dropbox.com/s/xjq5otq1ffxppnr/cache_version.txt?dl=1";
+    private static final String CURRENT_VERSION_FILE = "cache_version.txt";
+    private static final int CONNECT_TIMEOUT_MS = 8000;
+    private static final int READ_TIMEOUT_MS = 15000;
 
-	private static final String CACHE_FILE_NAME = "."+Configuration.CLIENT_NAME+".zip"; //The name of the actual .zip file
+    public static final String URL_TO_LOADING_IMAGES = "https://" + Configuration.CLIENT_NAME + "317.com/resources/";
+    public static final String MIRROR_URL_TO_LOADING_IMAGES = URL_TO_LOADING_IMAGES;
+    public static volatile boolean UPDATING = true;
 
-	private static final String CACHE_URL = "https://www.dropbox.com/s/k1s1smkiykb8elo/.Avalon.zip?dl=1";//"https://www.dropbox.com/s/7kmo572yi5lqmw2/Avalon.zip?dl=1";
-	private static final String NEWEST_VERSION_FILE_URL = "https://www.dropbox.com/s/xjq5otq1ffxppnr/cache_version.txt?dl=1";
-	private static final String CURRENT_VERSION_FILE = "cache_version.txt"; //The location of the local cache_version txt file
+    public static boolean updatedCache() {
+        try {
+            // Levincia currently ships with manual cache updates disabled.
+            // Respect this before contacting the old version/download hosts.
+            if (Configuration.STOP_CACHE_UPDATES) {
+                return true;
+            }
+            double newest = getNewestVersion();
+            double current = getCurrentVersion();
+            if (!Double.isFinite(newest) || newest < 0) {
+                return false;
+            }
+            if (cacheDownloadRequired(newest, current) || forceUpdateCache()) {
+                downloadCache();
+                Path directory = Paths.get(Signlink.getCacheDirectory());
+                Path archive = directory.resolve(CACHE_FILE_NAME);
+                try {
+                    // Windows cannot reliably replace open cache files. Reopen
+                    // the installed (or restored) cache before the client uses it.
+                    Signlink.release();
+                    CacheArchiveInstaller.install(archive, directory, Client.CACHE_INDEX_COUNT);
+                } finally {
+                    Signlink.openCacheFiles();
+                }
+                setLatestCacheVersion(newest);
+                Files.deleteIfExists(archive);
+            }
+            return true;
+        } catch (IOException | RuntimeException e) {
+            System.err.println("Cache update was not completed: " + e.getMessage());
+            return false;
+        } finally {
+            UPDATING = false;
+        }
+    }
 
-	public static final String URL_TO_LOADING_IMAGES = "https://"+ Configuration.CLIENT_NAME+ "317.com/resources/";
-	public static final String MIRROR_URL_TO_LOADING_IMAGES = "https://"+ Configuration.CLIENT_NAME+ "317.com/resources/"; //If first link is broken, it will attempt to download from here
+    public static boolean forceUpdateCache() {
+        String host = Configuration.SERVER_HOST();
+        return Configuration.FORCE_CACHE_UPDATE && ("localhost".equalsIgnoreCase(host)
+                || "127.0.0.1".equals(host) || "::1".equals(host));
+    }
 
-	public static boolean UPDATING = true;
+    public static boolean cacheDownloadRequired(double newest, double current) {
+        return Double.isFinite(newest) && newest > current;
+    }
 
-	public static boolean updatedCache() {
-		try {
-			double newest = getNewestVersion();
-			double current = getCurrentVersion();
-			if (cacheDownloadRequired(newest, current) || forceUpdateCache()) {
-				if (Configuration.STOP_CACHE_UPDATES) {
-					System.out.println("Stopped a cache update from occuring due to current configuration.");
-				} else {
-					if (forceUpdateCache() == true) {
-						System.out.println("We are localhost, and being forced to update cache.");
-					} else {
-						System.out.println("Updated "+ Configuration.CLIENT_NAME+ " Cache. No manual overrides detected, proceeding as normal. Current: " + current + ", Newest: " + newest);
-					}
-					downloadCache();
-					unzipCache();
-					setLatestCacheVersion(newest);
-				}
-			}
+    private static HttpURLConnection open(String address) throws IOException {
+        HttpURLConnection connection = (HttpURLConnection) new URL(address).openConnection();
+        connection.setConnectTimeout(CONNECT_TIMEOUT_MS);
+        connection.setReadTimeout(READ_TIMEOUT_MS);
+        connection.addRequestProperty("User-Agent", "Levincia-Client");
+        return connection;
+    }
 
-			UPDATING = false;
-			return true;
+    public static void downloadCache() throws IOException {
+        Path directory = Paths.get(Signlink.getCacheDirectory());
+        Files.createDirectories(directory);
+        Path temporary = Files.createTempFile(directory, ".cache-download-", ".part");
+        HttpURLConnection connection = null;
+        try {
+            connection = open(CACHE_URL);
+            int response = connection.getResponseCode();
+            if (response != HttpURLConnection.HTTP_OK) {
+                throw new IOException("Cache host returned HTTP " + response);
+            }
+            long length = connection.getContentLengthLong();
+            long total = 0;
+            try (InputStream input = connection.getInputStream();
+                 OutputStream output = Files.newOutputStream(temporary)) {
+                byte[] buffer = new byte[65536];
+                int count;
+                while ((count = input.read(buffer)) != -1) {
+                    output.write(buffer, 0, count);
+                    total += count;
+                    if (length > 0 && Client.getClient() != null) {
+                        int progress = (int) Math.min(100L, total * 100L / length);
+                        Client.getClient().setLoadingPercentage(progress);
+                    }
+                }
+            }
+            if (total == 0 || (length >= 0 && length != total)) {
+                throw new IOException("Incomplete cache download");
+            }
+            ClientFileIO.moveReplace(temporary, directory.resolve(CACHE_FILE_NAME));
+        } finally {
+            if (connection != null) {
+                connection.disconnect();
+            }
+            Files.deleteIfExists(temporary);
+        }
+    }
 
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
-		UPDATING = false;
-		return false;
+    public static double getCurrentVersion() {
+        Path file = Paths.get(Signlink.getCacheDirectory(), CURRENT_VERSION_FILE);
+        try {
+            double version = Double.parseDouble(Files.readString(file, StandardCharsets.UTF_8).trim());
+            return Double.isFinite(version) && version >= 0 ? version : 0.0;
+        } catch (IOException | NumberFormatException e) {
+            return 0.0;
+        }
+    }
 
-	}
+    public static double getNewestVersion() {
+        HttpURLConnection connection = null;
+        try {
+            connection = open(NEWEST_VERSION_FILE_URL);
+            if (connection.getResponseCode() != HttpURLConnection.HTTP_OK) {
+                return Double.NaN;
+            }
+            try (BufferedReader reader = new BufferedReader(new InputStreamReader(
+                    connection.getInputStream(), StandardCharsets.UTF_8))) {
+                String line = reader.readLine();
+                return line == null ? Double.NaN : Double.parseDouble(line.trim());
+            }
+        } catch (IOException | NumberFormatException e) {
+            System.out.println("Cache version service unavailable; keeping current cache.");
+            return Double.NaN;
+        } finally {
+            if (connection != null) {
+                connection.disconnect();
+            }
+        }
+    }
 
-
-	@SuppressWarnings("unused")
-	public static boolean forceUpdateCache() {
-		if (Configuration.SERVER_HOST().equalsIgnoreCase("localhost") && Configuration.FORCE_CACHE_UPDATE) {
-			return true;
-		}
-		return false;
-	}
-
-	public static boolean cacheDownloadRequired(double newest, double current) {
-		return newest != current;
-	}
-
-	public static void downloadCache() throws IOException {
-		URL url = new URL(CACHE_URL);
-		HttpURLConnection httpConn = (HttpURLConnection) url.openConnection();
-		httpConn.addRequestProperty("User-Agent", "Mozilla/4.76");
-		int responseCode = httpConn.getResponseCode();
-
-		// always check HTTP response code first
-		if (responseCode == HttpURLConnection.HTTP_OK) {
-			String fileName = CACHE_FILE_NAME;
-			// opens input stream from the HTTP connection
-			InputStream inputStream = httpConn.getInputStream();
-			String saveFilePath = Signlink.getCacheDirectory() + File.separator + fileName;
-
-			// opens an output stream to save into file
-			FileOutputStream outputStream = new FileOutputStream(saveFilePath);
-
-			int bytesRead = -1;
-			byte[] buffer = new byte[4096];
-			//long startTime = System.currentTimeMillis();
-			//int downloaded = 0;
-			long numWritten = 0;
-			int length = httpConn.getContentLength();
-			while ((bytesRead = inputStream.read(buffer)) != -1) {
-				outputStream.write(buffer, 0, bytesRead);
-				numWritten += bytesRead;
-				//downloaded += bytesRead;
-				int percentage = (int) (((double) numWritten / (double) length) * 100D);
-				Client.getClient().setLoadingPercentage(percentage);
-				//int downloadSpeed = (int) ((downloaded / 1024) / (1 + ((System.currentTimeMillis() - startTime) / 1000)));
-				//Client.getClient().drawSmoothLoading(percentage, (new StringBuilder()).append("Downloading "+percentage+"% ").append("@ "+downloadSpeed+"Kb/s").toString());
-				//System.out.println((new StringBuilder()).append("Downloading "+percentage+"% ").append("@ "+downloadSpeed+"Kb/s").toString());
-				//drawLoadingText(percentage, (new StringBuilder()).append("Downloading "+downloadingText+""+s+": "+percentage+"% ").append("@ "+downloadSpeed+"Kb/s").toString());
-			}
-
-			outputStream.close();
-			inputStream.close();
-
-		} else {
-			System.out.println("Cache host replied HTTP code: " + responseCode);
-		}
-		httpConn.disconnect();
-	}
-
-	private static void unzipCache() {
-		try {
-			final File file = new File(Signlink.getCacheDirectory() + CACHE_FILE_NAME);
-			InputStream in = new BufferedInputStream(new FileInputStream(file));
-			ZipInputStream zin = new ZipInputStream(in);
-			ZipEntry e;
-			//new FinishedCacheDownload();
-			while ((e = zin.getNextEntry()) != null) {
-				if (e.isDirectory()) {
-					(new File(Signlink.getCacheDirectory() + e.getName())).mkdir();
-
-				} else {
-
-					if (e.getName().equals(file.getName())) {
-						unzipPartlyArchive(zin, file.getName());
-						break;
-					}
-					unzipPartlyArchive(zin, Signlink.getCacheDirectory() + e.getName());
-				}
-
-			}
-
-			zin.close();
-			file.delete();
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
-	}
-
-	/**
-	 * Unzips a partly archive
-	 *
-	 * @param zin The zip inputstream
-	 * @param s   The location of the zip file
-	 * @throws IOException The method can throw an IOException.
-	 */
-	private static void unzipPartlyArchive(ZipInputStream zin, String s) throws Exception {
-		FileOutputStream out = new FileOutputStream(s);
-		//drawLoadingText(100, "Unpacking data..");
-		byte[] b = new byte[1024];
-		int len = 0;
-
-		while ((len = zin.read(b)) != -1) {
-			out.write(b, 0, len);
-		}
-		out.close();
-	}
-
-	public static double getCurrentVersion() {
-		try {
-			File file = new File(Signlink.getCacheDirectory() + CURRENT_VERSION_FILE);
-			if (!file.exists()) {
-				return 0.0;
-			}
-			BufferedReader br = new BufferedReader(new InputStreamReader(new FileInputStream(file)));
-			double version = Double.parseDouble(br.readLine());
-			br.close();
-			return version;
-		} catch (Exception e) {
-		}
-		return 0.1D;
-	}
-
-	public static double getNewestVersion() {
-		try {
-			URL url = new URL(NEWEST_VERSION_FILE_URL);
-			HttpURLConnection connection = (HttpURLConnection) url.openConnection();
-			connection.addRequestProperty("User-Agent", "Mozilla/4.76");
-			BufferedReader br = new BufferedReader(new InputStreamReader(connection.getInputStream()));
-			double version = Double.parseDouble(br.readLine());
-			br.close();
-			return version;
-		} catch (Exception e) {
-
-		}
-		return 0.1D;
-	}
-
-	public static void setLatestCacheVersion(double newest) throws IOException {
-		BufferedWriter bw = new BufferedWriter(new FileWriter(Signlink.getCacheDirectory() + CURRENT_VERSION_FILE));
-		bw.write("" + newest + "");
-		bw.close();
-	}
+    public static void setLatestCacheVersion(double newest) throws IOException {
+        ClientFileIO.writeText(Paths.get(Signlink.getCacheDirectory(), CURRENT_VERSION_FILE),
+                Double.toString(newest), StandardCharsets.UTF_8);
+    }
 }

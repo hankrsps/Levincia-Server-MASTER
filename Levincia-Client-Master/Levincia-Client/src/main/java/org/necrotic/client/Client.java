@@ -36,7 +36,6 @@ import org.necrotic.client.net.HttpDownloadUtility;
 import org.necrotic.client.notification.AlertBox;
 import org.necrotic.client.notification.AlertManager;
 import org.necrotic.client.renderable.*;
-import org.necrotic.client.tools.FileUtilities;
 import org.necrotic.client.tools.ItemEditor;
 import org.necrotic.client.ui.skin.SubstanceRuneLiteLookAndFeel;
 import org.necrotic.client.world.*;
@@ -1485,18 +1484,9 @@ public class Client extends GameRenderer {
     }
 
     protected static void processLoadingError(String... msgs) {
-        Runtime.getRuntime().addShutdownHook(new Thread() {
-            @Override
-            public void run() {
-                try {
-                    Signlink.release();
-                    FileUtilities.delete(Signlink.getCacheDirectory());
-                } catch (IOException e) {
-                    e.printStackTrace();
-                    showErrorScreen(instance, "A fatal error occured while attempting to fix the previous loading error", "Please screenshot this message and report it to "+ Configuration.CLIENT_NAME+ " immediately", e.getMessage());
-                }
-            }
-        });
+        // A loading error must not delete a player's manually installed cache
+        // or original custom models. Close the cache handles and leave its files intact.
+        Runtime.getRuntime().addShutdownHook(new Thread(Signlink::release, "levincia-cache-close"));
 
         showErrorScreen(instance, msgs);
 
@@ -1506,7 +1496,7 @@ public class Client extends GameRenderer {
             e.printStackTrace();
         }
 
-        System.exit(0);
+        System.exit(1);
     }
 
     private static void showErrorScreen(Client client, String... messages) {
@@ -4490,11 +4480,26 @@ public class Client extends GameRenderer {
      */
 
     public Socket createFileServerSocket(int port) throws IOException {
-        return new Socket(InetAddress.getByName(Configuration.JAGCACHED_HOST), port);
+        return connectSocket(Configuration.JAGCACHED_HOST, port);
     }
 
     public Socket createGameServerSocket(int port) throws IOException {
-        return new Socket(InetAddress.getByName(Configuration.SERVER_HOST()), port);
+        return connectSocket(Configuration.SERVER_HOST(), port);
+    }
+
+    private Socket connectSocket(String host, int port) throws IOException {
+        Socket socket = new Socket();
+        try {
+            socket.connect(new InetSocketAddress(host, port), 10000);
+            return socket;
+        } catch (IOException | RuntimeException failure) {
+            try {
+                socket.close();
+            } catch (IOException closeFailure) {
+                failure.addSuppressed(closeFailure);
+            }
+            throw failure;
+        }
     }
 
     public void hitmarkDrawOld(int spriteDrawX, int spriteDrawY, int j1, Entity e) {
@@ -10116,6 +10121,11 @@ public class Client extends GameRenderer {
         if (buffer != null) {
             Archive streamLoader = new Archive(buffer);
             return streamLoader;
+        }
+
+        if (!Configuration.JAGCACHED_ENABLED) {
+            throw new IllegalStateException("Missing local cache archive: " + fileName
+                    + ". Restore the Levincia cache in " + Signlink.getCacheDirectory());
         }
 
         int errorCount = 0;
@@ -16863,7 +16873,9 @@ public class Client extends GameRenderer {
     public void processDrawing() {
         checkResize();
         if (loadingError) {
-            processLoadingError("An internal error occured whilst loading the " + Configuration.CLIENT_NAME + " client", "The client's common error quick fix system is attempting to repair the cause", "The client will automatically close in 10 seconds...");
+            processLoadingError("An internal error occurred whilst loading the " + Configuration.CLIENT_NAME + " client",
+                    "Your local cache has been preserved. Check the cache installation or report the error.",
+                    "The client will automatically close in 10 seconds...");
             return;
         }
         if (isLoading) {

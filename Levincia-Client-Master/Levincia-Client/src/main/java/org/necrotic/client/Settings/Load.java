@@ -20,7 +20,7 @@ import java.nio.file.Paths;
 public class Load {
 
 	public static void settings(Client client) {
-		Path path = Paths.get(Signlink.getSettingsDirectory(), "/settings.json");
+		Path path = Paths.get(Signlink.getSettingsDirectory(), "settings.json");
 		File file = path.toFile();
 
 		//if it doesn't exist no use on loading it, wait for saving method to create it.
@@ -86,7 +86,7 @@ public class Load {
 				client.splitChatColor = reader.get("split-chat-color").getAsInt();
 			}
 			if (reader.has("clan-chat-color")) {
-				client.splitChatColor = reader.get("clan-chat-color").getAsInt();
+				client.clanChatColor = reader.get("clan-chat-color").getAsInt();
 			}
 			if (reader.has("split-chat")) {
 				client.variousSettings[502] = client.variousSettings[287] = reader.get("split-chat").getAsInt();
@@ -95,16 +95,28 @@ public class Load {
 			if (reader.has("ground-text")) {
 				Configuration.GROUND_TEXT = reader.get("ground-text").getAsBoolean();
 			}
+			if (reader.has("particles")) {
+				Configuration.PARTICLES_ENABLED = reader.get("particles").getAsBoolean();
+			}
+			if (reader.has("fog-enabled")) {
+				Configuration.FOG_ENABLED = reader.get("fog-enabled").getAsBoolean();
+			}
 			if (reader.has("quick-prayers")) {
 				String qp = reader.get("quick-prayers").getAsString();
-				for (int i = 0; i < qp.length(); i++) {
-					client.quickPrayers[i] = Integer.parseInt(qp.substring(i, i + 1));
+				for (int i = 0; i < Math.min(qp.length(), client.quickPrayers.length); i++) {
+					int state = Character.digit(qp.charAt(i), 10);
+					if (state >= 0) {
+						client.quickPrayers[i] = state;
+					}
 				}
 			}
 			if (reader.has("quick-curses")) {
 				String qp = reader.get("quick-curses").getAsString();
-				for (int i = 0; i < qp.length(); i++) {
-					client.quickCurses[i] = Integer.parseInt(qp.substring(i, i + 1));
+				for (int i = 0; i < Math.min(qp.length(), client.quickCurses.length); i++) {
+					int state = Character.digit(qp.charAt(i), 10);
+					if (state >= 0) {
+						client.quickCurses[i] = state;
+					}
 				}
 			}
 		} catch (Exception e) {
