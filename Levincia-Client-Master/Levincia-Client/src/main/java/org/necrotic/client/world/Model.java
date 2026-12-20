@@ -65,6 +65,10 @@ public class Model extends Animable {
 	public static final File raw = new File(Signlink.getCacheDirectory() + "data" + File.separator + "raw" + File.separator);
 
 	public static byte[] getData(final int model) {
+        byte[] armory = ArmoryModels.get(model);
+        if (armory != null) {
+            return armory;
+        }
 		if (raw.exists()) {
 			final String rawDat = raw.getAbsolutePath() + File.separator + model + ".dat";
 			if (new File(rawDat).exists()) {
