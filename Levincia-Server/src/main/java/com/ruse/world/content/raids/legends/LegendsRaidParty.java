@@ -16,7 +16,7 @@ public class LegendsRaidParty {
     private Player owner;
     private CopyOnWriteArrayList<Player> player_members;
     private CopyOnWriteArrayList<NPC> npc_members = new CopyOnWriteArrayList<NPC>();
-    private boolean hasEnteredDungeon;
+    private volatile boolean hasEnteredDungeon;
     private int entered;
     private int kills;
     private int height;
@@ -63,8 +63,12 @@ public class LegendsRaidParty {
     }
 
     public void invite(Player p) {
-        if (getOwner() == null || p == getOwner())
+        if (getOwner() == null || p == null || p == getOwner()) return;
+        if (!p.isRegistered() || getOwner().getLocation() != Locations.Location.ZOMBIE_LOBBY
+                || p.getLocation() != Locations.Location.ZOMBIE_LOBBY) {
+            getOwner().sendMessage("Both players must be in the raid lobby.");
             return;
+        }
         if (hasEnteredDungeon) {
             getOwner().getPacketSender().sendMessage("You cannot invite anyone right now.");
             return;
@@ -104,6 +108,14 @@ public class LegendsRaidParty {
     }
 
     public void add(Player p) {
+        if (p == null || owner == null || !owner.isRegistered() || owner.getZombieRaidsParty() != this
+                || !p.isRegistered() || p.getZombieRaidsParty() != null
+                || player_members.contains(p) || owner.getLocation() != Locations.Location.ZOMBIE_LOBBY
+                || p.getLocation() != Locations.Location.ZOMBIE_LOBBY) {
+            if (p != null) p.sendMessage("This raid invitation is no longer valid.");
+            return;
+        }
+
         if (player_members.size() >= 12) {
             p.getPacketSender().sendMessage("That party is already full.");
             return;
@@ -122,6 +134,7 @@ public class LegendsRaidParty {
     }
 
     public void remove(Player p, boolean fromParty) {
+        if (p == null || p.getZombieRaidsParty() != this) return;
         if (fromParty) {
             player_members.remove(p);
         }
@@ -254,8 +267,14 @@ public class LegendsRaidParty {
         return hasEnteredDungeon;
     }
 
-    public void enteredDungeon(boolean hasEnteredDungeon) {
+    public synchronized void enteredDungeon(boolean hasEnteredDungeon) {
         this.hasEnteredDungeon = hasEnteredDungeon;
+    }
+
+    public synchronized boolean claimCompletion() {
+        if (!hasEnteredDungeon) return false;
+        hasEnteredDungeon = false;
+        return true;
     }
 
     public int getKills() {

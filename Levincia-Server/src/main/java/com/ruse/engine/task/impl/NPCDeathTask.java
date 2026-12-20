@@ -359,22 +359,6 @@ public class NPCDeathTask extends Task {
                             VoteBossDrop.handleDrop (npc);
                         }
 
-                        if (npc.getId() == 8013 && killer.isVoteBossTransform() && NPCDrops.Misc1 == true) {
-                            killer.sendMessage ("You received Double rewards from your transformation effect!");
-                        }
-                        if (npc.getId() == 4972 && killer.isDragonKingTransform() && NPCDrops.Misc1 == true) {
-                            killer.sendMessage ("You received Double rewards from your transformation effect!");
-                        }
-                        if (npc.getId() == 9319 && killer.isGolemTransform() && NPCDrops.Misc1 == true) {
-                            killer.sendMessage ("You received Double rewards from your transformation effect!");
-                        }
-                        if (npc.getId() == 3830 && killer.isVozzathTransform() && NPCDrops.Misc1 == true) {
-                            killer.sendMessage ("You received Double rewards from your transformation effect!");
-                        }
-                        if (npc.getId() == 9017 && killer.isNightmareTransform() && NPCDrops.Misc1 == true) {
-                            killer.sendMessage ("You received Double rewards from your transformation effect!");
-                        }
-
                         if (npc.getId() == 3830) {
                             GuardianBossDrop.handleDropReward(npc);
                             GuardianSpawnSystem.highTierCount = 0;
@@ -570,8 +554,11 @@ public class NPCDeathTask extends Task {
             EventBossDropHandler.death(killer, npc);
         }
 
+        boolean raidWaveNpc = npc.getPosition().getZ() >= 4
+                && (npc.getLocation() == Location.ZOMBIE || npc.getLocation() == Location.SOD
+                || npc.getLocation() == Location.SHADOWS_OF_DARKNESS || npc.getLocation() == Location.TELOS);
         if (npc.getDefinition().getRespawnTime() > 0 && npc.getLocation() != Location.PYRAMID
-                && npc.getLocation() != Location.DUNGEONEERING && !npc.isEventBoss()) {
+                && npc.getLocation() != Location.DUNGEONEERING && !npc.isEventBoss() && !raidWaveNpc) {
 
             boolean instanceNPC = npc.getLocation()  == Location.INSTANCE1
                     || npc.getLocation()  == Location.INSTANCE2;

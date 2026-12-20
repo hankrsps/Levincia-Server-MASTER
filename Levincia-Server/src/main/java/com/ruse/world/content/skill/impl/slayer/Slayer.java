@@ -76,51 +76,51 @@ public class Slayer {
         }
 
 
-        boolean hasTask = getSlayerTask() != SlayerTasks.NO_TASK && player.getSlayer().getLastTask() != getSlayerTask();
-        boolean duoSlayer = duoPartner != null;
-        if (duoSlayer && !player.getSlayer().assignDuoSlayerTask())
-            return;
-        if (hasTask) {
-            player.getPacketSender().sendInterfaceRemoval();
+        if (getSlayerTask() != SlayerTasks.NO_TASK && amountToSlay > 0) {
+            player.sendMessage("Complete or reset your current Slayer task first.");
             return;
         }
-
-        ArrayList<SlayerTasks> tasks = SlayerTasks.forId(player, taskType);
-
-        slayerTasksWeightedSystem.clear();
-        for (SlayerTasks task : tasks) {
-            if (player.getSlayerFavourites().isFavourite(task.getNpcId()))
-                slayerTasksWeightedSystem.add(1.25, task);
-            else
-                slayerTasksWeightedSystem.add(1, task);
-        }
-        SlayerTasks taskToSet = slayerTasksWeightedSystem.next();
-        int slayerTaskAmount = taskToSet.getMin() + Misc.getRandom(taskToSet.getMax() - taskToSet.getMin());
-
-        if (taskToSet == player.getSlayer().getLastTask() || NpcDefinition.forId(taskToSet.getNpcId())
-                .getSlayerLevel() > player.getSkillManager().getMaxLevel(Skill.SLAYER) || player.getSlayerFavourites().isBlocked(taskType.getNpcId())) {
-            assignTask();
-            return;
-        }
-        if (duoSlayer){
-            if (!hasRequirements(player, taskToSet) || !hasRequirements( World.getPlayerByName(duoPartner), taskToSet)){
-               assignTask();
-                return;
-           }
-        }else{
-            if (!hasRequirements(player, taskToSet)){
-                assignTask();
+        Player duo = null;
+        if (duoPartner != null) {
+            if (!assignDuoSlayerTask()) return;
+            duo = World.getPlayerByName(duoPartner);
+            if (duo == null) return;
+            if (!duo.getSlayer().hasUnlockedTier(taskType)) {
+                player.sendMessage("Your partner has not unlocked this Slayer tier yet.");
                 return;
             }
         }
+
+        ArrayList<SlayerTasks> tasks = SlayerTasks.forId(player, taskType);
+        Player partner = duo;
+        ArrayList<SlayerTasks> partnerTasks = partner == null ? null : SlayerTasks.forId(partner, taskType);
+        tasks.removeIf(task -> !eligibleTask(player, task)
+                || (partner != null && (!partnerTasks.contains(task) || !eligibleTask(partner, task))));
+
+        if (tasks.isEmpty()) {
+            player.sendMessage("No eligible Slayer tasks. Unlock more monsters or review your blocked tasks.");
+            return;
+        }
+
+        // Prefer a different task, but don't recurse when only one task is eligible.
+        ArrayList<SlayerTasks> alternatives = new ArrayList<>(tasks);
+        alternatives.removeIf(task -> task == lastTask || (partner != null && task == partner.getSlayer().getLastTask()));
+        if (!alternatives.isEmpty()) tasks = alternatives;
+
+        slayerTasksWeightedSystem.clear();
+        for (SlayerTasks task : tasks) {
+            double weight = player.getSlayerFavourites().isFavourite(task.getNpcId()) ? 1.25 : 1.0;
+            slayerTasksWeightedSystem.add(weight, task);
+        }
+        SlayerTasks taskToSet = slayerTasksWeightedSystem.next();
+        int slayerTaskAmount = taskToSet.getMin() + Misc.getRandom(taskToSet.getMax() - taskToSet.getMin());
 
         player.getPacketSender().sendInterfaceRemoval();
         this.amountToSlay = slayerTaskAmount;
         this.slayerTask = taskToSet;
         DialogueManager.start(player, SlayerDialogues.receivedTask(player, getTaskType(), getSlayerTask()));
         PlayerPanel.refreshPanel(player);
-        if (duoSlayer) {
-            Player duo = World.getPlayerByName(duoPartner);
+        if (duo != null) {
             duo.getSlayer().setSlayerTask(taskToSet);
             duo.getSlayer().setAmountToSlay(slayerTaskAmount);
             duo.getPacketSender().sendInterfaceRemoval();
@@ -129,13 +129,30 @@ public class Slayer {
         }
     }
 
+    private boolean hasUnlockedTier(TaskType type) {
+        switch (type) {
+            case MEDIUM: return easyTaskKC >= medSlayerReq;
+            case HARD: return medTaskKC >= hardSlayerReq;
+            case BOSS_SLAYER: return hardTaskKC >= bossSlayerReq;
+            default: return true;
+        }
+    }
+
+    private static boolean eligibleTask(Player player, SlayerTasks task) {
+        if (task == null || task == SlayerTasks.NO_TASK || player.getSlayerFavourites().isBlocked(task.getNpcId())) return false;
+        NpcDefinition definition = NpcDefinition.forId(task.getNpcId());
+        return definition != null && definition.getSlayerLevel() <= player.getSkillManager().getMaxLevel(Skill.SLAYER)
+                && hasRequirements(player, task);
+    }
+
     public WeightedSystem<SlayerTasks> slayerTasksWeightedSystem = new WeightedSystem<>();
 
     public static boolean hasRequirements(Player p, SlayerTasks taskToSet) {
+        if (p == null || taskToSet == null || taskToSet == SlayerTasks.NO_TASK) return false;
         for (NpcRequirements req : NpcRequirements.values()) {
             if (taskToSet.getNpcId() == req.getNpcId()) {
                 if (req.getKillCount() > 0) {
-                    if (KillsTracker.getTotalKills(p) < req.getKillCount() && KillsTracker.getTotalKills(p )< req.getKillCount()) {
+                    if (KillsTracker.getTotalKills(p) < req.getKillCount()) {
                         return false;
                     }
                 } else {
@@ -163,11 +180,12 @@ public class Slayer {
     }
         public void resetSlayerTask() {
         SlayerTasks task = getSlayerTask();
+        TaskType completedTier = task.getTaskType();
             if (task == SlayerTasks.NO_TASK) {
                 player.sendMessage("You do not currently have a slayer task!");
                 return;
             }
-        if (getTaskType() == TaskType.BOSS_SLAYER) {
+        if (completedTier == TaskType.BOSS_SLAYER) {
             if (player.getInventory().getAmount(12855) < 25000) {
                 player.getPacketSender().sendMessage("You must have 25,000 Levincia tokens to reset a task.");
                 return;
@@ -186,11 +204,11 @@ public class Slayer {
         } else {
             this.taskStreak = 0;
         }
-        if (getTaskType() == TaskType.BOSS_SLAYER) {
+        if (completedTier == TaskType.BOSS_SLAYER) {
             player.getInventory().delete(12855, 25000);
         } else {
-            if (player.getSkillManager().getCurrentLevel(Skill.SLAYER) == 1) {
-                player.getPacketSender().sendMessage("At level 1 Slayer, you can reset your task for free.");
+            if (player.getSkillManager().getCurrentLevel(Skill.SLAYER) <= 20) {
+                player.getPacketSender().sendMessage("At Slayer level 20 or below, resetting your task is free.");
             } else {
                 player.getPointsHandler().setSlayerPoints(player.getPointsHandler().getSlayerPoints() - 5, false);
             }
@@ -205,7 +223,7 @@ public class Slayer {
             }
             duo.getSlayer().setSlayerTask(SlayerTasks.NO_TASK).setAmountToSlay(0);
             duo.getPacketSender()
-                    .sendMessage("Your partner exchanged 5 Slayer points to reset your team's Slayer task.");
+                    .sendMessage("Your partner reset your team's Slayer task.");
             PlayerPanel.refreshPanel(duo);
             player.getPacketSender().sendMessage("You've successfully reset your team's Slayer task.");
         } else {
@@ -215,9 +233,10 @@ public class Slayer {
 
     public void killedNpc(NPC npc) {
         if (slayerTask != SlayerTasks.NO_TASK) {
-            if (slayerTask.getNpcId() == npc.getId()) {
+            if (amountToSlay > 0 && slayerTask.getNpcId() == npc.getId()) {
+                SlayerTasks killedTask = slayerTask;
                 handleSlayerTaskDeath(true);
-                if (player.getSlayer().getTaskType().equals(TaskType.BOSS_SLAYER)) {
+                if (killedTask.getTaskType() == TaskType.BOSS_SLAYER) {
                     long hp = npc.getDefinition().getHitpoints();
 
                     double green = (double) hp / 1_000_000;
@@ -230,9 +249,9 @@ public class Slayer {
                     }
                 } else {
                     int chance = 200;
-                    if (slayerTask.getTaskType() == TaskType.MEDIUM) {
+                    if (killedTask.getTaskType() == TaskType.MEDIUM) {
                         chance = 100;
-                    } else if (slayerTask.getTaskType() == TaskType.HARD) {
+                    } else if (killedTask.getTaskType() == TaskType.HARD) {
                         chance = 50;
                     }
                     if (Misc.getRandom(chance) <= 0) {
@@ -244,8 +263,12 @@ public class Slayer {
                     Player duo = World.getPlayerByName(duoPartner);
                     if (duo != null) {
                         if (checkDuoSlayer(player, false)) {
-                            duo.getSlayer().handleSlayerTaskDeath(
-                                    Locations.goodDistance(player.getPosition(), duo.getPosition(), 20));
+                            if (duo.getSlayer().getSlayerTask() == killedTask
+                                    && duo.getSlayer().getAmountToSlay() > 0
+                                    && duo.isRegistered() && duo.getConstitution() > 0
+                                    && player.getPosition().isWithinDistance(duo.getPosition(), 20)) {
+                                duo.getSlayer().handleSlayerTaskDeath(true);
+                            }
                         } else {
                             resetDuo(player, duo);
                         }
@@ -256,7 +279,10 @@ public class Slayer {
     }
 
     public void handleSlayerTaskDeath(boolean giveXp) {
-        int xp = (int) (NpcDefinition.forId(slayerTask.getNpcId()).getHitpoints() / 2);
+        if (slayerTask == SlayerTasks.NO_TASK || amountToSlay <= 0) return;
+        NpcDefinition definition = NpcDefinition.forId(slayerTask.getNpcId());
+        if (definition == null) return;
+        int xp = (int) (definition.getHitpoints() / 2);
 
         if (slayerTask.getNpcId() == 1160) {
             xp += NpcDefinition.forId(1158).getHitpoints();
@@ -277,7 +303,7 @@ public class Slayer {
             slayerTask = SlayerTasks.NO_TASK;
             amountToSlay = 0;
 
-            if (player.getSlayer().getTaskType().equals(TaskType.BOSS_SLAYER)) {
+            if (lastTask.getTaskType() == TaskType.BOSS_SLAYER) {
                 player.getDailyTaskManager().submitProgressToIdentifier(18, 1);
                 //player.getAchievementTracker().progress(AchievementData.BOSS_SLAYER, 1);
                 player.getSeasonPass().addExperience(4);
@@ -339,17 +365,15 @@ public class Slayer {
            if (playerFamiliar.getSummonNpc().getId() == 22030)
                pointsReceived = (int)((double)pointsReceived*1.5d);
         }
+        if (ServerPerks.getInstance().getActivePerk() == ServerPerks.Perk.SLAYER_POINTS) {
+            pointsReceived *= 2;
+        }
         int per5 = pointsReceived * 2;
         int per10 = pointsReceived * 3;
 
-
-        if(ServerPerks.getInstance().getActivePerk() == ServerPerks.Perk.SLAYER_POINTS) {
-            pointsReceived *= 2;
-        }
-
             if (player.getSlayer().getTaskStreak() % 10 == 0) {
             player.getPointsHandler().setSlayerPoints(per10, true);
-            player.getPacketSender().sendMessage("You received " + per5 + " Slayer points.");
+            player.getPacketSender().sendMessage("You received " + per10 + " Slayer points.");
         } else if (player.getSlayer().getTaskStreak() % 5 == 0) {
             player.getPointsHandler().setSlayerPoints(per5, true);
             player.getPacketSender().sendMessage("You received " + per5 + " Slayer points.");
@@ -379,7 +403,7 @@ public class Slayer {
             return false;
         }
         if (partner.getSlayer().getSlayerTask() != SlayerTasks.NO_TASK) {
-            player.getPacketSender().sendMessage("Your partner already has a Slayer task, head-ass.");
+            player.getPacketSender().sendMessage("Your partner already has a Slayer task.");
             return false;
         }
         if (partner.getSlayer().getTaskType() != player.getSlayer().getTaskType()) {
@@ -526,7 +550,7 @@ public class Slayer {
     }
 
     public void setLastTask(SlayerTasks lastTask) {
-        this.lastTask = lastTask;
+        this.lastTask = lastTask == null ? SlayerTasks.NO_TASK : lastTask;
     }
 
     public boolean doubleSlayerXP = false;
@@ -545,7 +569,7 @@ public class Slayer {
     }
 
     public Slayer setSlayerTask(SlayerTasks slayerTask) {
-        this.slayerTask = slayerTask;
+        this.slayerTask = slayerTask == null ? SlayerTasks.NO_TASK : slayerTask;
         return this;
     }
 
@@ -554,7 +578,7 @@ public class Slayer {
     }
 
     public void setTaskType(TaskType master) {
-        this.taskType = master;
+        this.taskType = master == null ? TaskType.EASY : master;
     }
 
     public void setDuoInvitation(String player) {

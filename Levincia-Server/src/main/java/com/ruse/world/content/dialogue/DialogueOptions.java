@@ -1649,15 +1649,15 @@ public class DialogueOptions {
                     break;
 
                 case 2012:
-                    Legends.start(player.getZombieRaidsParty());
+                    Legends.start(player, player.getZombieRaidsParty());
                     break;
 
                 case 7056:
-                    Suffering.start(player.getRaidsParty());
+                    Suffering.start(player, player.getRaidsParty());
                     break;
 
                 case 13054:
-                    NecromancerRaid.start(player.getShadowRaidsParty());
+                    NecromancerRaid.start(player, player.getShadowRaidsParty());
                     break;
 
                 case 523:

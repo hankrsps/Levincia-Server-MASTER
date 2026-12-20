@@ -37,6 +37,14 @@ public enum TaskType {
 	public static void changeSlayerMaster(Player player, TaskType master) {
 		player.getPacketSender().sendInterfaceRemoval();
 
+        if (master == null) return;
+        if (player.getSlayer().getSlayerTask() != SlayerTasks.NO_TASK
+                && player.getSlayer().getAmountToSlay() > 0
+                && player.getSlayer().getSlayerTask().getTaskType() != master) {
+            player.sendMessage("Finish or reset your active Slayer task before changing tiers.");
+            return;
+        }
+
 		int level = master.getSlayerReq();
 		if (master == TaskType.EASY)
 			level = 1;

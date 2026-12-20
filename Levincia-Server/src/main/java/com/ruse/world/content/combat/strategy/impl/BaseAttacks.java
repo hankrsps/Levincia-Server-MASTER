@@ -13,24 +13,29 @@ import com.ruse.world.entity.impl.npc.NPC;
 import com.ruse.world.entity.impl.player.Player;
 
 import java.util.List;
+import java.util.Collections;
 
 public class BaseAttacks {
 
     public static List<Player> getPlayers(Player p) {
-        if (p.getRaidsParty() != null && p.getLocation() == Locations.Location.ZOMBIE) {
-            return p.getRaidsParty().getPlayers();
+        if (p.getLocation() == Locations.Location.ZOMBIE) {
+            return p.getZombieRaidsParty() == null ? Collections.singletonList(p) : p.getZombieRaidsParty().getPlayers();
         }
-        if (p.getRaidsParty() != null && p.getLocation() == Locations.Location.SOD) {
-            return p.getRaidsParty().getPlayers();
+        if (p.getLocation() == Locations.Location.SOD) {
+            return p.getRaidsParty() == null ? Collections.singletonList(p) : p.getRaidsParty().getPlayers();
         }
-        if (p.getShadowRaidsParty() != null && p.getLocation() == Locations.Location.SHADOWS_OF_DARKNESS) {
-            return p.getShadowRaidsParty().getPlayers();
+        if (p.getLocation() == Locations.Location.SHADOWS_OF_DARKNESS) {
+            return p.getShadowRaidsParty() == null ? Collections.singletonList(p) : p.getShadowRaidsParty().getPlayers();
         }
-
-        if (p.getShadowRaidsParty() != null && p.getLocation() == Locations.Location.TELOS) {
-            return p.getTelosRaidsParty ().getPlayers();
+        if (p.getLocation() == Locations.Location.TELOS) {
+            return p.getTelosRaidsParty() == null ? Collections.singletonList(p) : p.getTelosRaidsParty().getPlayers();
         }
         return Misc.getCombinedPlayerList(p);
+    }
+
+    private static boolean nearby(NPC npc, Player player) {
+        return player != null && player.isRegistered() && player.getConstitution() > 0
+                && !player.isTeleporting() && npc.getPosition().isWithinDistance(player.getPosition(), 20);
     }
 
     public static void magicAttack(NPC npc, Player player) {
@@ -38,10 +43,7 @@ public class BaseAttacks {
         npc.performAnimation(new Animation(npc.getDefinition().getAttackAnimation()));
 
         for (final Player near : getPlayers(player)) {
-            if (near == null || near.isTeleporting())
-                continue;
-            if (near.getPosition().distanceToPoint(npc.getPosition().getX(), npc.getPosition().getY()) > 20)
-                continue;
+            if (!nearby(npc, near)) continue;
             new HitQueue.CombatHit(npc.getCombatBuilder(),
                     new CombatContainer(npc, near, 1, 2, CombatType.MAGIC, true)).handleAttack();
             new Projectile(npc, near, 1067, 44, 1, 90, 43, 0).sendProjectile();
@@ -67,10 +69,7 @@ public class BaseAttacks {
         npc.performAnimation(new Animation(npc.getDefinition().getAttackAnimation()));
 
         for (final Player near : getPlayers(player)) {
-            if (near == null || near.isTeleporting())
-                continue;
-            if (near.getPosition().distanceToPoint(npc.getPosition().getX(), npc.getPosition().getY()) > 20)
-                continue;
+            if (!nearby(npc, near)) continue;
             new HitQueue.CombatHit(npc.getCombatBuilder(),
                     new CombatContainer(npc, near, 1, 2, CombatType.MELEE, true)).handleAttack();
         }
@@ -93,10 +92,7 @@ public class BaseAttacks {
         npc.performAnimation(new Animation(npc.getDefinition().getAttackAnimation()));
 
         for (final Player near : getPlayers(player)) {
-            if (near == null || near.isTeleporting())
-                continue;
-            if (near.getPosition().distanceToPoint(npc.getPosition().getX(), npc.getPosition().getY()) > 20)
-                continue;
+            if (!nearby(npc, near)) continue;
             new HitQueue.CombatHit(npc.getCombatBuilder(),
                     new CombatContainer(npc, near, 1, 2, CombatType.RANGED, true)).handleAttack();
             new Projectile(npc, near, 570, 44, 3, 90, 43, 0).sendProjectile();

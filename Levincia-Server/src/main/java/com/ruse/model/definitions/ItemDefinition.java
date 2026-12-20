@@ -289,7 +289,7 @@ public class ItemDefinition {
      * @return definitions[id].
      */
     public static ItemDefinition forId(int id) {
-        return (id < 0 || id > definitions.length || definitions[id] == null) ? new ItemDefinition() : definitions[id];
+        return (id < 0 || id >= definitions.length || definitions[id] == null) ? new ItemDefinition() : definitions[id];
     }
 
     /**
