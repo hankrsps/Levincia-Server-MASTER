@@ -2723,12 +2723,10 @@ public class ButtonClickPacketListener implements PacketListener {
                 break;*/
             case -32235:
             case -32285:
+                if (player.getInterfaceId() != DropsInterface.INTERFACE_ID) break;
                 player.setIncludeDR(!player.isIncludeDR());
                 player.getPacketSender().sendConfig(2451, player.isIncludeDR() ? 1 : 0);
-                player.sendMessage("Include Drop rate: " + (player.isIncludeDR() ? "Enabled" : "Disabled"));
-                player.getPacketSender().sendString(33300, "Include DR Bonus @or1@(@whi@"+ CustomDropUtils.drBonus(player, player.getSlayer().getSlayerTask().getNpcId())+"%@or1@)");
-                player.getPacketSender().sendString(33250, "Include DR Bonus @or1@(@whi@"+ CustomDropUtils.drBonus(player, player.getSlayer().getSlayerTask().getNpcId())+"%@or1@)");
-                if (player.getDropInterfaceNPC() > 0)
+                if (player.getDropInterfaceNPC() >= 0)
                     DropsInterface.buildRightSide(player, player.getDropInterfaceNPC());
                 break;
             case 142280:// Beast
@@ -3155,36 +3153,66 @@ public class ButtonClickPacketListener implements PacketListener {
 
             case 144006:
                 if (player.getLocation () == Location.DARKNESS_LOBBY) {
+                    if (player.getShadowRaidsParty() == null || player.getShadowRaidsParty().getOwner() != player
+                            || player.getShadowRaidsParty().hasEnteredRaids()) {
+                        player.sendMessage("Only the raid leader can change the difficulty in the lobby.");
+                        return;
+                    }
                     player.getShadowRaidsParty ().setDifficulty (RaidDifficulty.EASY);
                     openStartScreen(player);
                 } else if (player.getLocation () == Location.TELOS_LOBBY) {
+                    if (player.getTelosRaidsParty() == null || player.getTelosRaidsParty().getOwner() != player
+                            || player.getTelosRaidsParty().hasEnteredRaids()) {
+                        player.sendMessage("Only the raid leader can change the difficulty in the lobby.");
+                        return;
+                    }
                     player.getTelosRaidsParty ().setDifficulty(RaidDifficulty.EASY1);
                     openInterface(player);
                 }
                 break;
             case 144008:
                 if (player.getLocation () == Location.DARKNESS_LOBBY) {
+                    if (player.getShadowRaidsParty() == null || player.getShadowRaidsParty().getOwner() != player
+                            || player.getShadowRaidsParty().hasEnteredRaids()) {
+                        player.sendMessage("Only the raid leader can change the difficulty in the lobby.");
+                        return;
+                    }
                     player.getShadowRaidsParty().setDifficulty(RaidDifficulty.INTERMEDIATE);
                     openStartScreen(player);
                 } else  if (player.getLocation () == Location.TELOS_LOBBY) {
+                    if (player.getTelosRaidsParty() == null || player.getTelosRaidsParty().getOwner() != player
+                            || player.getTelosRaidsParty().hasEnteredRaids()) {
+                        player.sendMessage("Only the raid leader can change the difficulty in the lobby.");
+                        return;
+                    }
                     player.getTelosRaidsParty ().setDifficulty(RaidDifficulty.INTERMEDIATE1);
                     openInterface(player);
                 }
                 break;
             case 144010:
                 if (player.getLocation () == Location.DARKNESS_LOBBY) {
+                    if (player.getShadowRaidsParty() == null || player.getShadowRaidsParty().getOwner() != player
+                            || player.getShadowRaidsParty().hasEnteredRaids()) {
+                        player.sendMessage("Only the raid leader can change the difficulty in the lobby.");
+                        return;
+                    }
                     player.getShadowRaidsParty().setDifficulty(RaidDifficulty.ADVANCED);
                     openStartScreen(player);
                 } else if (player.getLocation () == Location.TELOS_LOBBY) {
+                    if (player.getTelosRaidsParty() == null || player.getTelosRaidsParty().getOwner() != player
+                            || player.getTelosRaidsParty().hasEnteredRaids()) {
+                        player.sendMessage("Only the raid leader can change the difficulty in the lobby.");
+                        return;
+                    }
                     player.getTelosRaidsParty ().setDifficulty(RaidDifficulty.ADVANCED1);
                     openInterface(player);
                 }
                 break;
             case 144019:
                 if (player.getLocation() == Location.DARKNESS_LOBBY)
-                    NecromancerRaid.start(player.getShadowRaidsParty ());
+                    NecromancerRaid.start(player, player.getShadowRaidsParty ());
                     else if (player.getLocation () == Location.TELOS_LOBBY)
-                    TelosRaid.start (player.getTelosRaidsParty());
+                    TelosRaid.start(player, player.getTelosRaidsParty());
                 break;
 
             case 144506:
@@ -3720,7 +3748,7 @@ public class ButtonClickPacketListener implements PacketListener {
             return true;
         }
 
-        if (DropsInterface.handleButton(id)) {
+        if (player.getInterfaceId() == DropsInterface.INTERFACE_ID && DropsInterface.handleButton(id)) {
             DropsInterface.handleButtonClick(player, id);
             return true;
         }

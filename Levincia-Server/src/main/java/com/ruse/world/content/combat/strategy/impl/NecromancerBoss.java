@@ -2,7 +2,13 @@ package com.ruse.world.content.combat.strategy.impl;
 
 import com.ruse.engine.task.Task;
 import com.ruse.engine.task.TaskManager;
-import com.ruse.model.*;
+import com.ruse.model.Animation;
+import com.ruse.model.CombatIcon;
+import com.ruse.model.Graphic;
+import com.ruse.model.GraphicHeight;
+import com.ruse.model.Hit;
+import com.ruse.model.Hitmask;
+import com.ruse.model.Position;
 import com.ruse.util.Misc;
 import com.ruse.world.clip.region.RegionClipping;
 import com.ruse.world.content.combat.CombatContainer;
@@ -13,16 +19,23 @@ import com.ruse.world.entity.impl.Character;
 import com.ruse.world.entity.impl.npc.NPC;
 import com.ruse.world.entity.impl.player.Player;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.LinkedHashSet;
+import java.util.Set;
 
-
+/** Raid-only mechanics: dodge marked fire zones and keep moving away from a chasing flame. */
 public class NecromancerBoss implements CombatStrategy {
-
-
     @Override
     public boolean canAttack(Character entity, Character victim) {
-        return true;
+        if (!(entity instanceof NPC) || !(victim instanceof Player)) return false;
+        NPC npc = (NPC) entity;
+        Player player = (Player) victim;
+        return eligible(npc, player, player.getShadowRaidsParty());
+    }
+
+    private static boolean eligible(NPC npc, Player player, NecromancerRaidParty party) {
+        return party != null && party.hasEnteredRaids() && party.getPlayers().contains(player)
+                && party.getHeight() == npc.getPosition().getZ()
+                && player.getShadowRaidsParty() == party && TelegraphedBoss.validTarget(npc, player, 25);
     }
 
     @Override
@@ -32,18 +45,16 @@ public class NecromancerBoss implements CombatStrategy {
 
     @Override
     public boolean customContainerAttack(Character entity, Character victim) {
+        if (!canAttack(entity, victim)) return true;
         NPC npc = (NPC) entity;
         Player player = (Player) victim;
-        /*
-        if (player.getShadowRaidsParty() == null)
-            return false;
-*/
-
-        int random = Misc.random(5);
-        if (random == 1) {
+        if (npc.isChargingAttack()) return true;
+        int phase = BossEncounterRules.phase(npc.getConstitution(), npc.getDefaultConstitution());
+        int roll = Misc.SECURE_RANDOM.nextInt(100);
+        if (roll < (phase == 1 ? 20 : phase == 2 ? 35 : 45)) {
             randomFire(npc, player);
-        } else if (random == 2) {
-            dripPlayer(npc, player);
+        } else if (roll < (phase == 1 ? 40 : phase == 2 ? 60 : 75)) {
+            chasingFlame(npc, player, phase);
         } else {
             BaseAttacks.magicAttack(npc, player);
         }
@@ -57,7 +68,7 @@ public class NecromancerBoss implements CombatStrategy {
 
     @Override
     public int attackDistance(Character entity) {
-        return 40;
+        return 25;
     }
 
     @Override
@@ -65,124 +76,91 @@ public class NecromancerBoss implements CombatStrategy {
         return CombatType.MAGIC;
     }
 
-    public Position startPosition() {
-        return new Position(1821, 4255, getParty().getHeight());
-    }
-
-    public NecromancerRaidParty getParty() {
-        return getParty();
-    }
-
-    public static Position getRandom(){
-        int x = 1816 + Misc.getRandom(14);
-        int y = 4250 + Misc.getRandom(10);
-        if (RegionClipping.getClipping(x, y,0) != 0){
-            return getRandom();
+    private static Position randomTile(int height) {
+        // Bounded attempts; an obstructed or unavailable map cannot recurse forever.
+        for (int tries = 0; tries < 40; tries++) {
+            int x = 1816 + Misc.getRandom(14);
+            int y = 4250 + Misc.getRandom(10);
+            if (RegionClipping.getClipping(x, y, height) == 0) return new Position(x, y, height);
         }
-        return new Position(x, y);
-    }
-
-    private static void dripPlayer(NPC npc, Player player) {
-        ArrayList<Position> orbs = new ArrayList<> ();
-        Player target = player;
-
-        final Position[] lastPosition = {player.getPosition ()};
-
-        new Projectile (npc, target, 197, 44, 3, 41, 43, 0).sendProjectile ();
-
-        int random = Misc.getRandom (3);
-        if (random == 1) {
-            npc.forceChat ("What doesn't kill you, disappoints me!");
-        } else if (random == 2) {
-            npc.forceChat ("The dead make good soldiers!");
-        }else if (random == 3)
-            npc.forceChat("Revenge is beneath me!");
-        else {
-            npc.forceChat ("This will only cost my soul, i wasn't using it anyways!");
-        }
-
-        TaskManager.submit(new Task(1, npc, false) {
-            int tick = 0;
-
-            @Override
-            public void execute() {
-                if (npc == null || npc.isDying() || npc.getConstitution() <= 0) {
-                    stop();
-                    return;
-                }
-
-                if (tick >= 3 && tick % 2 == 1) {
-                    for (final Player t : BaseAttacks.getPlayers(player)) {
-                        if (t == null || t.isTeleporting() || npc.getPosition().distanceToPoint(t.getPosition().getX(), t.getPosition().getY()) > 25)
-                            continue;
-                        for (Position pos : orbs) {
-                            player.getPacketSender().sendGlobalGraphic(new Graphic(197, GraphicHeight.LOW), pos);
-                            if (t.getPosition().sameAs(pos)) {
-                                t.dealDamage(new Hit(30 + Misc.getRandom(30), Hitmask.RED, CombatIcon.BLOCK));
-                            }
-                        }
-                    }
-                } else {
-                    for (final Player t : BaseAttacks.getPlayers(player)) {
-                        if (t == null || t.isTeleporting() || npc.getPosition().distanceToPoint(t.getPosition().getX(), t.getPosition().getY()) > 25)
-                            continue;
-                        for (Position pos : orbs) {
-                            player.getPacketSender().sendGlobalGraphic(new Graphic(197, GraphicHeight.LOW), pos);
-                            if (t.getPosition().sameAs(pos)) {
-                                t.dealDamage(new Hit(30 + Misc.getRandom(30), Hitmask.RED, CombatIcon.BLOCK));
-                            }
-                        }
-                    }
-                }
-
-                if (tick == 2) {
-                    lastPosition[0] = player.getPosition();
-                    player.sendMessage("@blu@The " + npc.getDefinition().getName() + " has thrown a following flame towards you.");
-                }
-
-                if (tick >= 3) {
-                    player.getPacketSender().sendGlobalGraphic(new Graphic(197, GraphicHeight.LOW), lastPosition[0]);
-                    orbs.add(lastPosition[0]);
-                    lastPosition[0] = player.getPosition();
-                }
-
-                tick++;
-                if (tick == 15) {
-                    stop();
-                }
-            }
-        });
+        return null;
     }
 
     public static void randomFire(NPC npc, Player player) {
+        NecromancerRaidParty party = player.getShadowRaidsParty();
+        if (!eligible(npc, player, party) || npc.isChargingAttack()) return;
+        int phase = BossEncounterRules.phase(npc.getConstitution(), npc.getDefaultConstitution());
+        Set<Position> marked = new LinkedHashSet<>();
+        int count = phase == 1 ? 12 : phase == 2 ? 16 : 20;
+        for (int i = 0; i < count; i++) {
+            Position tile = randomTile(party.getHeight());
+            if (tile != null) marked.add(tile);
+        }
+        if (marked.isEmpty()) {
+            BaseAttacks.magicAttack(npc, player);
+            return;
+        }
         npc.setChargingAttack(true);
         npc.performAnimation(new Animation(npc.getDefinition().getAttackAnimation()));
-        List<Position> positionList = new ArrayList<>();
-
-        for (int i = 0 ; i < 20; i ++){
-            positionList.add(getRandom().setZ(npc.getPosition().getZ()));
+        int delay = phase == 3 ? 2 : 3;
+        for (Player member : party.getPlayers()) {
+            if (!eligible(npc, member, party)) continue;
+            member.sendMessage("@red@Necromancer marks the floor. Move away from the flames!");
+            for (Position tile : marked) {
+                member.getPacketSender().sendGlobalGraphic(new Graphic(281), tile);
+            }
         }
-        TaskManager.submit(new Task(1, true) {
-            int tick = 0;
+        TaskManager.submit(new Task(delay, npc, false) {
+            @Override
+            protected void execute() {
+                try {
+                    for (Player member : party.getPlayers()) {
+                        if (!eligible(npc, member, party)) continue;
+                        if (marked.contains(member.getPosition())) {
+                            member.dealDamage(new Hit(Misc.random(250, 600), Hitmask.DARK_PURPLE, CombatIcon.NONE));
+                        }
+                    }
+                } finally {
+                    npc.setChargingAttack(false);
+                    stop();
+                }
+            }
+        });
+    }
+
+    private static void chasingFlame(NPC npc, Player player, int phase) {
+        NecromancerRaidParty party = player.getShadowRaidsParty();
+        npc.setChargingAttack(true);
+        npc.forceChat("The dead are watching!");
+        player.sendMessage("@red@A flame follows you. Keep moving away from the marked tiles!");
+        final int duration = phase == 3 ? 12 : 8;
+        TaskManager.submit(new Task(1, npc, false) {
+            private Position marked = player.getPosition().copy();
+            private int tick;
 
             @Override
             protected void execute() {
-                if (tick == 0) {
-                    positionList.forEach(position -> player.getPacketSender()
-                            .sendGraphic(new Graphic(281), position));
-                }
-                if (tick == 1) {
-                    for (Player partyMember : player.getShadowRaidsParty().getPlayers()) {
-                        if (positionList.contains(partyMember.getPosition())) {
-                            partyMember.dealDamage(new Hit(Misc.random(250, 600), Hitmask.DARK_PURPLE, CombatIcon.NONE));
-                        }
-                    }
+                if (!eligible(npc, player, party) || tick >= duration) {
                     npc.setChargingAttack(false);
                     stop();
+                    return;
+                }
+                // The previous tick's warning is the only damaging tile. No stackable invisible trails.
+                if (tick > 0) {
+                    for (Player member : party.getPlayers()) {
+                        if (eligible(npc, member, party) && marked.sameAs(member.getPosition())) {
+                            member.dealDamage(new Hit(30 + Misc.getRandom(30), Hitmask.RED, CombatIcon.BLOCK));
+                        }
+                    }
+                }
+                marked = player.getPosition().copy();
+                for (Player member : party.getPlayers()) {
+                    if (eligible(npc, member, party)) {
+                        member.getPacketSender().sendGlobalGraphic(new Graphic(197, GraphicHeight.LOW), marked);
+                    }
                 }
                 tick++;
             }
         });
     }
-};
-
+}
