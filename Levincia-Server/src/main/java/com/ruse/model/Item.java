@@ -211,6 +211,8 @@ public class Item {
 	}
 
 	public boolean sellable() {
+		if (getDefinition().isForgeItem())
+			return false;
 		String name = getDefinition().getName().toLowerCase();
 		if (name.contains("clue scroll"))
 			return false;
