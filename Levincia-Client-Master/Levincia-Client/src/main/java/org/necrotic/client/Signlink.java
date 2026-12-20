@@ -12,7 +12,7 @@ import java.util.Random;
 
 public final class Signlink implements Runnable {
 
-	private static boolean active;
+	private static volatile boolean active;
 	public static RandomAccessFile cache_dat = null;
 	public static final RandomAccessFile[] cache_idx = new RandomAccessFile[Client.CACHE_INDEX_COUNT];
 	public static String dns = null;
@@ -26,8 +26,8 @@ public final class Signlink implements Runnable {
 	private static int socketreq;
 	public static int storeid = 32;
 	public static boolean sunjava;
-	private static int threadliveid;
-	private static Runnable threadreq = null;
+	private static volatile int threadliveid;
+	private static volatile Runnable threadreq = null;
 	private static int threadreqpri = 1;
 	public static long uid;
 	private static String urlreq = null;
@@ -37,19 +37,40 @@ public final class Signlink implements Runnable {
 		dnsreq = s;
 	}
 
-	public static void release() {
-		try {
-			if (cache_dat != null) {
-				cache_dat.close();
-			}
+	public static synchronized void release() {
+		closeFile(cache_dat);
+		cache_dat = null;
+		for (int i = 0; i < cache_idx.length; i++) {
+			closeFile(cache_idx[i]);
+			cache_idx[i] = null;
+		}
+	}
 
-			for (RandomAccessFile file : cache_idx) {
-				if (file != null) {
-					file.close();
-				}
+	private static void closeFile(RandomAccessFile file) {
+		if (file != null) {
+			try {
+				file.close();
+			} catch (IOException e) {
+				e.printStackTrace();
+			}
+		}
+	}
+
+	/** Close stale handles and reopen the installed cache, including after an update. */
+	static synchronized void openCacheFiles() throws IOException {
+		release();
+		File directory = new File(getCacheDirectory());
+		if (!directory.isDirectory() && !directory.mkdirs()) {
+			throw new IOException("Could not create Levincia cache directory");
+		}
+		try {
+			cache_dat = new RandomAccessFile(new File(directory, "main_file_cache.dat"), "rw");
+			for (int i = 0; i < cache_idx.length; i++) {
+				cache_idx[i] = new RandomAccessFile(new File(directory, "main_file_cache.idx" + i), "rw");
 			}
 		} catch (IOException e) {
-			e.printStackTrace();
+			release();
+			throw e;
 		}
 	}
 
@@ -158,7 +179,6 @@ public final class Signlink implements Runnable {
 	}
 	@Override
 	public void run() {
-		active = true;
 		File s = new File(getCacheDirectory());
 		/*try {
 			uid = getIdentifier();
@@ -167,13 +187,12 @@ public final class Signlink implements Runnable {
 		}*/
 		uid = getuid();
 		try {
-			cache_dat = new RandomAccessFile(s + "/main_file_cache.dat", "rw");
-
-			for (int i = 0; i < Client.CACHE_INDEX_COUNT; i++) {
-				cache_idx[i] = new RandomAccessFile(s + "/main_file_cache.idx" + i, "rw");
-			}
-		} catch (Exception exception) {
+			openCacheFiles();
+		} catch (IOException exception) {
 			exception.printStackTrace();
+		} finally {
+			// The game startup must not see half-initialized cache handles.
+			active = true;
 		}
 
 		for (int i = threadliveid; threadliveid == i; ) {

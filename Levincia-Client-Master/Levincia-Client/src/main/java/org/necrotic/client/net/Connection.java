@@ -2,175 +2,155 @@ package org.necrotic.client.net;
 
 import org.necrotic.client.GameRenderer;
 
+import java.io.EOFException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.Socket;
+import java.util.function.Consumer;
 
 public final class Connection implements Runnable {
 
-	private final GameRenderer applet;
-	private byte[] buffer;
-	private int buffIndex;
-	private boolean closed;
-	private boolean error;
-	private final InputStream in;
-	private final OutputStream out;
-	private final Socket socket;
-	private int writeIndex;
-	private boolean writing;
+    private static final int BUFFER_SIZE = 5000;
+    private static final int MAX_PENDING = 4900;
+    private final Consumer<Runnable> writerStarter;
+    private final byte[] buffer = new byte[BUFFER_SIZE];
+    private final InputStream in;
+    private final OutputStream out;
+    private final Socket socket;
+    private int buffIndex;
+    private int writeIndex;
+    private volatile boolean closed;
+    // Guarded by this connection's monitor.
+    private boolean writing;
+    private boolean error;
 
-	public Connection(GameRenderer applet, Socket socket) throws IOException {
-		this.applet = applet;
-		this.socket = socket;
-		error = false;
-		writing = false;
-		socket.setSoTimeout(30000);
-		socket.setTcpNoDelay(true);
-		in = socket.getInputStream();
-		out = socket.getOutputStream();
-	}
+    public Connection(GameRenderer applet, Socket socket) throws IOException {
+        this(socket, task -> applet.startRunnable(task, 3));
+    }
 
-	public int available() throws IOException {
-		if (closed) {
-			return 0;
-		} else {
-			return in.available();
-		}
-	}
+    // Testable without constructing an AWT game window.
+    Connection(Socket socket, Consumer<Runnable> writerStarter) throws IOException {
+        this.writerStarter = writerStarter;
+        this.socket = socket;
+        socket.setSoTimeout(30000);
+        socket.setTcpNoDelay(true);
+        in = socket.getInputStream();
+        out = socket.getOutputStream();
+    }
 
-	public void close() {
-		closed = true;
+    public int available() throws IOException {
+        return closed ? 0 : in.available();
+    }
 
-		try {
-			if (in != null) {
-				in.close();
-			}
+    public void close() {
+        synchronized (this) {
+            if (closed) {
+                return;
+            }
+            closed = true;
+            writing = false;
+            notifyAll();
+        }
+        // Closing the socket also closes both streams and wakes blocked I/O.
+        // Do not hold the queue lock while closing the connection.
+        try {
+            socket.close();
+        } catch (IOException ignored) {
+        }
+    }
 
-			if (out != null) {
-				out.close();
-			}
+    public void flushInputStream(byte[] destination, int length) throws IOException {
+        if (closed) {
+            throw new EOFException("Connection closed");
+        }
+        if (length < 0 || length > destination.length) {
+            throw new IOException("Invalid read length");
+        }
+        int total = 0;
+        while (total < length) {
+            int count = in.read(destination, total, length - total);
+            if (count <= 0) {
+                throw new EOFException("Connection closed during packet read");
+            }
+            total += count;
+        }
+    }
 
-			if (socket != null) {
-				socket.close();
-			}
-		} catch (IOException _ex) {
-			_ex.printStackTrace();
-		}
+    public synchronized void queueBytes(int length, byte[] source) throws IOException {
+        if (closed || error) {
+            throw new IOException("Connection is closed or writer failed");
+        }
+        if (source == null || length < 0 || length > source.length) {
+            throw new IOException("Invalid packet length");
+        }
+        int pending = (buffIndex - writeIndex + BUFFER_SIZE) % BUFFER_SIZE;
+        // Reject the whole packet before writing any bytes. The old code could
+        // leave a partial outbound packet in the ring when it overflowed.
+        if (length > MAX_PENDING - pending) {
+            throw new IOException("Outbound packet buffer overflow");
+        }
+        int first = Math.min(length, BUFFER_SIZE - buffIndex);
+        System.arraycopy(source, 0, buffer, buffIndex, first);
+        System.arraycopy(source, first, buffer, 0, length - first);
+        buffIndex = (buffIndex + length) % BUFFER_SIZE;
 
-		writing = false;
+        if (length > 0 && !writing) {
+            writing = true;
+            writerStarter.accept(this);
+        }
+        notifyAll();
+    }
 
-		synchronized (this) {
-			notify();
-		}
+    public int read() throws IOException {
+        if (closed) {
+            throw new EOFException("Connection closed");
+        }
+        return in.read();
+    }
 
-		buffer = null;
-	}
+    @Override
+    public void run() {
+        try {
+            while (true) {
+                final int offset;
+                final int count;
+                synchronized (this) {
+                    while (writing && !closed && buffIndex == writeIndex) {
+                        wait();
+                    }
+                    if (!writing || closed) {
+                        return;
+                    }
+                    offset = writeIndex;
+                    count = buffIndex >= writeIndex ? buffIndex - writeIndex : BUFFER_SIZE - writeIndex;
+                }
 
-	public void flushInputStream(byte[] buffer, int length) throws IOException {
-		int totalRead = 0;
+                // The consumer owns this segment until writeIndex advances.
+                out.write(buffer, offset, count);
+                boolean drained;
+                synchronized (this) {
+                    writeIndex = (writeIndex + count) % BUFFER_SIZE;
+                    drained = buffIndex == writeIndex;
+                }
+                if (drained) {
+                    out.flush();
+                }
+            }
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            failWriter();
+        } catch (IOException e) {
+            failWriter();
+        }
+    }
 
-		if (closed) {
-			return;
-		}
-
-		for (int readLength; length > 0; length -= readLength) {
-			readLength = in.read(buffer, totalRead, length);
-
-			if (readLength <= 0) {
-				throw new IOException("EOF");
-			}
-
-			totalRead += readLength;
-		}
-	}
-
-	public void queueBytes(int i, byte[] abyte0) throws IOException {
-		if (closed) {
-			return;
-		}
-
-		if (error) {
-			error = false;
-			throw new IOException("Error in writer thread");
-		}
-
-		if (buffer == null) {
-			buffer = new byte[5000];
-		}
-
-		synchronized (this) {
-			for (int l = 0; l < i; l++) {
-				buffer[buffIndex] = abyte0[l];
-				buffIndex = (buffIndex + 1) % 5000;
-
-				if (buffIndex == (writeIndex + 4900) % 5000) {
-					throw new IOException("buffer overflow");
-				}
-			}
-
-			if (!writing) {
-				writing = true;
-				applet.startRunnable(this, 3);
-			}
-
-			notify();
-		}
-	}
-
-	public int read() throws IOException {
-		if (closed) {
-			return 0;
-		} else {
-			return in.read();
-		}
-	}
-
-	@Override
-	public void run() {
-		while (writing) {
-			int i;
-			int j;
-
-			synchronized (this) {
-				if (buffIndex == writeIndex) {
-					try {
-						wait();
-					} catch (InterruptedException _ex) {
-					}
-				}
-
-				if (!writing) {
-					return;
-				}
-
-				j = writeIndex;
-
-				if (buffIndex >= writeIndex) {
-					i = buffIndex - writeIndex;
-				} else {
-					i = 5000 - writeIndex;
-				}
-			}
-
-			if (i > 0) {
-				try {
-					out.write(buffer, j, i);
-				} catch (IOException _ex) {
-					error = true;
-				}
-
-				writeIndex = (writeIndex + i) % 5000;
-
-				try {
-					if (buffIndex == writeIndex) {
-						out.flush();
-					}
-				} catch (IOException _ex) {
-					error = true;
-				}
-			}
-		}
-	}
-
+    private void failWriter() {
+        synchronized (this) {
+            error = true;
+            writing = false;
+            notifyAll();
+        }
+        close();
+    }
 }
