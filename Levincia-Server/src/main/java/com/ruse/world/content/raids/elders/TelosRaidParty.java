@@ -1,6 +1,7 @@
 package com.ruse.world.content.raids.elders;
 
 import com.ruse.model.Locations;
+import com.ruse.world.content.raids.system.RaidRunState;
 import com.ruse.model.PlayerRights;
 import com.ruse.model.Position;
 import com.ruse.util.Stopwatch;
@@ -19,7 +20,14 @@ public class TelosRaidParty {
     private Player owner;
     private CopyOnWriteArrayList<Player> player_members;
     private CopyOnWriteArrayList<NPC> npc_members = new CopyOnWriteArrayList<NPC>();
-    private volatile boolean hasEnteredDungeon;
+    private final RaidRunState raidRunState = new RaidRunState();
+    private boolean dragonkinMinionsSpawned;
+
+    public synchronized boolean claimDragonkinMinions() {
+        if (!hasEnteredRaids() || dragonkinMinionsSpawned) return false;
+        dragonkinMinionsSpawned = true;
+        return true;
+    }
     private int entered;
     private int kills;
     private int height;
@@ -73,7 +81,7 @@ public class TelosRaidParty {
             getOwner().sendMessage("Both players must be in the raid lobby.");
             return;
         }
-        if (hasEnteredDungeon) {
+        if (hasEnteredRaids()) {
             getOwner().getPacketSender().sendMessage("You cannot invite anyone right now.");
             return;
         }
@@ -119,7 +127,7 @@ public class TelosRaidParty {
             p.getPacketSender().sendMessage("That party is already full.");
             return;
         }
-        if (hasEnteredDungeon) {
+        if (hasEnteredRaids()) {
             p.getPacketSender().sendMessage("This party has already entered a dungeon.");
             return;
         }
@@ -302,17 +310,15 @@ public class TelosRaidParty {
     }
 
     public boolean hasEnteredRaids() {
-        return hasEnteredDungeon;
+        return raidRunState.active();
     }
 
     public synchronized void enteredDungeon(boolean hasEnteredDungeon) {
-        this.hasEnteredDungeon = hasEnteredDungeon;
+        raidRunState.entered(hasEnteredDungeon);
     }
 
     public synchronized boolean claimCompletion() {
-        if (!hasEnteredDungeon) return false;
-        hasEnteredDungeon = false;
-        return true;
+        return raidRunState.claimCompletion();
     }
 
     public int getKills() {

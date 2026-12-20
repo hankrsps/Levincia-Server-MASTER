@@ -3748,7 +3748,7 @@ public class ButtonClickPacketListener implements PacketListener {
             return true;
         }
 
-        if (DropsInterface.handleButton(id)) {
+        if (player.getInterfaceId() == DropsInterface.INTERFACE_ID && DropsInterface.handleButton(id)) {
             DropsInterface.handleButtonClick(player, id);
             return true;
         }

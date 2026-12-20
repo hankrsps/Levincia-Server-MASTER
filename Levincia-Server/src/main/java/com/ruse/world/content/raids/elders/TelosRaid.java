@@ -158,7 +158,13 @@ public class TelosRaid {
     }
 
     public static void secondWave(TelosRaidParty party) {
-        Dragonkin.minions_spawned = false;
+        // Minions belong to Dragonkin's encounter; never leak into the next wave.
+        for (NPC minion : party.getNpcs()) {
+            if (minion.getId() == Dragonkin.MINION_NPCID) {
+                if (minion.isRegistered() && minion.getConstitution() > 0) World.deregister(minion);
+                party.getNpcs().remove(minion);
+            }
+        }
         ArrayList<NPC> npcs = new ArrayList<NPC>();
         NPC npc = new NPC(9993, new Position(2961, 2927, party.getHeight()));
         npc.setDefaultConstitution((int) ((double) (npc.getConstitution()  * (party.getDifficulty().ordinal() + 1))));
@@ -241,7 +247,6 @@ public class TelosRaid {
                             if (wave == 1)
                                 party.sendMessage("@red@The Elder Gods Raids has started!");
                             else if (wave == 2) {
-                                Dragonkin.minions_spawned = false;
                                 party.sendMessage ("@red@The second wave has started!");
                             } else if (wave == 3)
                                 party.sendMessage("@red@The third wave has started!");

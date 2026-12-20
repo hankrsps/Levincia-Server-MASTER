@@ -18,7 +18,6 @@ import com.ruse.world.content.achievements.AchievementData;
 import com.ruse.world.content.afk.AFKBossDrops;
 import com.ruse.world.content.afk.AfkSystem;
 import com.ruse.world.content.bossEvents.BossEventHandler;
-import com.ruse.world.content.combat.strategy.impl.Dragonkin;
 import com.ruse.world.content.combat.strategy.impl.Exoden;
 import com.ruse.world.content.combat.strategy.impl.KalphiteQueen;
 import com.ruse.world.content.combat.strategy.impl.Nex;
@@ -132,9 +131,6 @@ public class NPCDeathTask extends Task {
                         Nex.handleDeath();
                     }
 
-                    if (npc.getId() == 9897) {
-                        Dragonkin.handleDeath();
-                    }
                     break;
                 case 0:
 //                    if(npc.getId() == 8013){

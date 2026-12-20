@@ -1,6 +1,7 @@
 package com.ruse.world.content.raids.shadows;
 
 import com.ruse.model.Locations;
+import com.ruse.world.content.raids.system.RaidRunState;
 import com.ruse.model.PlayerRights;
 import com.ruse.model.Position;
 import com.ruse.util.Stopwatch;
@@ -20,7 +21,7 @@ public class NecromancerRaidParty {
     private Player owner;
     private CopyOnWriteArrayList<Player> player_members;
     private CopyOnWriteArrayList<NPC> npc_members = new CopyOnWriteArrayList<NPC>();
-    private volatile boolean hasEnteredDungeon;
+    private final RaidRunState raidRunState = new RaidRunState();
     private int entered;
     private int kills;
     private int height;
@@ -74,7 +75,7 @@ public class NecromancerRaidParty {
             getOwner().sendMessage("Both players must be in the raid lobby.");
             return;
         }
-        if (hasEnteredDungeon) {
+        if (hasEnteredRaids()) {
             getOwner().getPacketSender().sendMessage("You cannot invite anyone right now.");
             return;
         }
@@ -127,7 +128,7 @@ public class NecromancerRaidParty {
             p.getPacketSender().sendMessage("That party is already full.");
             return;
         }
-        if (hasEnteredDungeon) {
+        if (hasEnteredRaids()) {
             p.getPacketSender().sendMessage("This party has already entered a dungeon.");
             return;
         }
@@ -310,17 +311,15 @@ public class NecromancerRaidParty {
     }
 
     public boolean hasEnteredRaids() {
-        return hasEnteredDungeon;
+        return raidRunState.active();
     }
 
     public synchronized void enteredDungeon(boolean hasEnteredDungeon) {
-        this.hasEnteredDungeon = hasEnteredDungeon;
+        raidRunState.entered(hasEnteredDungeon);
     }
 
     public synchronized boolean claimCompletion() {
-        if (!hasEnteredDungeon) return false;
-        hasEnteredDungeon = false;
-        return true;
+        return raidRunState.claimCompletion();
     }
 
     public int getKills() {

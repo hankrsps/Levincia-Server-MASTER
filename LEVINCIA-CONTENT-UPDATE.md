@@ -6,7 +6,7 @@ This branch is based on the existing main branch. It does not merge the separate
 
 Hellraiser (187) and Nightmare (9017) now alternate ordinary attacks with clearly warned, dodgeable specials. Health phases are 100–71%, 70–31% and 30% or lower, with 35%, 50% and 70% special selection rates respectively. Phase 1 marks a single tile with a four-tick warning; phases 2 and 3 mark a 3x3 area and give a three-tick warning. Phase 3's special has up to two accuracy-checked magic hits. Hellraiser uses ordinary melee up close and magic farther away; Nightmare uses magic. The warning belongs to the target, not every player on the map. A dead, logged-out, moved-away or changed target cannot be struck by the delayed special.
 
-Necromancer (9894) now escalates floor fires and a chasing flame in the same three phases. It validates the raid party and instance; it uses unique marked tiles, bounded clipping checks, explicit warnings, and one damage check per player per impact. Ordinary shared boss attacks correctly target the Legends, Suffering, Shadow or Telos raid party and never hit another height.
+Necromancer (9894) now escalates floor fires and a chasing flame in the same three phases. It validates the raid party and instance; it uses unique marked tiles, bounded clipping checks, explicit warnings, and one damage check per player per impact. Dragonkin now summons minions once per Elder Gods party, checks that its target remains in the instance, releases movement locks, and removes any surviving minions before the next wave. Ordinary shared boss attacks correctly target the Legends, Suffering, Shadow or Telos raid party and never hit another height.
 
 These are deliberate first-pass mechanics and timings; no live combat balance has been measured. Existing animation/graphic IDs are reused. Check visibility, prayer protection, boss attack cadence, large NPC range and both solo/group encounters with the actual client before deploying.
 
@@ -46,6 +46,7 @@ Standalone tests (compiled with Java 11 source/target; full GitHub build uses Ja
 
 - `com.ruse.world.content.loot.DropRollsRegression`: analytic odds against a seeded 200,000-kill simulation; guaranteed, grouped, DR-boosted, disabled rare pools, legacy zero and invalid rows, and quantity selection.
 - `com.ruse.world.content.combat.strategy.impl.BossEncounterRulesRegression`: phase thresholds, integer overflow boundary and phase difficulty progression.
+- `com.ruse.world.content.raids.system.RaidRunStateRegression`: 16 concurrent completion attempts on one party grant exactly one claim, and a second party is independent.
 
 After `mvn -B test-compile` in Levincia-Server, run each test main with `java -cp "target/classes;target/test-classes" <class>` on Windows (colon-delimited classpath on Linux/macOS). They are standalone tests, not JUnit/Surefire tests. The existing GitHub workflow packages the server and client.
 
@@ -53,7 +54,7 @@ After `mvn -B test-compile` in Levincia-Server, run each test main with `java -c
 
 1. Back up character saves and cache. Test on development server with a solo player plus at least two party members.
 2. Compare base and boosted viewer odds, check guaranteed quantities, and review kill/output logs. Ensure dropped items, inventory, bank and clan loot recipients behave normally, including near-full inventories.
-3. Fight Hellraiser, Nightmare and Necromancer at each HP phase; test dodging, prayers, logout, teleport, player death and NPC death during charges.
-4. Complete and fail every existing raid solo and as a duo. Test invalid members, familiars, payments, lobby movement, party leader selection, wrong location, party departure, full inventory/coffer, duplicate completion calls and orphaned NPCs. Verify exactly one KC/reward per survivor, the correct difficulty increments and no stale party/NPC references. No live multiplayer verification is claimed.
+3. Fight Hellraiser, Nightmare, Dragonkin and Necromancer at each HP phase; test dodging, prayers, logout, teleport, player death and NPC death during charges.
+4. Complete and fail every existing raid solo and as a duo. Test invalid members, familiars, payments, lobby movement, party leader selection, wrong location, party departure, full inventory/coffer, duplicate completion calls and orphaned NPCs. Verify exactly one KC/reward per survivor, the correct difficulty increments and no stale party/NPC references. Run two simultaneous Elder Gods raids and verify their minions are independent. No live multiplayer verification is claimed.
 5. Test all Slayer tiers, one eligible task, no eligible tasks, blocked/favourite selections, mismatched duo eligibility, every streak milestone and reset fees.
 6. Decide base drop-rate/economy tuning based on measured progression; review the separate custom armory/NPC model branch and fit assets in the actual client. Continue with equipment upgrade paths and FPS profiling after this gameplay pass. The separate Shattered Meridian raid prototype is not activated by this branch.
