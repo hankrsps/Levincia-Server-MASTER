@@ -6,6 +6,8 @@ import org.necrotic.client.cache.Archive;
 import org.necrotic.client.graphics.Background;
 import org.necrotic.client.graphics.DrawingArea;
 
+import java.util.Arrays;
+
 
 public final class Rasterizer extends DrawingArea {
 
@@ -14,6 +16,8 @@ public final class Rasterizer extends DrawingArea {
 	
 	///re-texture items DOPE
 	public static float[] depthBuffer;
+    // Up to 64 MiB across scene, inventory-icon and interface buffer sizes.
+    private static final DepthBufferPool depthBuffers = new DepthBufferPool(16 * 1024 * 1024, 6);
 	private static final int TEXTURE_AMOUNT = 136;
 	public static Background aBackgroundArray1474s[] = new Background[TEXTURE_AMOUNT];
 	public static boolean restrict_edges;
@@ -42,6 +46,7 @@ public final class Rasterizer extends DrawingArea {
 	private static int[] OFFSETS_765_503 = null;
 
 	static {
+        Arrays.fill(anIntArray1480, -1);
 		shadowDecay = new int[512];
 		anIntArray1469 = new int[2048];
 		SINE = new int[2479];
@@ -63,12 +68,11 @@ public final class Rasterizer extends DrawingArea {
 	}
 
 	public static void clearDepthBuffer() {
-		if (depthBuffer == null || depthBuffer.length != raster.length) {
-			depthBuffer = new float[raster.length];
-		}
-		for (int i = 0; i < depthBuffer.length; i++) {
-			depthBuffer[i] = Float.MAX_VALUE;
-		}
+        if (depthBuffer != null && depthBuffer.length == raster.length) {
+            Arrays.fill(depthBuffer, Float.MAX_VALUE);
+        } else {
+            depthBuffer = depthBuffers.cleared(raster.length);
+        }
 	}
 
 	public static void drawFog(int rgb, int begin, int end) {
@@ -4422,6 +4426,8 @@ public final class Rasterizer extends DrawingArea {
 	}
 
 	public static void nullify() {
+        depthBuffers.clear();
+        depthBuffer = null;
 		shadowDecay = null;
 		shadowDecay = null;
 		SINE = null;

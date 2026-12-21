@@ -7767,7 +7767,7 @@ public class Client extends GameRenderer {
                 }
             }
             drawCount++;
-            super.fullGameScreen.drawGraphics(canvas.getGraphics(), 0, 0);
+            super.fullGameScreen.drawTo(canvas, 0, 0);
             return;
         } else {
             if (drawCount != 0) {
@@ -7777,11 +7777,11 @@ public class Client extends GameRenderer {
         if (welcomeScreenRaised) {
             welcomeScreenRaised = false;
             if (GameFrame.getScreenMode() == ScreenMode.FIXED) {
-                topFrame.drawGraphics(canvas.getGraphics(), 0, 0);
-                leftFrame.drawGraphics(canvas.getGraphics(), 0, 4);
+                topFrame.drawTo(canvas, 0, 0);
+                leftFrame.drawTo(canvas, 0, 4);
 
-                rightFrame.drawGraphics(canvas.getGraphics(), 516, 4);
-                rightFrame.drawGraphics(canvas.getGraphics(), 515, 4);
+                rightFrame.drawTo(canvas, 516, 4);
+                rightFrame.drawTo(canvas, 515, 4);
             }
 
             setInputTaken(true);
@@ -7789,9 +7789,9 @@ public class Client extends GameRenderer {
 
             if (loadingStage != 2) {
                 if (!resizing) {
-                    gameScreenIP.drawGraphics(canvas.getGraphics(), gameScreenDrawX, gameScreenDrawY);
+                    gameScreenIP.drawTo(canvas, gameScreenDrawX, gameScreenDrawY);
                 }
-                mapAreaIP.drawGraphics(canvas.getGraphics(), mapArea.getxPos(), mapArea.getyPos());
+                mapAreaIP.drawTo(canvas, mapArea.getxPos(), mapArea.getyPos());
             }
         }
 
@@ -7872,7 +7872,7 @@ public class Client extends GameRenderer {
             if (GameFrame.getScreenMode() == ScreenMode.FIXED) {
                 drawMinimap();
                 if (mapArea.isVisible()) {
-                    mapAreaIP.drawGraphics(canvas.getGraphics(), mapArea.getxPos(), mapArea.getyPos());
+                    mapAreaIP.drawTo(canvas, mapArea.getxPos(), mapArea.getyPos());
                 }
             }
         }
@@ -8998,36 +8998,41 @@ public class Client extends GameRenderer {
       /*  if (loadingImages[0] == null || loadingImages[1] == null || loadingImages[2] == null || loadingImages[3] == null) {
             return;
         }*/
-        Graphics graphics = this.getGraphics() != null ? this.getGraphics() : canvas.getGraphics();//canvas == null ? this.getGraphics() : canvas.getGraphics();
+        Graphics graphics = getGraphics();
+        if (graphics == null && canvas != null) graphics = canvas.getGraphics();
         if (graphics == null) {
             return;
         }
 
-        if (loadingImages[0]!=null)
-            graphics.drawImage(loadingImages[0], 0, 0, null);
-        if (loadingPercentage > 0) {
-            int scaleX = (loadingPercentage * 790 / 589) * 4;
-            if (scaleX > 569) {
-                scaleX = 569;
+        try {
+            if (loadingImages[0]!=null)
+                graphics.drawImage(loadingImages[0], 0, 0, null);
+            if (loadingPercentage > 0) {
+                int scaleX = (loadingPercentage * 790 / 589) * 4;
+                if (scaleX > 569) {
+                    scaleX = 569;
+                }
+                int addedX = 20;
+
+                if (loadingImages[3]!=null)
+                    graphics.drawImage(loadingImages[3], 72 + scaleX + addedX, 410 - 130, null);
+                graphics.setFont(new Font("Serif", Font.BOLD, 16));
+
+                int drawTextX = 80 + scaleX;
+                if (loadingPercentage < 10) {
+                    drawTextX += 4;
+                } else if (loadingPercentage == 100) {
+                    drawTextX -= 4;
+                }
+
+                graphics.drawString("" + loadingPercentage + "", drawTextX + addedX, 432 - 130 + 5);
+
+                if (loadingImages[2]!=null)
+                    graphics.drawImage(loadingImages[2].getSubimage(0, 0, scaleX + addedX, 32), 89, 453 - 130, null);
+                // canvas.getGraphics().drawImage(loadingImages[4], 18+scaleX, 453, null);
             }
-            int addedX = 20;
-
-            if (loadingImages[3]!=null)
-                graphics.drawImage(loadingImages[3], 72 + scaleX + addedX, 410 - 130, null);
-            graphics.setFont(new Font("Serif", Font.BOLD, 16));
-
-            int drawTextX = 80 + scaleX;
-            if (loadingPercentage < 10) {
-                drawTextX += 4;
-            } else if (loadingPercentage == 100) {
-                drawTextX -= 4;
-            }
-
-            graphics.drawString("" + loadingPercentage + "", drawTextX + addedX, 432 - 130 + 5);
-
-            if (loadingImages[2]!=null)
-                graphics.drawImage(loadingImages[2].getSubimage(0, 0, scaleX + addedX, 32), 89, 453 - 130, null);
-            // canvas.getGraphics().drawImage(loadingImages[4], 18+scaleX, 453, null);
+        } finally {
+            graphics.dispose();
         }
     }
 
@@ -9317,7 +9322,7 @@ public class Client extends GameRenderer {
 
         // ─── Final blit & cleanup ─────────────────────────────────────────────────
         if (!resizing) {
-            titleScreenIP.drawGraphics(canvas.getGraphics(), 0, 0);
+            titleScreenIP.drawTo(canvas, 0, 0);
         }
         if (welcomeScreenRaised) {
             welcomeScreenRaised = false;
@@ -9393,7 +9398,6 @@ public class Client extends GameRenderer {
 
     private void drawLogo() {
         resetImageProducers();
-        System.gc();
     }
 
     public void drawMenu() {
@@ -9809,7 +9813,7 @@ public class Client extends GameRenderer {
         // 116);
         spritesMap.get(1105).drawSprite(7, 4);
         if (!resizing && gameScreenIP != null) {
-            gameScreenIP.drawGraphics(canvas.getGraphics(), gameScreenDrawX, gameScreenDrawY);
+            gameScreenIP.drawTo(canvas, gameScreenDrawX, gameScreenDrawY);
         }
         minimapStatus = 0;
         destX = 0;
@@ -10463,7 +10467,7 @@ public class Client extends GameRenderer {
             gameScreenIP.initDrawingArea();
             spritesMap.get(1105).drawSprite(8, 9);
             if (!resizing) {
-                gameScreenIP.drawGraphics(canvas.getGraphics(), gameScreenDrawX, gameScreenDrawY);
+                gameScreenIP.drawTo(canvas, gameScreenDrawX, gameScreenDrawY);
             }
             loadingStage = 1;
             aLong824 = System.currentTimeMillis();
@@ -12478,8 +12482,8 @@ public class Client extends GameRenderer {
         drawHeadIcon();
 
         // method37(k2, 1);
-        if ( Configuration.PARTICLES_ENABLED )
-            animateTextures();
+        if (Configuration.PARTICLES_ENABLED)
+            animateTextures(k2);
         // drawModIcon(myPlayer);
 
         if (GameFrame.getScreenMode() != ScreenMode.FIXED && loggedIn) {
@@ -12505,7 +12509,7 @@ public class Client extends GameRenderer {
 
         if (loggedIn) {
             if (!resizing) {
-                gameScreenIP.drawGraphics(canvas.getGraphics(), gameScreenDrawX, gameScreenDrawY);
+                gameScreenIP.drawTo(canvas, gameScreenDrawX, gameScreenDrawY);
             }
             xCameraPos = l;
             zCameraPos = i1;
@@ -12527,7 +12531,6 @@ public class Client extends GameRenderer {
             Rasterizer.clearTextureCache();
             unlickCaches();
             scene.initToNull();
-            System.gc();
 
             for (int i = 0; i < 4; i++) {
                 collisionData[i].setDefault();
@@ -12695,7 +12698,6 @@ public class Client extends GameRenderer {
             getOut().putOpcode(210);
             getOut().putInt(0x3f008edd);
         }
-        System.gc();
         Rasterizer.initiateRequestBuffers();
         onDemandFetcher.clearExtras();
 
@@ -12823,31 +12825,24 @@ public class Client extends GameRenderer {
         }
     }
 
-    private void animateTextures() {
+    private static final AnimatedTextureStore[] ANIMATED_TEXTURES = AnimatedTextureStore.values();
+    private final TextureScroller textureScroller = new TextureScroller();
 
-        // textures
-        AnimatedTextureStore[] var4;
-        int var3 = (var4 = AnimatedTextureStore.values()).length;
-
-        for (int var2 = 0; var2 < var3; ++var2) {
-            AnimatedTextureStore data = var4[var2];
-            if (Rasterizer.anIntArray1480[data.getId()] >= data.getId()) {
-                Background background = Rasterizer.aBackgroundArray1474s[data.getId()];
-                int indexes = background.imgWidth * background.imgHeight - 1;
-                int noise = background.imgWidth * this.anInt945 * data.getSpeed();
-                byte[] current = background.imgPixels;
-                byte[] next = this.aByteArray912;
-
-                for (int i2 = 0; i2 <= indexes; ++i2) {
-                    next[i2] = current[i2 - noise & indexes];
-                }
-
-                background.imgPixels = next;
-                this.aByteArray912 = current;
-                Rasterizer.method370(data.getId());
+    private void animateTextures(int firstTextureUse) {
+        if (anInt945 <= 0) return;
+        int nextTextureUse = Rasterizer.colourCount;
+        for (AnimatedTextureStore texture : ANIMATED_TEXTURES) {
+            int id = texture.getId();
+            if (!TextureScroller.usedThisFrame(Rasterizer.anIntArray1480[id], firstTextureUse, nextTextureUse)) {
+                continue;
+            }
+            Background background = Rasterizer.aBackgroundArray1474s[id];
+            if (background != null && textureScroller.scroll(background.imgPixels,
+                    background.imgWidth, background.imgHeight,
+                    (long) background.imgWidth * anInt945 * texture.getSpeed())) {
+                Rasterizer.method370(id);
             }
         }
-
     }
 
     public void method37(int j, int speed) {
@@ -15446,7 +15441,7 @@ public class Client extends GameRenderer {
                     spritesMap.get(1105).drawSprite(8, 9);
                     // drawLoadingMessages(1, "Loading - please wait.", null);
                     if (!resizing) {
-                        gameScreenIP.drawGraphics(canvas.getGraphics(), gameScreenDrawX, gameScreenDrawY);
+                        gameScreenIP.drawTo(canvas, gameScreenDrawX, gameScreenDrawY);
                     }
                     if (pktType == 73) {
                         int k16 = 0;
@@ -18442,7 +18437,6 @@ public class Client extends GameRenderer {
             collisionData[i].setDefault();
         }
 
-        System.gc();
         stopMidi();
         currentSong = -1;
         nextSong = -1;
@@ -19199,7 +19193,7 @@ public class Client extends GameRenderer {
             (loggedIn ? gameScreenIP : titleScreenIP).initDrawingArea();
         } else {
             this.resizing = false;
-            (loggedIn ? gameScreenIP : titleScreenIP).drawGraphics(canvas.getGraphics(), GameFrame.isFixed() ? 4 : gameScreenDrawX, gameScreenDrawY);
+            (loggedIn ? gameScreenIP : titleScreenIP).drawTo(canvas, GameFrame.isFixed() ? 4 : gameScreenDrawX, gameScreenDrawY);
         }
     }
 

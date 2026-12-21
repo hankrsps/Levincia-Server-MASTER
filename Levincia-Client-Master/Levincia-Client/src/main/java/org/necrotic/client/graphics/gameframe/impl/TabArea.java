@@ -354,7 +354,7 @@ public class TabArea extends GameFrame {
 			}
 			if (screenMode == ScreenMode.FIXED) {
 				if (client.tabAreaIP != null) {
-					client.tabAreaIP.drawGraphics(client.canvas.getGraphics(), getxPos(), getyPos());
+					client.tabAreaIP.drawTo(client.canvas, getxPos(), getyPos());
 				}
 			}
 			if (client.tabAreaIP != null) {
