@@ -4,6 +4,8 @@ import com.ruse.model.Item;
 import com.ruse.model.PlayerRights;
 import com.ruse.util.Misc;
 import com.ruse.world.World;
+import com.ruse.world.content.economy.EconomyInventory;
+import com.ruse.world.content.economy.EconomyRules;
 import com.ruse.world.entity.impl.player.Player;
 import mysql.impl.Store;
 
@@ -235,38 +237,35 @@ public class MaxUpgradesInterface {
             player.sendMessage("@red@You haven't selected an item yet.");
             return;
         }
-
         for (CustomCombinerData data : VALUES) {
-            boolean random =  Misc.getRandomDouble(99) < getBoost(data.getSuccessRate());
-            if (data.reward.getId() == selectedItem.getId()) {
-                if (player.getInventory().containsAll(data.requirements)) {
-                    if (random == true) {
-                        player.getDailyTaskManager().submitProgressToIdentifier(32, 1);
-                        if (player.getScrollBonus () > 0) {
-                            player.setScrollBonus (0);
-                            player.sendMessage("Your bonus upgrade % has been consumed.");
-                            player.getPacketSender().sendString(77454, "Success rate: @whi@" + (getBoost (data.getSuccessRate()) == 100 ? "@gre@ " :  getBoost (data.getSuccessRate()) <= 99 ? "@red@ " : "@whi@ ")  + Misc.formatNumber ((long) getBoost (data.getSuccessRate())) + "%" );
-
-                        }
-                        player.getInventory().deleteItemSet(data.requirements);
-                        player.getInventory().add(data.reward);
-                        World.sendMessage("<img=5>@blu@[Max Invention]<img=5> @red@" + player.getUsername() + "@blu@ Has invented " + selectedItem.getDefinition().getName());
-                    }
-                    else if (!random) {
-                        player.getInventory().deleteItemSet(data.requirements);
-                        player.sendMessage("@red@You have failed your upgrade.");
-                        if (player.getScrollBonus () > 0) {
-                        }
-                    }
-                    } else {
-                    player.sendMessage("@red@You don't have the required items for this invention.");
-                }
-                break;
+            if (data.reward.getId() != selectedItem.getId()) continue;
+            Item[] failed = EconomyInventory.plan(player.getInventory(), data.requirements, null);
+            if (failed == null) {
+                player.sendMessage("@red@You don't have the required items for this invention.");
+                return;
             }
+            Item[] success = EconomyInventory.plan(player.getInventory(), data.requirements, data.reward);
+            if (success == null) {
+                player.sendMessage("Make room in your inventory for the invention reward.");
+                return;
+            }
+            boolean won = EconomyRules.succeeds(getBoost(data.getSuccessRate()));
+            EconomyInventory.commit(player.getInventory(), won ? success : failed);
+            if (won) {
+                player.getDailyTaskManager().submitProgressToIdentifier(32, 1);
+                if (player.getScrollBonus() > 0) {
+                    player.setScrollBonus(0);
+                    player.sendMessage("Your bonus upgrade % has been consumed.");
+                    player.getPacketSender().sendString(77454, "Success rate: @whi@"
+                            + Misc.formatNumber((long) EconomyRules.chance(getBoost(data.getSuccessRate()))) + "%");
+                }
+                World.sendMessage("<img=5>@blu@[Max Invention]<img=5> @red@" + player.getUsername()
+                        + "@blu@ Has invented " + data.reward.getDefinition().getName());
+            } else {
+                player.sendMessage("@red@You have failed your upgrade.");
+            }
+            return;
         }
-
+        player.sendMessage("Select a valid invention.");
     }
-
-
-
 }

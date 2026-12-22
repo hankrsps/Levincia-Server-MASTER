@@ -3,20 +3,18 @@ package com.ruse.world.content.upgrading;
 import com.ruse.model.Item;
 import com.ruse.model.PlayerRights;
 import com.ruse.model.Skill;
-import com.ruse.model.container.impl.Bank;
 import com.ruse.model.definitions.ItemDefinition;
 import com.ruse.util.Misc;
 import com.ruse.world.World;
 import com.ruse.world.content.PlayerLogs;
+import com.ruse.world.content.economy.EconomyInventory;
+import com.ruse.world.content.economy.EconomyRules;
 import com.ruse.world.content.achievements.AchievementData;
 import com.ruse.world.content.startertasks.StarterTasks;
 import com.ruse.world.entity.impl.player.Player;
 import mysql.impl.Store;
 
 import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Timer;
-import java.util.TimerTask;
 
 public class UpgradeInterface {
 
@@ -102,155 +100,93 @@ public class UpgradeInterface {
 
 
     public void handleUpgrade(boolean all) {
-
-        if (!player.getClickDelay().elapsed(1200)) {
-            player.getPacketSender().sendMessage("<shad=1>@red@Please wait a few seconds before trying to upgrade again.");
-            return;
-        }
-        player.getClickDelay().reset();
-        if (player.getInventory().getAmount(selectedUpgrade.getRequired().getId()) > 2500) {
-            player.sendMessage("You can only upgrade 5,000 of an item at one time, try banking some first!");
-            return;
-        }
-
-        if (selectedUpgrade == null) {
+        Upgradeables recipe = selectedUpgrade;
+        if (recipe == null) {
             player.sendMessage("Choose an item to upgrade.");
             return;
         }
-        Arrays.stream(Upgradeables.values()).forEach(val -> {
-            if (val.getRequired().getId() == selectedUpgrade.getRequired().getId()) {
-                if (getRestrictions(val, all)) {
-                    ItemDefinition definition = ItemDefinition.forId(val.getRequired().getId() + 1);
-                    boolean noted = false;
-                    if (all) {
-                        if (definition.isNoted() && definition.isStackable()) {
-                            String name = definition.getName();
-                            definition = ItemDefinition.forId(val.getRequired().getId());
-                            String originalName = definition.getName();
-                            noted = name.equals(originalName);
-                        }
-                        int amount = player.getInventory().getAmount(selectedUpgrade.getRequired().getId()) +
-                                (noted ? player.getInventory().getAmount(val.getRequired().getId() + 1) : 0);
-                        if (val.getReward().getDefinition ().getId () == 15004 || val.getReward().getDefinition ().getId () == 14999 ||
-                        val.getReward().getDefinition ().getId () == 23253)
-                            amount = (amount / 2);
+        if (player.getSkillManager().getMaxLevel(Skill.INVENTION)
+                < EconomyRules.minimumLevel(recipe.getType().ordinal() + 1)) {
+            player.sendMessage("Your Invention level is too low for this upgrade.");
+            return;
+        }
+        if (!player.getClickDelay().elapsed(1200)) {
+            player.sendMessage("Please wait a few seconds before trying to upgrade again.");
+            return;
+        }
+        player.getClickDelay().reset();
 
-                        int failed = 0, success = 0;
-                        for (int i = 0; i < amount; i++) {
-                            if (player.getInventory().contains(ItemDefinition.UPGRADE_TOKEN_ID,
-                                    val.getCost())) {
-                                if (noted) {
-                                    if (player.getInventory().contains(val.getRequired().getId())) {
-                                        player.getInventory().delete(val.getRequired());
-                                    } else if (player.getInventory().contains(val.getRequired().getId() + 1)) {
-                                        player.getInventory().delete(new Item(val.getRequired().getId() + 1,
-                                                val.getRequired().getAmount()));
-                                    }
-                                } else {
-                                    player.getInventory().delete(val.getRequired());
-                                }
-                                player.getInventory().delete(ItemDefinition.UPGRADE_TOKEN_ID,
-                                        val.getCost());
-
-                                StarterTasks.doProgress(player, StarterTasks.StarterTask.UPGRADE_ITEMS, success);
-                                player.getAchievementTracker().progress(AchievementData.UPGRADE_A_ITEM, 1);
-                              
-                                boolean random =  Misc.getRandomDouble(99) < getBoost(val.getSuccessRate());
-                                if (random) {
-                                    player.getAchievementTracker().progress(AchievementData.UPGRADE_2_TIMES, 1);
-                                    player.getSkillManager().addExperience(Skill.INVENTION, 1000);
-                                    success++;
-                                    if (noted) {
-                                        if (player.getGameMode().isUltIronman()) {
-                                            player.getUimBank().deposit(val.getReward().getId(),val.getReward().getAmount());
-                                            player.sendMessage("Your items have been added to your collection box.");
-                                        } else if (!player.getGameMode().isUltIronman()) {
-                                            player.getBank(Bank.getTabForItem(player, val.getReward().getId())).add(val.getReward(), false);
-                                            player.sendMessage("Your items have been banked.");
-                                        }
-                                    } else {
-                                        player.getInventory().add(val.getReward());
-                                    }
-                                    if (val.isRare()) {
-                                        String msg = "@blu@<img=5>[UPGRADE]<img=5>@red@ " + player.getUsername()
-                                                + " Has successfully upgraded his "
-                                                + val.getRequired().getDefinition().getName() + " to "
-                                                + val.getReward().getDefinition().getName();
-                                        World.sendMessage(msg);
-                                    }
-                                    PlayerLogs.logUpgrades(player.getUsername(), "UPGRADED : " + val.getRequired().getDefinition().getName()
-                                            + ", id: " + val.getRequired().getId() + ", amount: " + val.getRequired().getAmount() + " --into-- " +
-                                            val.getReward().getDefinition().getName() + ", id: " + val.getReward().getId() + ", amount: " + val.getReward().getAmount());
-
-                                } else {
-                                    failed++;
-                                }
-                            } else {
-                                break;
-                            }
-                        }
-                        player.getPacketSender().sendMessage("You successfully upgraded " + success
-                                + " items and failed to upgrade " + failed + " items.");
-                    } else {
-                        if (definition.isNoted() && definition.isStackable()) {
-                            String name = definition.getName();
-                            definition = ItemDefinition.forId(val.getRequired().getId());
-                            String originalName = definition.getName();
-                            noted = name.equals(originalName);
-                        }
-                        if (noted) {
-                            if (player.getInventory().contains(val.getRequired().getId())) {
-                                player.getInventory().delete(val.getRequired());
-                            } else if (player.getInventory().contains(val.getRequired().getId() + 1)) {
-                                player.getInventory().delete(new Item(val.getRequired().getId() + 1,
-                                        val.getRequired().getAmount()));
-                            }
-                        } else {
-                            player.getInventory().delete(val.getRequired());
-                        }
-                        player.getInventory().delete(ItemDefinition.UPGRADE_TOKEN_ID, val.getCost());
-
-                        TimerTask task = new TimerTask() {
-                            int tick = 0;
-
-                            @Override
-                            public void run() {
-                                if (tick == 0) {
-                                    player.getPacketSender().sendMessage("You try to upgrade....");
-                                    player.getAchievementTracker().progress(AchievementData.UPGRADE_A_ITEM, 1);
-                                } else if (tick == 2) {
-                                    boolean success =  Misc.getRandomDouble(99) < getBoost(val.getSuccessRate());
-                                    if (success) {
-                                        player.getSkillManager().addExperience(Skill.INVENTION, 1000);
-                                        player.getPacketSender().sendMessage("You successfully upgraded your item!");
-                                        player.getAchievementTracker().progress(AchievementData.UPGRADE_2_TIMES, 1);
-                                        player.getInventory().add(val.getReward());
-                                        if (val.isRare()) {
-                                            String msg = "@blu@<img=5>Upgrade:<img=5>@red@ " + player.getUsername()
-                                                    + " Has successfully upgraded his "
-                                                    + val.getRequired().getDefinition().getName() + " to "
-                                                    + val.getReward().getDefinition().getName();
-                                            World.sendMessage(msg);
-                                        }
-
-                                    } else {
-                                        player.getPacketSender().sendMessage("You failed to upgrade!");
-                                    }
-                                    cancel();
-                                }
-                                tick++;
-                            }
-
-                        };
-
-                        Timer timer = new Timer();
-                        timer.schedule(task, 500, 500);
-                    }
-                }
+        int attempts = all ? EconomyRules.MAX_BATCH : 1;
+        int succeeded = 0, failed = 0;
+        String stopped = null;
+        for (int i = 0; i < attempts; i++) {
+            Item[] inputs = inputsFor(recipe);
+            if (inputs == null) {
+                stopped = "You do not have the required items.";
+                break;
             }
-        });
+            Item[] failure = EconomyInventory.plan(player.getInventory(), inputs, null);
+            if (failure == null) {
+                stopped = "You do not have the required items or tokens.";
+                break;
+            }
+            // Prove the reward fits before rolling: no charge if a success cannot be delivered.
+            Item[] success = EconomyInventory.plan(player.getInventory(), inputs, recipe.getReward());
+            if (success == null) {
+                stopped = "Make room in your inventory for the upgrade reward.";
+                break;
+            }
+            boolean won = EconomyRules.succeeds(getBoost(recipe.getSuccessRate()));
+            EconomyInventory.commit(player.getInventory(), won ? success : failure);
+            player.getAchievementTracker().progress(AchievementData.UPGRADE_A_ITEM, 1);
+            if (won) {
+                succeeded++;
+                StarterTasks.doProgress(player, StarterTasks.StarterTask.UPGRADE_ITEMS, 1);
+                player.getAchievementTracker().progress(AchievementData.UPGRADE_2_TIMES, 1);
+                player.getSkillManager().addExperience(Skill.INVENTION, 1000);
+                if (recipe.isRare()) {
+                    World.sendMessage("@blu@<img=5>[UPGRADE]<img=5>@red@ " + player.getUsername()
+                            + " has successfully upgraded " + recipe.getRequired().getDefinition().getName()
+                            + " to " + recipe.getReward().getDefinition().getName());
+                }
+                PlayerLogs.logUpgrades(player.getUsername(), "UPGRADED : "
+                        + recipe.getRequired().getDefinition().getName() + ", id: " + recipe.getRequired().getId()
+                        + ", amount: " + recipe.getRequired().getAmount() + " --into-- "
+                        + recipe.getReward().getDefinition().getName() + ", id: " + recipe.getReward().getId()
+                        + ", amount: " + recipe.getReward().getAmount());
+            } else {
+                failed++;
+            }
+        }
+        if (succeeded + failed > 0) {
+            player.sendMessage("Upgrades: " + succeeded + " successful, " + failed + " failed.");
+        }
+        if (stopped != null) {
+            player.sendMessage(stopped);
+        } else if (all) {
+            player.sendMessage("Batch limit reached (100 attempts). You can upgrade again.");
+        }
     }
-    
+
+    private Item[] inputsFor(Upgradeables recipe) {
+        Item required = recipe.getRequired();
+        int id = required.getId(), amount = required.getAmount();
+        int plain = Math.min(amount, player.getInventory().getAmount(id));
+        int remaining = amount - plain;
+        ItemDefinition base = ItemDefinition.forId(id);
+        ItemDefinition note = ItemDefinition.forId(id + 1);
+        if (remaining > 0 && (base.isNoted() || !note.isNoted()
+                || !note.getName().equals(base.getName())
+                || player.getInventory().getAmount(id + 1) < remaining)) {
+            return null;
+        }
+        ArrayList<Item> inputs = new ArrayList<>();
+        if (plain > 0) inputs.add(new Item(id, plain));
+        if (remaining > 0) inputs.add(new Item(id + 1, remaining));
+        if (recipe.getCost() > 0) inputs.add(new Item(ItemDefinition.UPGRADE_TOKEN_ID, recipe.getCost()));
+        return inputs.toArray(new Item[0]);
+    }
+
     public double getBoost(double chance){
         double percentBoost = 0D;
         if (player.getAmountDonated() >= Store.ZENYTE_DONATION_AMOUNT ||
@@ -304,34 +240,8 @@ public class UpgradeInterface {
         return chance;
     }
 
-    private boolean getRestrictions(Upgradeables data, boolean all) {
-        ItemDefinition definition = ItemDefinition.forId(data.getRequired().getId() + 1);
-        boolean noted = false;
-        if (definition.isNoted() && definition.isStackable()) {
-            String name = definition.getName();
-            definition = ItemDefinition.forId(data.getRequired().getId());
-            String originalName = definition.getName();
-            noted = name.equals(originalName);
-        }
-        if (noted && player.getInventory().contains(data.getRequired().getId() + 1)) {
-            int amount = all ? player.getInventory().getAmount(data.getRequired().getId() + 1) : 1;
-            if (!player.getInventory().contains(data.getRequired().getId() + 1) && !player.getInventory().contains(ItemDefinition.UPGRADE_TOKEN_ID, amount *
-                            data.getCost())) {
-                player.getPacketSender().sendMessage("You do not have the required items!");
-                return false;
-            }
-        } else {
-            if (!player.getInventory().contains(data.getRequired().getId()) ||
-                    !player.getInventory().contains(ItemDefinition.UPGRADE_TOKEN_ID,  data.getCost())) {
-                player.getPacketSender().sendMessage("You do not have the required items!");
-                return false;
-            }
-        }
-        return true;
-    }
-
     public void handleItemAction(int slot) {
-        if (upgradeablesArrayList != null && upgradeablesArrayList.get(slot) != null) {
+        if (upgradeablesArrayList != null && slot >= 0 && slot < upgradeablesArrayList.size()) {
             showUpgrade(upgradeablesArrayList.get(slot));
         }
     }
@@ -343,7 +253,7 @@ public class UpgradeInterface {
 
         player.getPacketSender().sendItemOnInterface(62210, upgrade.getReward());
         player.getPacketSender().sendString(62231, "Tokens req: @whi@" + Misc.formatNumber(upgrade.getCost()));
-        player.getPacketSender().sendString(62234, "Success rate: @whi@" + Misc.format(upgrade.getSuccessRate()) + "%");
+        player.getPacketSender().sendString(62234, "Success rate: @whi@" + String.format(java.util.Locale.ROOT, "%.2f", EconomyRules.chance(getBoost(upgrade.getSuccessRate()))) + "%");
 
     }
 
@@ -365,9 +275,6 @@ public class UpgradeInterface {
                 }
             }
 
-            if (selectedUpgrade != null) {
-                showUpgrade (selectedUpgrade);
-            } else
             selectedUpgrade = null;
 
             player.getPacketSender().sendInterface(62200);
