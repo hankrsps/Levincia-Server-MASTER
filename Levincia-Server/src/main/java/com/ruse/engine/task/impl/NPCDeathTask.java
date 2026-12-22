@@ -145,7 +145,7 @@ public class NPCDeathTask extends Task {
 //                        killer = damageDealer == null ? null : damageDealer.getPlayer();
 //                    }
                     if (killer != null) {
-                        killer.getCollectionLog2().registerkill(npc.getId());
+                        killer.getCollectionLog2().registerNpcDeath(npc.getId());
                         boolean boss = (npc.getDefaultConstitution() > 2000);
                         if (!Nex.nexMinion(npc.getId()) && npc.getId() != 1158
                                 && !(npc.getId() >= 3493 && npc.getId() <= 3497)) {

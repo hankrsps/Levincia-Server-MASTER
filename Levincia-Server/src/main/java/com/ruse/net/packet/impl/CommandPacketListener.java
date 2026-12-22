@@ -113,6 +113,15 @@ public class CommandPacketListener implements PacketListener {
 
     private static void playerCommands(final Player player, String[] command, String wholeCommand) throws IOException {
 
+        if (command[0].equalsIgnoreCase("journey")) {
+            com.ruse.world.content.journey.Journey.show(player);
+            return;
+        }
+        if (command[0].equalsIgnoreCase("journeyclaim")) {
+            com.ruse.world.content.journey.Journey.claim(player);
+            return;
+        }
+
         if (command[0].equalsIgnoreCase ("members")) {
             player.membershipInterfaceHandler.openBenefitTab ();
         }
