@@ -1,6 +1,7 @@
 package com.ruse.world.content.upgrading;
 
 import com.ruse.model.Item;
+import com.ruse.world.content.economy.EconomyRules;
 import lombok.Getter;
 
 import java.util.ArrayList;
@@ -154,6 +155,10 @@ public enum Upgradeables {
     private Item required, reward;
     private int cost, successRate;
     private boolean rare;
+
+    public int getCost() {
+        return EconomyRules.upgradeCost(type.ordinal() + 1, cost);
+    }
 
     Upgradeables(UpgradeType type, Item required, Item reward, int cost, int successRate, boolean rare) {
         this.type = type;
