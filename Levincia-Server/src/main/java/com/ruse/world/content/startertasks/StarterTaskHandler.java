@@ -2,6 +2,7 @@ package com.ruse.world.content.startertasks;
 
 import com.ruse.world.entity.impl.player.Player;
 
+import java.util.Arrays;
 import java.util.Calendar;
 import java.util.GregorianCalendar;
 import java.util.TimeZone;
@@ -89,7 +90,8 @@ public class StarterTaskHandler {
     }
 
     public void setCompleted(boolean[] completed) {
-        this.completed = completed;
+        this.completed = completed == null ? new boolean[MAXIMUM_TIER_ACHIEVEMENTS]
+                : Arrays.copyOf(completed, MAXIMUM_TIER_ACHIEVEMENTS);
     }
 
     public int getAmountRemaining(int index) {
@@ -101,7 +103,12 @@ public class StarterTaskHandler {
     }
 
     public void setAmountRemaining(int[] amountRemaining) {
-        this.amountRemaining = amountRemaining;
+        this.amountRemaining = amountRemaining == null ? new int[MAXIMUM_TIER_ACHIEVEMENTS]
+                : Arrays.copyOf(amountRemaining, MAXIMUM_TIER_ACHIEVEMENTS);
+        for (StarterTasks.StarterTask task : StarterTasks.StarterTask.values()) {
+            int index = task.ordinal();
+            this.amountRemaining[index] = Math.max(0, Math.min(task.getAmount(), this.amountRemaining[index]));
+        }
     }
 
     public void setAmountRemaining(int index, int amountRemaining) {
