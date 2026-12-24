@@ -4813,17 +4813,6 @@
     "currency": 995
   },
   {
-    "id": 83,
-    "name": "Pet Shop",
-    "items": [
-      {
-        "id": 1561,
-        "amount": 2000000000
-      }
-    ],
-    "currency": 995
-  },
-  {
     "id": 84,
     "name": "Bob's Brilliant Axes",
     "items": [
