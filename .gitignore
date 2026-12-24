@@ -1,1 +1,20 @@
 .tools/
+
+# Local build and tooling output
+**/target/
+**/__pycache__/
+*.py[cod]
+/custom-map-staging/
+/custom-map-export/
+/custom-map-previews/
+/levincia-backups/
+
+# Runtime player/account data (existing tracked copies require separate cleanup)
+/Levincia-Server/data/saves/characters/
+/Levincia-Server/data/saves/logs/
+/Levincia-Server/data/saves/housing/
+/Levincia-Server/logs/
+*.log
+.env
+.env.*
+!.env.example
