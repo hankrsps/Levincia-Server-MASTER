@@ -1,0 +1,15 @@
+# Copy to Levincia-Server/data/def/starter-kit.properties only on a test server.
+# Keep disabled until matching new item definitions exist in both server and client.
+enabled=false
+approval=NOT_TESTED
+# Replace existing starter armor/weapons with VERIFIED new item IDs.
+# The existing definition must have the matching equipment slot.
+# Example format only, do not uncomment without reserving and defining a new ID:
+# replace.1153=VERIFIED_NEW_ID|Aurora Vanguard Helm
+# replace.1115=VERIFIED_NEW_ID|Aurora Vanguard Cuirass
+# replace.1067=VERIFIED_NEW_ID|Aurora Vanguard Greaves
+# Other modes use separate head/body/leg IDs listed in StartScreen.java.
+# The base weapons must be verified from the actual server item definitions.
+# Owner cape item 7995 is never accepted as a replacement.
+# After full cache and server validation: set approval=client-and-server-tested
+# then enabled=true, restart both and test each mode on fresh test accounts.
