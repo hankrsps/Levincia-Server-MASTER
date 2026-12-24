@@ -22,10 +22,9 @@ public class Legends {
 
     public static void start(LegendsRaidParty party) {
 
+        if (party == null || party.getOwner() == null || party.getPlayers().isEmpty()) return;
         Player p = party.getOwner();
         p.getPacketSender().sendInterfaceRemoval();
-
-        System.out.println(party.getOwner() == null ? "null" : "not null");
 
         if (party.hasEnteredRaids()) {
             p.getPacketSender().sendMessage("your party is already in a raids!");
@@ -70,7 +69,6 @@ public class Legends {
                     CurseHandler.deactivateAll(member);
                     stop();
                 }
-
 
             });
             member.getSkillManager().stopSkilling();
@@ -212,24 +210,24 @@ public class Legends {
 
                     @Override
                     protected void execute() {
-                        if ((party.getOwner().getLocation() != Locations.Location.ZOMBIE)
-                                || party.getPlayers().size() <= 0) {
+                        if (!party.hasEnteredRaids()) {
+                            stop();
+                            return;
+                        }
+                        if (party.getOwner() == null || party.getPlayers().isEmpty()
+                                || party.getOwner().getLocation() != Locations.Location.ZOMBIE) {
                             party.sendMessage("@red@Your party has failed to defeat the Raids [2]");
                             destroyInstance(party);
                             stop();
-                            
-                            
+                            return;
                         }
-
-                        if (!party.hasEnteredRaids())
-                            stop();
 
                         int count = 0;
                         for (NPC npc : npcs) {
                             if (npc.getConstitution() <= 0)
                                 count++;
                         }
-                        if (count >= npcs.size()) {
+                        if (tick > 4 && !npcs.isEmpty() && count >= npcs.size()) {
                             if (wave == 1)
                                 secondWave(party);
                             else if (wave == 2)
@@ -241,6 +239,7 @@ public class Legends {
                             else
                                 finishRaid(party);
                             stop();
+                            return;
                         }
 
                         if (tick == 4) {
@@ -271,7 +270,9 @@ public class Legends {
     }
 
     public static void spawnNpc(LegendsRaidParty party, NPC npc) {
+        if (!party.hasEnteredRaids() || party.getPlayers().isEmpty()) return;
         World.register(npc);
+        party.getNpcs().addIfAbsent(npc);
         Player player = randomPlayer(party);
         npc.getMovementQueue().setFollowCharacter(player);
         npc.getCombatBuilder().attack(player);
@@ -288,57 +289,38 @@ public class Legends {
     }
 
     public static void finishRaid(LegendsRaidParty party) {
+        if (!party.hasEnteredRaids()) return;
+        // Finalize exactly once on the game thread before a new run can begin.
         party.enteredDungeon(false);
-
-        for (Player member : party.getPlayers()) {
-            member.getPacketSender().sendInterfaceRemoval();
-        }
-
-        TaskManager.submit(new Task(3, false) {
-
-            @Override
-            public void execute() {
-                party.sendMessage("@red@Your party has completed the League of Legends Raids!");
-
-                for (Player player : party.getPlayers()) {
-
-                    for (Player member : party.getPlayers()) {
-                        member.getInventory().add(18404, 1);
-                        member.getSeasonPass().addExperience(2);
-                        member.getDailyTaskManager().submitProgressToIdentifier(14, 1);
-                        member.getAchievementTracker().progress(AchievementData.RAIDER, 1);
-                        StarterTasks.doProgress(member, StarterTasks.StarterTask.ISLAND_RAIDS);
-                        member.getPointsHandler().incrementZombieRaidKC(1);
-                        if (ServerPerks.getInstance().getActivePerk() == ServerPerks.Perk.RAIDS_LOOT) {
-                            member.getInventory().add(18404, 1);
-                        }
-                        if (player.getEquipment().contains(23484) && Misc.getRandom (100) < 3) {
-                            member.getInventory().add(18404, 1);
-                            member.sendMessage("@red@Your Legends Costume increased your boxes earned!");
-                        }
-                        if (player.getAmountDonated () > 20000 && Misc.getRandom (100) < 5) {
-                            member.getInventory().add(18404, 1);
-                            member.sendMessage("@red@Your Donator rank increased your boxes earned!");
-                        }
-                    }
-                    party.moveTo(LegendsData.lobbyPosition);
-                    player.getRaidsParty().enteredDungeon(false);
-                    party.setDeathCount(0);
-                    party.setKills(0);
-                    party.setCurrentPhase(1);
-
-
-                    if (player.getRaidsParty() != null) {
-                        player.getRaidsParty().remove(player, true);
-                        player.sendMessage("You left your Raids party.");
-                    }
-                    Cases.grantCasket(player, 10);
+        party.sendMessage("@red@Your party has completed the League of Legends Raids!");
+        try {
+            for (Player member : new ArrayList<>(party.getPlayers())) {
+                if (member == null || !member.isRegistered()
+                        || member.getPosition().getZ() != party.getHeight()
+                        || member.getLocation() != Locations.Location.ZOMBIE) continue;
+                member.getPacketSender().sendInterfaceRemoval();
+                member.getInventory().add(18404, 1);
+                member.getSeasonPass().addExperience(2);
+                member.getDailyTaskManager().submitProgressToIdentifier(14, 1);
+                member.getAchievementTracker().progress(AchievementData.RAIDER, 1);
+                StarterTasks.doProgress(member, StarterTasks.StarterTask.ISLAND_RAIDS);
+                member.getPointsHandler().incrementZombieRaidKC(1);
+                if (ServerPerks.getInstance().getActivePerk() == ServerPerks.Perk.RAIDS_LOOT) {
+                    member.getInventory().add(18404, 1);
                 }
-                party.getPlayers().clear();
-                stop();
+                if (member.getEquipment().contains(23484) && Misc.getRandom (100) < 3) {
+                    member.getInventory().add(18404, 1);
+                    member.sendMessage("@red@Your Legends Costume increased your boxes earned!");
+                }
+                if (member.getAmountDonated () > 20000 && Misc.getRandom (100) < 5) {
+                    member.getInventory().add(18404, 1);
+                    member.sendMessage("@red@Your Donator rank increased your boxes earned!");
+                }
+                Cases.grantCasket(member, 10);
             }
-        });
-
+        } finally {
+            destroyInstance(party);
+        }
     }
 
     public static Box getLoot(Box[] loot, int size) {
@@ -354,23 +336,32 @@ public class Legends {
         if (possibleDropsCount > 0) {
             return possibleDrops[Misc.getRandom((possibleDropsCount - 1))];
         } else {
-            return loot[Misc.getRandom((possibleDropsCount - 1))];
+            return loot[Misc.getRandom(loot.length - 1)];
         }
     }
 
     public static void destroyInstance(LegendsRaidParty party) {
-
-        for (Player member : party.getPlayers()) {
-            member.setEnteredZombieRaids(false);
-        }
-        party.moveTo(LegendsData.lobbyPosition);
+        if (party == null) return;
         party.enteredDungeon(false);
+        for (Player member : new ArrayList<>(party.getPlayers())) {
+            if (member == null) continue;
+            member.setEnteredZombieRaids(false);
+            member.setZombieRaidsParty(null);
+            if (member.isRegistered()) {
+                member.getPacketSender().sendInterfaceRemoval();
+                if (member.getPosition().getZ() == party.getHeight()
+                        && member.getLocation() == Locations.Location.ZOMBIE) member.moveTo(LegendsData.lobbyPosition);
+            }
+        }
         party.getPlayers().clear();
-
+        party.setDeathCount(0);
+        party.setKills(0);
+        party.setCurrentPhase(1);
         for (NPC npc : party.getNpcs()) {
-            if (npc != null && npc.getPosition().getZ() == party.getHeight())
+            if (npc != null && npc.isRegistered() && npc.getPosition().getZ() == party.getHeight())
                 World.deregister(npc);
         }
+        party.getNpcs().clear();
     }
 
 }
