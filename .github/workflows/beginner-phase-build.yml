@@ -9,6 +9,7 @@ on:
       - 'tools/**'
       - 'custom-assets/maps/expansion-v1/**'
       - 'custom-assets/ashen-v3/**'
+      - 'custom-assets/aurora/**'
       - '.gitignore'
       - 'run-server.bat'
       - '.github/workflows/beginner-phase-build.yml'
@@ -19,6 +20,7 @@ on:
       - 'tools/**'
       - 'custom-assets/maps/expansion-v1/**'
       - 'custom-assets/ashen-v3/**'
+      - 'custom-assets/aurora/**'
       - '.gitignore'
       - 'run-server.bat'
       - '.github/workflows/beginner-phase-build.yml'
@@ -68,6 +70,10 @@ jobs:
           python3 custom-assets/ashen-v3/generate.py --out "$test_dir/characters"
           python3 custom-assets/ashen-v3/generate_scenery.py --palette-template "$test_dir/maps/palette_TEMPLATE.json" --out "$test_dir/scenery"
           python3 custom-assets/ashen-v3/encode_317.py --source "$test_dir/characters" "$test_dir/scenery" --out "$test_dir/native" --units-per-meter 100
+      - name: Aurora starter profile and grant regression tests
+        run: python3 tools/tests/test_aurora_starter.py
+      - name: Aurora inventory staging and 32px projection regression tests
+        run: python3 tools/tests/test_aurora_stage.py
       - name: Health check regression tests
         run: python3 tools/tests/test_healthcheck.py
       - name: Custom region source smoke test
