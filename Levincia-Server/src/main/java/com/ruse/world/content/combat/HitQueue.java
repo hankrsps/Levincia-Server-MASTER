@@ -173,8 +173,8 @@ public class HitQueue {
 								.getAOEData(p.getEquipment().get(Equipment.WEAPON_SLOT).getId());
 
 						if (aoeData != null && aoeData.getRadius() > 0) {
-							AOEHandler.handleAttack(p, victim, aoeData.getMinDamage(), aoeData.getMaxDamage(),
-									aoeData.getRadius(), aoeData.getIcon());
+							AOEHandler.handleAttack(p, victim, damage, aoeData.getRadius(),
+									aoeData.getIcon(), container.getCombatType());
 						}
 
 
