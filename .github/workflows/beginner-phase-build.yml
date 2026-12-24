@@ -8,6 +8,7 @@ on:
       - 'Levincia-Client-Master/Levincia-Client/**'
       - 'tools/**'
       - 'custom-assets/maps/expansion-v1/**'
+      - 'custom-assets/ashen-v3/**'
       - '.gitignore'
       - 'run-server.bat'
       - '.github/workflows/beginner-phase-build.yml'
@@ -17,6 +18,7 @@ on:
       - 'Levincia-Client-Master/Levincia-Client/**'
       - 'tools/**'
       - 'custom-assets/maps/expansion-v1/**'
+      - 'custom-assets/ashen-v3/**'
       - '.gitignore'
       - 'run-server.bat'
       - '.github/workflows/beginner-phase-build.yml'
@@ -44,6 +46,28 @@ jobs:
             Levincia-Server/src/main/java/com/ruse/world/content/progressionzone/ProgressionState.java \
             tools/tests/StabilitySmokeTest.java
           java -cp "$test_dir" StabilitySmokeTest
+      - name: AoE configuration regression test
+        shell: bash
+        run: |
+          test_dir="$(mktemp -d)"
+          javac --release 11 -d "$test_dir" \
+            Levincia-Server/src/main/java/com/ruse/model/CombatIcon.java \
+            Levincia-Server/src/main/java/com/ruse/world/content/aoe/AOEWeaponData.java \
+            Levincia-Server/src/main/java/com/ruse/world/content/aoe/AOESystem.java \
+            tools/tests/AOEConfigSmokeTest.java
+          (cd "$test_dir" && java -cp "$test_dir" AOEConfigSmokeTest)
+      - name: Local backup and recovery regression tests
+        run: python3 tools/tests/test_backup.py
+      - name: Custom region allocation regression tests
+        run: python3 tools/tests/test_region_staging.py
+      - name: Original static model pipeline smoke test
+        shell: bash
+        run: |
+          test_dir="$(mktemp -d)"
+          python3 custom-assets/maps/expansion-v1/build_maps.py --out "$test_dir/maps"
+          python3 custom-assets/ashen-v3/generate.py --out "$test_dir/characters"
+          python3 custom-assets/ashen-v3/generate_scenery.py --palette-template "$test_dir/maps/palette_TEMPLATE.json" --out "$test_dir/scenery"
+          python3 custom-assets/ashen-v3/encode_317.py --source "$test_dir/characters" "$test_dir/scenery" --out "$test_dir/native" --units-per-meter 100
       - name: Health check regression tests
         run: python3 tools/tests/test_healthcheck.py
       - name: Custom region source smoke test
