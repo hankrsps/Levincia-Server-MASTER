@@ -22,8 +22,6 @@ import java.util.ArrayList;
 
 public class TelosRaid {
 
-
-
     public static boolean canEnter(Player player, TelosRaidParty party) {
         if (!hasRequirements(party))
             return false;
@@ -39,11 +37,11 @@ public class TelosRaid {
     public static boolean hasRequirements(TelosRaidParty party) {
         for (Player player : party.getPlayers()) {
             if (player.getRights() == PlayerRights.OWNER || player.getRights() == PlayerRights.YOUTUBER)
-                return true;
+                continue;
 
-            if ((party.getDifficulty().equals(RaidDifficulty.INTERMEDIATE)
+            if ((party.getDifficulty().equals(RaidDifficulty.INTERMEDIATE1)
                     && player.getEasyElderGodKC() < party.getDifficulty().getGodsRequirement().getPreviousDifficultyAmount())
-                    || (party.getDifficulty().equals(RaidDifficulty.ADVANCED)
+                    || (party.getDifficulty().equals(RaidDifficulty.ADVANCED1)
                     && player.getMedElderGodKC() < 200)) {
                 party.sendMessage(player.getUsername() + " does not have the correct kill requirements to partake in the Elder Gods Raids!");
                 party.sendMessage("Every party member must have at least " + party.getDifficulty().getGodsRequirement().getPreviousDifficultyAmount() + " completions of the previous difficulty.");
@@ -68,6 +66,7 @@ public class TelosRaid {
 
     public static void start(TelosRaidParty party) {
 
+        if (party == null || party.getOwner() == null || party.getPlayers().isEmpty()) return;
         Player p = party.getOwner();
         p.getPacketSender().sendInterfaceRemoval();
         if (!canEnter(p, party))
@@ -143,7 +142,7 @@ public class TelosRaid {
         NPC npc = new NPC(9899, new Position(2922, 2927, party.getHeight()));
 
         double hp = (npc.getConstitution() + ((party.getPlayers().size() - 1) * npc.getConstitution()));
-        if (party.getDifficulty() == RaidDifficulty.ADVANCED)
+        if (party.getDifficulty() == RaidDifficulty.ADVANCED1)
             hp *= 2.5D;
         /*
         boss.setConstitution((long) hp);
@@ -207,24 +206,24 @@ public class TelosRaid {
 
                     @Override
                     protected void execute() {
-                        if ((party.getOwner().getLocation() != Locations.Location.TELOS)
-                                || party.getPlayers().size() <= 0) {
+                        if (!party.hasEnteredRaids()) {
+                            stop();
+                            return;
+                        }
+                        if (party.getOwner() == null || party.getPlayers().isEmpty()
+                                || party.getOwner().getLocation() != Locations.Location.TELOS) {
                             party.sendMessage("@red@Your party has failed to kill the Elder Gods!");
                             destroyInstance(party);
                             stop();
-                            
-                            
+                            return;
                         }
-
-                        if (!party.hasEnteredRaids())
-                            stop();
 
                         int count = 0;
                         for (NPC npc : npcs) {
                             if (npc.getConstitution() <= 0)
                                 count++;
                         }
-                        if (count >= npcs.size()) {
+                        if (tick > 3 && !npcs.isEmpty() && count >= npcs.size()) {
                             if (wave == 1)
                                 secondWave(party);
                             else if (wave == 2)
@@ -232,6 +231,7 @@ public class TelosRaid {
                             else if (wave == 3)
                                 finishRaid(party);
                             stop();
+                            return;
                         }
 
                         if (tick == 3) {
@@ -241,8 +241,6 @@ public class TelosRaid {
                                 Dragonkin.minions_spawned = false;
                                 party.sendMessage ("@red@The second wave has started!");
                             } else if (wave == 3)
-                                party.sendMessage("@red@The third wave has started!");
-                            else if (wave == 4)
                                 party.sendMessage("@red@Final boss Telos has appeared!");
                             for (NPC npc : npcs) {
                                 spawnNpc(party, npc);
@@ -261,7 +259,9 @@ public class TelosRaid {
     }
 
     public static void spawnNpc(TelosRaidParty party, NPC npc) {
+        if (!party.hasEnteredRaids() || party.getPlayers().isEmpty()) return;
         World.register(npc);
+        party.getNpcs().addIfAbsent(npc);
         Player player = randomPlayer(party);
         npc.getMovementQueue().setFollowCharacter(player);
         npc.getCombatBuilder().attack(player);
@@ -286,112 +286,88 @@ public class TelosRaid {
     }
 
     public static void finishRaid(TelosRaidParty party) {
-
+        if (!party.hasEnteredRaids()) return;
+        // Finalize exactly once on the game thread before a new run can begin.
         party.enteredDungeon(false);
+        long timerElapsed = party.getTimer().elapsed();
+        party.sendMessage("@red@Your party has completed the raid!");
+        try {
+            for (Player member : new ArrayList<>(party.getPlayers())) {
+                if (member == null || !member.isRegistered()
+                        || member.getPosition().getZ() != party.getHeight()
+                        || member.getLocation() != Locations.Location.TELOS) continue;
+                member.getPacketSender().sendInterfaceRemoval();
+                if (party.getDifficulty() == RaidDifficulty.EASY1) {
+                    if (member.getElderDropRate() + 0.25D >= 100D)
+                        member.setElderDropRate( 100D);
+                    else
+                        member.setElderDropRate(member.getElderDropRate() + 0.25D);
 
-        for (Player member : party.getPlayers()) {
-        member.getPacketSender().sendInterfaceRemoval();
-    }
-
-        TaskManager.submit(new Task(3, false) {
-
-        @Override
-        public void execute() {
-            long timerElapsed = party.getTimer().elapsed();
-            String timeString = Misc.formatTime(timerElapsed);
-            String prefix = "Easy";
-            if (party.getDifficulty() == RaidDifficulty.INTERMEDIATE) {
-                prefix = "Medium";
-            } else if (party.getDifficulty() == RaidDifficulty.ADVANCED) {
-                prefix = "Hard";
-            }
-            //party.sendMessage("Elder Gods ("+prefix+") completion time: @red@" + timeString);
-            for (Player player : party.getPlayers()) {
-                for (Player member : party.getPlayers()) {
-                        if (member.getElderDropRate() + 0.25D >= 100D)
-                            member.setElderDropRate( 100D);
-                        else
-                    if (party.getDifficulty() == RaidDifficulty.EASY1) {
-                        if (member.getElderDropRate() + 0.25D >= 100D)
-                            member.setElderDropRate( 100D);
-                        else
-                            member.setElderDropRate(member.getElderDropRate() + 0.25D);
-
-                        if (member.getElderEasyTimer() <= 0
-                                || timerElapsed < member.getElderEasyTimer()) {
-                            member.setElderEasyTimer(timerElapsed);
-                        }
-                       // member.sendMessage("Personal Best ("+prefix+"): " + Misc.formatTime(member.getElderEasyTimer()));
-                    } else if (party.getDifficulty() == RaidDifficulty.INTERMEDIATE1) {
-                        if (member.getElderDropRate() + 0.5D >= 100D)
-                            member.setElderDropRate( 100D);
-                        else
-                            member.setElderDropRate(member.getElderDropRate() + 0.5D);
-
-                        if (member.getElderMedTimer() <= 0
-                                || timerElapsed < member.getElderMedTimer()) {
-                            member.setElderMedTimer(timerElapsed);
-                        }
-                      //  member.sendMessage("Personal Best ("+prefix+"): " + Misc.formatTime(member.getElderMedTimer()));
-                    } else if (party.getDifficulty() == RaidDifficulty.ADVANCED1) {
-
-                        if (member.getElderDropRate() + 1D >= 100D)
-                            member.setElderDropRate( 100D);
-                        else
-                            member.setElderDropRate(member.getElderDropRate() + 1D);
-
-                        if (member.getElderHardTimer() <= 0
-                                || timerElapsed < member.getElderHardTimer()) {
-                            member.setElderHardTimer(timerElapsed);
-                        }
-                       // member.sendMessage("Personal Best ("+prefix+"): " + Misc.formatTime(member.getElderHardTimer()));
-                    }
-                    if (party.getDifficulty() == RaidDifficulty.EASY1) {
-                        member.setEasyElderGodKC(member.getEasyElderGodKC() + 1);
-                        member.sendMessage("@blu@Elder Gods (Easy) KC: " + member.getEasyElderGodKC());
-                    } else if (party.getDifficulty() == RaidDifficulty.INTERMEDIATE1) {
-                        member.setMedElderGodKC(member.getMedElderGodKC() + 1);
-                        member.sendMessage("@blu@Elder Gods (Medium) KC: " + member.getMedElderGodKC());
-                    } else if (party.getDifficulty() == RaidDifficulty.ADVANCED1) {
-                        member.setHardElderGodKC(member.getHardElderGodKC() + 1);
-                        member.sendMessage("@blu@Elder Gods (Hard) KC: " + member.getHardElderGodKC());
-                    }
-                    member.getAchievementTracker().progress(AchievementData.NECROTIC, 1);
-                    TelosLoot.handleLoot(member, party.getDifficulty());
-                    member.getSeasonPass().addExperience(2);
-                    Cases.grantCasket(player, 10);
-                    if (ServerPerks.getInstance().getActivePerk() == ServerPerks.Perk.RAIDS_LOOT) {
-                        TelosLoot.handleLoot(member, party.getDifficulty());
-                    }
-                    int random = Misc.inclusiveRandom(1,100);
-                    if (player.getAmountDonated () > 20000 && random < 5) {
-                        TelosLoot.handleLoot(member, party.getDifficulty());
-                        member.sendMessage("You received a second drop as a chance from your donator rank.");
-                    } else if ( member.getAmountDonated() >= 10000 && random <= 3
-                            || member.getAmountDonated() >= 5000 && random <= 2
-                            || member.getAmountDonated() >= 1000 && random <= 1) {
-                        member.sendMessage("You received a second drop as a chance from your donator rank.");
-                       TelosLoot.handleLoot(member, party.getDifficulty());
+                    if (member.getElderEasyTimer() <= 0
+                            || timerElapsed < member.getElderEasyTimer()) {
+                        member.setElderEasyTimer(timerElapsed);
                     }
 
-                    member.getDailyTaskManager().submitProgressToIdentifier(35, 1);
-                    member.getAchievementTracker().progress(AchievementData.RAIDER, 1);
-                    member.getPointsHandler().incrementTelosKC(1);
+                } else if (party.getDifficulty() == RaidDifficulty.INTERMEDIATE1) {
+                    if (member.getElderDropRate() + 0.5D >= 100D)
+                        member.setElderDropRate( 100D);
+                    else
+                        member.setElderDropRate(member.getElderDropRate() + 0.5D);
+
+                    if (member.getElderMedTimer() <= 0
+                            || timerElapsed < member.getElderMedTimer()) {
+                        member.setElderMedTimer(timerElapsed);
+                    }
+
+                } else if (party.getDifficulty() == RaidDifficulty.ADVANCED1) {
+
+                    if (member.getElderDropRate() + 1D >= 100D)
+                        member.setElderDropRate( 100D);
+                    else
+                        member.setElderDropRate(member.getElderDropRate() + 1D);
+
+                    if (member.getElderHardTimer() <= 0
+                            || timerElapsed < member.getElderHardTimer()) {
+                        member.setElderHardTimer(timerElapsed);
+                    }
+
                 }
-                party.moveTo(ElderGodsData.LOBBY);
-                player.getZombieRaidsParty ().enteredDungeon(false);
-                party.setDeathCount(0);
-                party.setKills(0);
-                party.setCurrentPhase(1);
+                if (party.getDifficulty() == RaidDifficulty.EASY1) {
+                    member.setEasyElderGodKC(member.getEasyElderGodKC() + 1);
+                    member.sendMessage("@blu@Elder Gods (Easy) KC: " + member.getEasyElderGodKC());
+                } else if (party.getDifficulty() == RaidDifficulty.INTERMEDIATE1) {
+                    member.setMedElderGodKC(member.getMedElderGodKC() + 1);
+                    member.sendMessage("@blu@Elder Gods (Medium) KC: " + member.getMedElderGodKC());
+                } else if (party.getDifficulty() == RaidDifficulty.ADVANCED1) {
+                    member.setHardElderGodKC(member.getHardElderGodKC() + 1);
+                    member.sendMessage("@blu@Elder Gods (Hard) KC: " + member.getHardElderGodKC());
+                }
+                member.getAchievementTracker().progress(AchievementData.NECROTIC, 1);
+                TelosLoot.handleLoot(member, party.getDifficulty());
+                member.getSeasonPass().addExperience(2);
+                Cases.grantCasket(member, 10);
+                if (ServerPerks.getInstance().getActivePerk() == ServerPerks.Perk.RAIDS_LOOT) {
+                    TelosLoot.handleLoot(member, party.getDifficulty());
+                }
+                int random = Misc.inclusiveRandom(1,100);
+                if (member.getAmountDonated () > 20000 && random < 5) {
+                    TelosLoot.handleLoot(member, party.getDifficulty());
+                    member.sendMessage("You received a second drop as a chance from your donator rank.");
+                } else if ( member.getAmountDonated() >= 10000 && random <= 3
+                        || member.getAmountDonated() >= 5000 && random <= 2
+                        || member.getAmountDonated() >= 1000 && random <= 1) {
+                    member.sendMessage("You received a second drop as a chance from your donator rank.");
+                   TelosLoot.handleLoot(member, party.getDifficulty());
+                }
 
+                member.getDailyTaskManager().submitProgressToIdentifier(35, 1);
+                member.getAchievementTracker().progress(AchievementData.RAIDER, 1);
+                member.getPointsHandler().incrementTelosKC(1);
             }
-            party.getPlayers().clear();
-            stop();
+        } finally {
+            destroyInstance(party);
         }
-    });
-
-}
-
+    }
 
     public static Box getLoot(Box[] loot, int size) {
 
@@ -406,23 +382,32 @@ public class TelosRaid {
         if (possibleDropsCount > 0) {
             return possibleDrops[Misc.getRandom((possibleDropsCount - 1))];
         } else {
-            return loot[Misc.getRandom((possibleDropsCount - 1))];
+            return loot[Misc.getRandom(loot.length - 1)];
         }
     }
 
     public static void destroyInstance(TelosRaidParty party) {
-
-        for (Player member : party.getPlayers()) {
-            member.setEnteredTelosRaids(false);
-        }
-        party.moveTo(ElderGodsData.LOBBY);
+        if (party == null) return;
         party.enteredDungeon(false);
+        for (Player member : new ArrayList<>(party.getPlayers())) {
+            if (member == null) continue;
+            member.setEnteredTelosRaids(false);
+            member.setTelosRaidParty(null);
+            if (member.isRegistered()) {
+                member.getPacketSender().sendInterfaceRemoval();
+                if (member.getPosition().getZ() == party.getHeight()
+                        && member.getLocation() == Locations.Location.TELOS) member.moveTo(ElderGodsData.LOBBY);
+            }
+        }
         party.getPlayers().clear();
-
+        party.setDeathCount(0);
+        party.setKills(0);
+        party.setCurrentPhase(1);
         for (NPC npc : party.getNpcs()) {
-            if (npc != null && npc.getPosition().getZ() == party.getHeight())
+            if (npc != null && npc.isRegistered() && npc.getPosition().getZ() == party.getHeight())
                 World.deregister(npc);
         }
+        party.getNpcs().clear();
     }
 
 }
