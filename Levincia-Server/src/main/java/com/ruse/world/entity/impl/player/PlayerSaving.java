@@ -11,7 +11,7 @@ import org.apache.commons.lang3.text.WordUtils;
 import org.mindrot.jbcrypt.BCrypt;
 
 import java.io.File;
-import java.io.FileWriter;
+import java.nio.charset.Charset;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.logging.Level;
@@ -25,19 +25,8 @@ public class PlayerSaving {
 			return;
 		// Create the path and file objects.
 		Path path = Paths.get("./data/saves/characters/", player.getUsername() + ".json");
-		File file = path.toFile();
-		file.getParentFile().setWritable(true);
-
-		// Attempt to make the player save directory if it doesn't
-		// exist.
-		if (!file.getParentFile().exists()) {
-			try {
-				file.getParentFile().mkdirs();
-			} catch (SecurityException e) {
-				// System.out.println("Unable to create directory for player data!");
-			}
-		}
-		try (FileWriter writer = new FileWriter(file)) {
+		// Build the complete snapshot before touching the existing character file.
+		try {
 
 			Gson builder = new GsonBuilder().setPrettyPrinting().create();
 			JsonObject object = new JsonObject();
@@ -518,8 +507,7 @@ public class PlayerSaving {
 
 			object.add("obtained-pets", builder.toJsonTree(player.getObtainedPets()));
 
-			writer.write(builder.toJson(object));
-			writer.close();
+			AtomicCharacterSave.write(path, builder.toJson(object), Charset.defaultCharset());
 
 			/*
 			 * Housing
