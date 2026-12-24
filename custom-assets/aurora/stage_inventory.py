@@ -3,6 +3,7 @@
 Never writes to the actual client or reserves an ID from an unverified cache."""
 import argparse,hashlib,json,re
 from pathlib import Path
+from projection_fit import fit_projection
 
 MAPPING={}
 for theme,start in [("Frostborn",22573),("Bloodforged",22581),("Toxic",22589),("Storm",22597),("Infernal",22610)]:
@@ -19,6 +20,8 @@ def stage(models,raw,inventory,out):
   raise ValueError("Invalid model inventory")
  if not raw.is_dir():
   raise ValueError("Pass the actual client cache data/raw directory")
+ if out.resolve() == raw.resolve() or raw.resolve() in out.resolve().parents or out.resolve() in raw.resolve().parents:
+  raise ValueError("Output must be outside the target raw cache")
  raw_ids={int(p.stem) for p in raw.iterdir() if p.is_file() and re.fullmatch(r"[0-9]+\.dat",p.name,re.I)}
  if not raw_ids.issubset(occupied):
   raise ValueError("Model inventory does not include every existing direct-load raw file")
@@ -46,18 +49,20 @@ def stage(models,raw,inventory,out):
    raise ValueError("Asset checksum mismatch: "+asset)
   while next_id in used:next_id+=1
   if next_id>=2**31-1:raise ValueError("No available direct-loader IDs")
-  payloads.append((item,next_id,asset,digest,payload))
+  projection=fit_projection(payload)
+  payloads.append((item,next_id,asset,digest,payload,projection))
   used.add(next_id);next_id+=1
  out.mkdir(parents=True,exist_ok=False)
  dest=out/"data/raw";dest.mkdir(parents=True)
  lines=["# Review on an isolated client. Enable only after testing and restart.", "enabled=false"]
- for item,model,asset,digest,payload in payloads:
+ for item,model,asset,digest,payload,projection in payloads:
   (dest/(str(model)+".dat")).write_bytes(payload)
   lines.append(f"# {asset}")
-  lines.append(f"inventory.{item}={model}|2100|256|256|{digest}")
+  zoom,yaw,pitch,offx,offy=projection
+  lines.append(f"inventory.{item}={model}|{zoom}|{yaw}|{pitch}|{digest}|{offx}|{offy}")
  (dest/"aurora-inventory.properties").write_text("\n".join(lines)+"\n")
  (out/"manifest.json").write_text(json.dumps({"staging_only":True,"enabled":False,
-    "items":[{"item_id":item,"model_id":model,"asset":asset,"sha256":digest} for item,model,asset,digest,_ in payloads]},indent=2)+"\n")
+    "items":[{"item_id":item,"model_id":model,"asset":asset,"sha256":digest,"projection":list(projection)} for item,model,asset,digest,_,projection in payloads]},indent=2)+"\n")
  print(f"Staged {len(payloads)} checked inventory icons, profile disabled pending review.")
  return len(payloads)
 
