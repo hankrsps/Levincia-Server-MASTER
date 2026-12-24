@@ -17,10 +17,11 @@ import java.util.Properties;
  */
 final class AuroraPreviewProfile {
     private static final class Entry {
-        final int model, zoom, x, y;
+        final int model, zoom, x, y, offX, offY;
         final String sha;
-        Entry(int model, int zoom, int x, int y, String sha) {
+        Entry(int model, int zoom, int x, int y, String sha, int offX, int offY) {
             this.model = model; this.zoom = zoom; this.x = x; this.y = y; this.sha = sha;
+            this.offX = offX; this.offY = offY;
         }
     }
 
@@ -43,11 +44,14 @@ final class AuroraPreviewProfile {
                 if (!key.startsWith("inventory.")) throw new IllegalArgumentException();
                 int itemId = Integer.parseInt(key.substring("inventory.".length()));
                 String[] parts = p.getProperty(key).split("\\|");
-                if (itemId <= 0 || itemId == 7995 || parts.length != 5) throw new IllegalArgumentException();
+                if (itemId <= 0 || itemId == 7995 || (parts.length != 5 && parts.length != 7)) throw new IllegalArgumentException();
                 Entry entry = new Entry(Integer.parseInt(parts[0]), Integer.parseInt(parts[1]),
-                        Integer.parseInt(parts[2]), Integer.parseInt(parts[3]), parts[4]);
+                        Integer.parseInt(parts[2]), Integer.parseInt(parts[3]), parts[4],
+                        parts.length == 7 ? Integer.parseInt(parts[5]) : 0,
+                        parts.length == 7 ? Integer.parseInt(parts[6]) : 0);
                 if (entry.model <= 0 || entry.zoom < 100 || entry.zoom > 10000
                         || entry.x < 0 || entry.x > 2047 || entry.y < 0 || entry.y > 2047
+                        || entry.offX < -512 || entry.offX > 512 || entry.offY < -512 || entry.offY > 512
                         || !entry.sha.matches("[0-9a-f]{64}")) throw new IllegalArgumentException();
                 if (verified(entry)) entries.put(itemId, entry);
             }
@@ -87,8 +91,8 @@ final class AuroraPreviewProfile {
         definition.rotationX = e.x;
         definition.rotationY = e.y;
         definition.rotationZ = 0;
-        definition.modelOffsetX = 0;
-        definition.modelOffsetY = 0;
+        definition.modelOffsetX = e.offX;
+        definition.modelOffsetY = e.offY;
     }
 
     static Model model(ItemDefinition definition) {
