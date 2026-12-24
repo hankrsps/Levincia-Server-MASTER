@@ -6354,7 +6354,7 @@ public final class ItemDefinition {
 
 		Model aurora = AuroraPreviewProfile.model(this);
 		if (aurora != null) {
-			aurora.light(68, 768, -50, -10, -50, true);
+			aurora.light(106, 1280, -50, -10, -50, true);
 			aurora.aBoolean1659 = true;
 			mruNodes2.removeFromCache(aurora, id);
 			return aurora;
