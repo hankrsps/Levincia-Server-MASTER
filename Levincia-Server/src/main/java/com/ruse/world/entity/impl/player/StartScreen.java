@@ -39,15 +39,10 @@ public class StartScreen {
 
     public static void sendStartPackItems(Player player, GameModes mode) {
         final int START_ITEM_INTERFACE = 59025;
+        Item[] kit = StarterKitProfile.resolve(mode.starterPackItems);
         for (int i = 0; i < 28; i++) {
-            int id = -1;
-            int amount = 0;
-            try {
-                id = mode.starterPackItems[i].getId();
-                amount = mode.starterPackItems[i].getAmount();
-            } catch (Exception e) {
-
-            }
+            int id = i < kit.length ? kit[i].getId() : -1;
+            int amount = i < kit.length ? kit[i].getAmount() : 0;
             player.getPacketSender().sendItemOnInterface(START_ITEM_INTERFACE + i, id, amount);
         }
     }
@@ -55,13 +50,26 @@ public class StartScreen {
     public static boolean handleButton(Player player, int buttonId) {
         final int CONFIRM = -12767;
         if (buttonId == CONFIRM) {
-            if (player.didReceiveStarter() == true) {
+            if (!player.newPlayer() || player.didReceiveStarter()) return true;
+            GameModes selection = player.selectedGameMode;
+            if (selection == null) {
+                open(player);
                 return true;
             }
-            player.getPacketSender().sendInterfaceRemoval();
-            player.setReceivedStarter(true);
+            Item[] kit = StarterKitProfile.resolve(selection.starterPackItems);
+            if (!StarterKitProfile.canFit(player, kit)) {
+                player.sendMessage("Make space for your starter equipment, then try again.");
+                return true;
+            }
             handleConfirm(player);
-            addStarterToInv(player);
+            if (player.getGameMode() != expectedMode(selection)) {
+                player.getPacketSender().sendInterface(52750);
+                selectMode(player, selection);
+                player.sendMessage("Your mode was not confirmed. Please wait and try again.");
+                return true;
+            }
+            addStarterToInv(player, kit);
+            player.setReceivedStarter(true);
             ClanChatManager.join(player, "help");
             player.setPlayerLocked(false);
             player.getPacketSender().sendInterface(3559);
@@ -109,9 +117,19 @@ public class StartScreen {
 
     }
 
-    public static void addStarterToInv(Player player) {
-        for (Item item : player.selectedGameMode.starterPackItems) {
-            player.getInventory().add(item);
+    private static GameMode expectedMode(GameModes selection) {
+        switch (selection) {
+            case IRONMAN: return GameMode.IRONMAN;
+            case ULTIMATE_IRONMAN: return GameMode.ULTIMATE_IRONMAN;
+            case GROUP_IRON: return GameMode.GROUP_IRONMAN;
+            case VETERAN_MODE: return GameMode.VETERAN_MODE;
+            default: return GameMode.NORMAL;
+        }
+    }
+
+    private static void addStarterToInv(Player player, Item[] kit) {
+        for (Item item : kit) {
+            player.getInventory().add(item.getId(), item.getAmount());
         }
     }
 
