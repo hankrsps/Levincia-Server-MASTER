@@ -22,8 +22,6 @@ import java.util.ArrayList;
 
 public class NecromancerRaid {
 
-
-
     public static boolean canEnter(Player player, NecromancerRaidParty party) {
 
         if (!hasRequirements(party))
@@ -80,6 +78,7 @@ public class NecromancerRaid {
     }
     public static void start(NecromancerRaidParty party) {
 
+        if (party == null || party.getOwner() == null || party.getPlayers().isEmpty()) return;
         Player p = party.getOwner();
         p.getPacketSender().sendInterfaceRemoval();
 
@@ -177,27 +176,28 @@ public class NecromancerRaid {
 
                     @Override
                     protected void execute() {
-                        if ((party.getOwner().getLocation() != Locations.Location.SHADOWS_OF_DARKNESS)
-                                || party.getPlayers().size() <= 0) {
+                        if (!party.hasEnteredRaids()) {
+                            stop();
+                            return;
+                        }
+                        if (party.getOwner() == null || party.getPlayers().isEmpty()
+                                || party.getOwner().getLocation() != Locations.Location.SHADOWS_OF_DARKNESS) {
                             party.sendMessage("@red@Your party has failed to kill Necromancer!");
                             destroyInstance(party);
                             stop();
-                            
-                            
+                            return;
                         }
-
-                        if (!party.hasEnteredRaids())
-                            stop();
 
                         int count = 0;
                         for (NPC npc : npcs) {
                             if (npc.getConstitution() <= 0)
                                 count++;
                         }
-                        if (count >= npcs.size()) {
+                        if (tick > 3 && !npcs.isEmpty() && count >= npcs.size()) {
                             if (wave == 1)
                                 finishRaid(party);
                             stop();
+                            return;
                         }
 
                         if (tick == 3) {
@@ -222,7 +222,9 @@ public class NecromancerRaid {
     }
 
     public static void spawnNpc(NecromancerRaidParty party, NPC npc) {
+        if (!party.hasEnteredRaids() || party.getPlayers().isEmpty()) return;
         World.register(npc);
+        party.getNpcs().addIfAbsent(npc);
         Player player = randomPlayer(party);
         npc.getMovementQueue().setFollowCharacter(player);
         npc.getCombatBuilder().attack(player);
@@ -247,120 +249,94 @@ public class NecromancerRaid {
     }
 
     public static void finishRaid(NecromancerRaidParty party) {
-
+        if (!party.hasEnteredRaids()) return;
+        // Finalize exactly once on the game thread before a new run can begin.
         party.enteredDungeon(false);
+        long timerElapsed = party.getTimer().elapsed();
+        party.sendMessage("@red@Your party has completed the raid!");
+        try {
+            for (Player member : new ArrayList<>(party.getPlayers())) {
+                if (member == null || !member.isRegistered()
+                        || member.getPosition().getZ() != party.getHeight()
+                        || member.getLocation() != Locations.Location.SHADOWS_OF_DARKNESS) continue;
+                member.getPacketSender().sendInterfaceRemoval();
+                if (party.getDifficulty() == RaidDifficulty.EASY) {
+                    if (member.getIsleDropRate() + 0.25D >= 100D)
+                        member.setIsleDropRate( 100D);
+                    else
+                        member.setIsleDropRate(member.getIsleDropRate() + 0.25D);
 
-        for (Player member : party.getPlayers()) {
-        member.getPacketSender().sendInterfaceRemoval();
-    }
-
-        TaskManager.submit(new Task(3, false) {
-
-        @Override
-        public void execute() {
-            long timerElapsed = party.getTimer().elapsed();
-            String timeString = Misc.formatTime(timerElapsed);
-            String prefix = "Easy";
-            if (party.getDifficulty() == RaidDifficulty.INTERMEDIATE) {
-                prefix = "Medium";
-            } else if (party.getDifficulty() == RaidDifficulty.ADVANCED) {
-                prefix = "Hard";
-            }
-            //party.sendMessage("Necromancer ("+prefix+") completion time: @red@" + timeString);
-            for (Player player : party.getPlayers()) {
-                for (Player member : party.getPlayers()) {
-                        if (member.getIsleDropRate() + 0.25D >= 100D)
-                            member.setIsleDropRate( 100D);
-                        else
-                    if (party.getDifficulty() == RaidDifficulty.EASY) {
-                        if (member.getIsleDropRate() + 0.25D >= 100D)
-                            member.setIsleDropRate( 100D);
-                        else
-                            member.setIsleDropRate(member.getIsleDropRate() + 0.25D);
-
-                        if (member.getIsleEasyTimer() <= 0
-                                || timerElapsed < member.getIsleEasyTimer()) {
-                            member.setIsleEasyTimer(timerElapsed);
-                        }
-                       // member.sendMessage("Personal Best ("+prefix+"): " + Misc.formatTime(member.getIsleEasyTimer()));
-                    } else if (party.getDifficulty() == RaidDifficulty.INTERMEDIATE) {
-                        if (member.getIsleDropRate() + 0.5D >= 100D)
-                            member.setIsleDropRate( 100D);
-                        else
-                            member.setIsleDropRate(member.getIsleDropRate() + 0.5D);
-
-                        if (member.getIsleMedTimer() <= 0
-                                || timerElapsed < member.getIsleMedTimer()) {
-                            member.setIsleMedTimer(timerElapsed);
-                        }
-                      //  member.sendMessage("Personal Best ("+prefix+"): " + Misc.formatTime(member.getIsleMedTimer()));
-                    } else if (party.getDifficulty() == RaidDifficulty.ADVANCED) {
-
-                        if (member.getIsleDropRate() + 1D >= 100D)
-                            member.setIsleDropRate( 100D);
-                        else
-                            member.setIsleDropRate(member.getIsleDropRate() + 1D);
-
-                        if (member.getIsleHardTimer() <= 0
-                                || timerElapsed < member.getIsleHardTimer()) {
-                            member.setIsleHardTimer(timerElapsed);
-                        }
-                       // member.sendMessage("Personal Best ("+prefix+"): " + Misc.formatTime(member.getIsleHardTimer()));
-                    }
-                    if (party.getDifficulty() == RaidDifficulty.EASY) {
-                        member.setEasyIsleGodKC(member.getEasyIsleGodKC() + 1);
-                        member.sendMessage("@blu@Necromancer (Easy) KC: " + member.getEasyIsleGodKC());
-                    } else if (party.getDifficulty() == RaidDifficulty.INTERMEDIATE) {
-                        member.setMedIsleGodKC(member.getMedIsleGodKC() + 1);
-                        member.sendMessage("@blu@Necromancer (Medium) KC: " + member.getMedIsleGodKC());
-                    } else if (party.getDifficulty() == RaidDifficulty.ADVANCED) {
-                        member.setHardIsleGodKC(member.getHardIsleGodKC() + 1);
-                        member.sendMessage("@blu@Necromancer (Hard) KC: " + member.getHardIsleGodKC());
-                    }
-                    member.getAchievementTracker().progress(AchievementData.NECROTIC, 1);
-                    NecromancerLoot.handleLoot(member, party.getDifficulty());
-                    member.getSeasonPass().addExperience(2);
-                    Cases.grantCasket(player, 10);
-                    if (ServerPerks.getInstance().getActivePerk() == ServerPerks.Perk.RAIDS_LOOT) {
-                        NecromancerLoot.handleLoot(member, party.getDifficulty());
-                    }
-                    int random = Misc.inclusiveRandom(100);
-
-                    if (player.getAmountDonated () > 20000 && random < 5) {
-                        NecromancerLoot.handleLoot(member, party.getDifficulty());
-                        member.sendMessage("You received a second drop as a chance from your donator rank.");
-                    } else if ( member.getAmountDonated() >= 10000 && random <= 3
-                            || member.getAmountDonated() >= 5000 && random <= 2
-                            || member.getAmountDonated() >= 1000 && random <= 1) {
-                        member.sendMessage("You received a second drop as a chance from your donator rank.");
-                        NecromancerLoot.handleLoot(member, party.getDifficulty());
+                    if (member.getIsleEasyTimer() <= 0
+                            || timerElapsed < member.getIsleEasyTimer()) {
+                        member.setIsleEasyTimer(timerElapsed);
                     }
 
-                    if (member.getEquipment ().contains (23550) && random == 75) {
-                        member.sendMessage("You received a second drop as a chance from your Necromancer charm.");
-                        NecromancerLoot.handleLoot(member, party.getDifficulty());
+                } else if (party.getDifficulty() == RaidDifficulty.INTERMEDIATE) {
+                    if (member.getIsleDropRate() + 0.5D >= 100D)
+                        member.setIsleDropRate( 100D);
+                    else
+                        member.setIsleDropRate(member.getIsleDropRate() + 0.5D);
+
+                    if (member.getIsleMedTimer() <= 0
+                            || timerElapsed < member.getIsleMedTimer()) {
+                        member.setIsleMedTimer(timerElapsed);
                     }
 
+                } else if (party.getDifficulty() == RaidDifficulty.ADVANCED) {
 
+                    if (member.getIsleDropRate() + 1D >= 100D)
+                        member.setIsleDropRate( 100D);
+                    else
+                        member.setIsleDropRate(member.getIsleDropRate() + 1D);
 
-                    member.getDailyTaskManager().submitProgressToIdentifier(35, 1);
-                    member.getAchievementTracker().progress(AchievementData.RAIDER, 1);
-                    member.getPointsHandler().incrementNecromancerKC(1);
+                    if (member.getIsleHardTimer() <= 0
+                            || timerElapsed < member.getIsleHardTimer()) {
+                        member.setIsleHardTimer(timerElapsed);
+                    }
+
                 }
-                party.moveTo(ShadowData.lobbyPosition);
-                player.getZombieRaidsParty ().enteredDungeon(false);
-                party.setDeathCount(0);
-                party.setKills(0);
-                party.setCurrentPhase(1);
+                if (party.getDifficulty() == RaidDifficulty.EASY) {
+                    member.setEasyIsleGodKC(member.getEasyIsleGodKC() + 1);
+                    member.sendMessage("@blu@Necromancer (Easy) KC: " + member.getEasyIsleGodKC());
+                } else if (party.getDifficulty() == RaidDifficulty.INTERMEDIATE) {
+                    member.setMedIsleGodKC(member.getMedIsleGodKC() + 1);
+                    member.sendMessage("@blu@Necromancer (Medium) KC: " + member.getMedIsleGodKC());
+                } else if (party.getDifficulty() == RaidDifficulty.ADVANCED) {
+                    member.setHardIsleGodKC(member.getHardIsleGodKC() + 1);
+                    member.sendMessage("@blu@Necromancer (Hard) KC: " + member.getHardIsleGodKC());
+                }
+                member.getAchievementTracker().progress(AchievementData.NECROTIC, 1);
+                NecromancerLoot.handleLoot(member, party.getDifficulty());
+                member.getSeasonPass().addExperience(2);
+                Cases.grantCasket(member, 10);
+                if (ServerPerks.getInstance().getActivePerk() == ServerPerks.Perk.RAIDS_LOOT) {
+                    NecromancerLoot.handleLoot(member, party.getDifficulty());
+                }
+                int random = Misc.inclusiveRandom(100);
 
+                if (member.getAmountDonated () > 20000 && random < 5) {
+                    NecromancerLoot.handleLoot(member, party.getDifficulty());
+                    member.sendMessage("You received a second drop as a chance from your donator rank.");
+                } else if ( member.getAmountDonated() >= 10000 && random <= 3
+                        || member.getAmountDonated() >= 5000 && random <= 2
+                        || member.getAmountDonated() >= 1000 && random <= 1) {
+                    member.sendMessage("You received a second drop as a chance from your donator rank.");
+                    NecromancerLoot.handleLoot(member, party.getDifficulty());
+                }
+
+                if (member.getEquipment ().contains (23550) && random == 75) {
+                    member.sendMessage("You received a second drop as a chance from your Necromancer charm.");
+                    NecromancerLoot.handleLoot(member, party.getDifficulty());
+                }
+
+                member.getDailyTaskManager().submitProgressToIdentifier(35, 1);
+                member.getAchievementTracker().progress(AchievementData.RAIDER, 1);
+                member.getPointsHandler().incrementNecromancerKC(1);
             }
-            party.getPlayers().clear();
-            stop();
+        } finally {
+            destroyInstance(party);
         }
-    });
-
-}
-
+    }
 
     public static Box getLoot(Box[] loot, int size) {
 
@@ -375,23 +351,32 @@ public class NecromancerRaid {
         if (possibleDropsCount > 0) {
             return possibleDrops[Misc.getRandom((possibleDropsCount - 1))];
         } else {
-            return loot[Misc.getRandom((possibleDropsCount - 1))];
+            return loot[Misc.getRandom(loot.length - 1)];
         }
     }
 
     public static void destroyInstance(NecromancerRaidParty party) {
-
-        for (Player member : party.getPlayers()) {
-            member.setEnteredShadowRaids(false);
-        }
-        party.moveTo(ShadowData.lobbyPosition);
+        if (party == null) return;
         party.enteredDungeon(false);
+        for (Player member : new ArrayList<>(party.getPlayers())) {
+            if (member == null) continue;
+            member.setEnteredShadowRaids(false);
+            member.setShadowRaidsParty(null);
+            if (member.isRegistered()) {
+                member.getPacketSender().sendInterfaceRemoval();
+                if (member.getPosition().getZ() == party.getHeight()
+                        && member.getLocation() == Locations.Location.SHADOWS_OF_DARKNESS) member.moveTo(ShadowData.lobbyPosition);
+            }
+        }
         party.getPlayers().clear();
-
+        party.setDeathCount(0);
+        party.setKills(0);
+        party.setCurrentPhase(1);
         for (NPC npc : party.getNpcs()) {
-            if (npc != null && npc.getPosition().getZ() == party.getHeight())
+            if (npc != null && npc.isRegistered() && npc.getPosition().getZ() == party.getHeight())
                 World.deregister(npc);
         }
+        party.getNpcs().clear();
     }
 
 }
