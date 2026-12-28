@@ -56,7 +56,7 @@ public final class AscendantNative {
             d.monsters="true".equals(cfg.getProperty("monsters"));
             if(!d.wearables&&!d.monsters)return d;
             Path manifest=root.resolve("manifest.tsv");require(Files.size(manifest)<=2_000_000);
-            List<String> lines=Files.readAllLines(manifest,StandardCharsets.UTF_8);
+            java.util.List<String> lines=Files.readAllLines(manifest,StandardCharsets.UTF_8);
             require(!lines.isEmpty()&&lines.get(0).equals("ASCENDANT_NATIVE_V1"));
             for(String line:lines.subList(1,lines.size())){
                 String[] s=line.split("\t",-1);int id=num(s[1]);
