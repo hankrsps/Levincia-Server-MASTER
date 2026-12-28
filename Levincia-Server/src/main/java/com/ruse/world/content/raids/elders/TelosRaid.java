@@ -203,6 +203,8 @@ public class TelosRaid {
 
                 TaskManager.submit(new Task(1, false) {
                     int tick = 0;
+                    final com.ruse.world.content.ascendant.RaidPulse pulse =
+                            new com.ruse.world.content.ascendant.RaidPulse();
 
                     @Override
                     protected void execute() {
@@ -247,6 +249,8 @@ public class TelosRaid {
                             }
                         }
 
+                        if (wave == 3 && tick > 3 && npcs.size() == 1)
+                            pulse.tick(npcs.get(0), party.getPlayers(), Locations.Location.TELOS, party.getHeight());
                         tick++;
                     }
 

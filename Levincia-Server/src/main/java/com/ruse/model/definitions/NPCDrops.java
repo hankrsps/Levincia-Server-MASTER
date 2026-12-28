@@ -47,9 +47,7 @@ public class NPCDrops {
     public static final HashSet<Integer> multiKillNpcs = new HashSet<Integer>(Arrays.asList(
             TreasureHunter.NPC_1, TreasureHunter.NPC_2,
             TreasureHunter.NPC_3, TreasureHunter.NPC_4));
-    private static final List<NpcDropItem> constantDrops = new ArrayList<>();
-    private static final List<NpcDropItem> potentialDrops = new ArrayList<>();
-    private static final List<NpcDropItem> finalDropList = new ArrayList<>();
+    private static final SecureRandom DROP_RANDOM = new SecureRandom();
 
     private static Map<Integer, NPCDrops> dropControllers = new HashMap<Integer, NPCDrops>();
 
@@ -248,10 +246,16 @@ public class NPCDrops {
         final Position npcPos = npc.getPosition().copy();
         dropPetFragment(player,npcPos,npc);
         dropInstanceToken(player,npcPos,npc);
+        List<NpcDropItem> constantDrops = new ArrayList<>();
+        List<NpcDropItem> potentialDrops = new ArrayList<>();
+        List<NpcDropItem> finalDropList = new ArrayList<>();
         HashMap<Double, ArrayList<NpcDropItem>> dropRates = new HashMap<>();
+        boolean tiered = Boolean.getBoolean("levincia.progressionDrops");
 
         for (NpcDropItem drop : drops) {
-            if (drop == null)
+            if (drop == null || drop.getCount() == null || drop.getCount().length == 0)
+                continue;
+            if (tiered && !com.ruse.world.content.ascendant.ProgressionLootPolicy.allowed(npcId, drop.getId()))
                 continue;
             double divisor = drop.getChance();
             if (drop.getChance() == 1 && drop.getCount()[0] != -1) {
@@ -269,10 +273,10 @@ public class NPCDrops {
                 }
             }
         }
+        double bonus = dropRates.isEmpty() ? 0 : CustomDropUtils.drBonus(player, npc.getId());
+        double divide = bonus > 0 ? (bonus / 70.0) + 1 : 1;
         for (double dropRate : dropRates.keySet()) {
-            double roll_chance = new SecureRandom().nextDouble() / divider;
-
-            double divide = (CustomDropUtils.drBonus(player, npc.getId()) > 0 ? (CustomDropUtils.drBonus(player, npc.getId()) / 70.0) + 1 : 1);
+            double roll_chance = DROP_RANDOM.nextDouble() / divider;
 
             double required = 1 / dropRate;
             if (roll_chance / divide <= required) {
@@ -286,7 +290,7 @@ public class NPCDrops {
             finalDropList.add(potentialDrops.get(Misc.randomMinusOne(potentialDrops.size())));
         }
         if (!finalDropList.isEmpty()) {
-            sendDrop(player, npc);
+            sendDrop(player, npc, finalDropList);
         }
 
         if (npc.getId() == 8013) {
@@ -298,9 +302,7 @@ public class NPCDrops {
 
     }
 
-    public static void sendDrop(Player player, NPC npc) {
-
-        List<NpcDropItem> list = finalDropList;
+    private static void sendDrop(Player player, NPC npc, List<NpcDropItem> list) {
         if (list == null) {
             System.err.println("List of UniversalDrops is null for " + npc);
             return;
@@ -309,9 +311,6 @@ public class NPCDrops {
         Position pos = npc.getPosition().copy();
 
         if (player instanceof MiniPlayer) {
-            finalDropList.clear();
-            constantDrops.clear();
-            potentialDrops.clear();
             return;
         }
         final boolean goGlobal = player.getPosition().getZ() >= 0 && player.getPosition().getZ() < 4;
@@ -593,9 +592,6 @@ public class NPCDrops {
         }
 
 
-        finalDropList.clear();
-        constantDrops.clear();
-        potentialDrops.clear();
 
     }
 

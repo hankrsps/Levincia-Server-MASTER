@@ -542,7 +542,10 @@ public class Shop extends ItemContainer {
     public void sellItem(Player player, int slot, int amountToSell) {
         this.setPlayer(player);
 
+        if (!com.ruse.world.content.ascendant.TradeSafety.slot(slot, player.getInventory().getItems().length)
+                || amountToSell <= 0) return;
         Item itemToSell = player.getInventory().getItems()[slot];
+        if (itemToSell == null || itemToSell.getId() <= 0 || itemToSell.getAmount() <= 0) return;
 
         if (!player.isShopping() || player.isBanking()) {
             player.getPacketSender().sendInterfaceRemoval();
@@ -587,7 +590,7 @@ public class Shop extends ItemContainer {
             return;
         if (player.getInventory().getAmount(itemToSell.getId()) < amountToSell)
             amountToSell = player.getInventory().getAmount(itemToSell.getId());
-        if (amountToSell == 0)
+        if (amountToSell <= 0)
             return;
         /*
          * if(amountToSell > 300) { String s =
@@ -636,8 +639,20 @@ public class Shop extends ItemContainer {
             itemValue = 1;
         }
 
+        if (!customShop) {
+            int unit = ReducedSellPrice.forId(itemId) != null
+                    ? ReducedSellPrice.forId(itemId).getSellValue() : itemValue;
+            long adjusted = id == 119 && !itemToSell.getDefinition().isStackable()
+                    && ReducedSellPrice.forId(itemId) == null ? 2L * unit : unit;
+            int current = player.getInventory().getAmount(getCurrency().getId());
+            if (adjusted > Integer.MAX_VALUE || !com.ruse.world.content.ascendant.TradeSafety.payout(
+                    (int) adjusted, amountToSell, current)) {
+                player.sendMessage("Sell a smaller quantity or free room in your currency stack.");
+                return;
+            }
+        }
         if (id == HIGH_TIER_STORE) {
-            int amount = (itemValue * amountToSell);
+            int amount = (int)Math.min(100L, (long)itemValue * amountToSell);
             if ((GuardianSpawnSystem.highTierCount + amount) >= 100) {
                 amount = 100 - GuardianSpawnSystem.highTierCount;
             }
@@ -719,7 +734,9 @@ public class Shop extends ItemContainer {
     @Override
     public Shop switchItem(ItemContainer to, Item item, int slot, boolean sort, boolean refresh) {
         final Player player = getPlayer();
-        if (player == null)
+        if (player == null || item == null || item.getId() <= 0 || item.getAmount() <= 0
+                || !com.ruse.world.content.ascendant.TradeSafety.slot(slot, getItems().length)
+                || getItems()[slot] == null || getItems()[slot].getId() != item.getId())
             return this;
         if (!player.isShopping() || player.isBanking()) {
             player.getPacketSender().sendInterfaceRemoval();
@@ -796,7 +813,9 @@ public class Shop extends ItemContainer {
                         || id == PYRAMID_OUTBREAK_SHOP || id == BARROWS_STORE || id == MEMBERS_STORE_I
                         || id == MEMBERS_STORE_II || id == DONATOR_STORE_1 || id == DONATOR_STORE_2 || id == DONATOR_STORE_3 || id == DONATOR_STORE_4
                         || id ==  PET_STORE_1 || id ==  PET_STORE_2 || id ==  PET_STORE_3 || id == PET_STORE_4) {
-                    value = (int) ShopManager.getCustomShopData(id, item.getId())[0];
+                    Object[] price = ShopManager.getCustomShopData(id, item.getId());
+                    if (price == null || price.length == 0 || !(price[0] instanceof Integer)) return this;
+                    value = (int) price[0];
                 } else if (id == TRAVELLING_MERCHANT) {
                     value = (int) Objects.requireNonNull(ShopManager.getCustomShopData(id, item.getId()))[0];
                 }

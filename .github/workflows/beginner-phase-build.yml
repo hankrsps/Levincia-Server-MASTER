@@ -11,6 +11,7 @@ on:
       - 'custom-assets/ashen-v3/**'
       - 'custom-assets/aurora/**'
       - 'custom-assets/reforged/**'
+      - 'custom-assets/ascendant/**'
       - '.gitignore'
       - 'run-server.bat'
       - '.github/workflows/beginner-phase-build.yml'
@@ -23,6 +24,7 @@ on:
       - 'custom-assets/ashen-v3/**'
       - 'custom-assets/aurora/**'
       - 'custom-assets/reforged/**'
+      - 'custom-assets/ascendant/**'
       - '.gitignore'
       - 'run-server.bat'
       - '.github/workflows/beginner-phase-build.yml'
@@ -86,6 +88,22 @@ jobs:
             Levincia-Client-Master/Levincia-Client/src/main/java/org/necrotic/client/cache/definition/ReforgedAppearance.java \
             tools/tests/ReforgedAppearanceSmokeTest.java
           java -cp "$test_dir" org.necrotic.client.cache.definition.ReforgedAppearanceSmokeTest
+      - name: Ascendant inventory, loot and dungeon safety
+        shell: bash
+        run: |
+          test_dir="$(mktemp -d)"
+          python3 tools/tests/test_ascendant.py
+          python3 tools/tests/test_ascendant_dungeons.py
+          python3 custom-assets/ascendant/ascendant_catalog.py --items Levincia-Server/data/def/txt/items.txt --out "$test_dir/catalog"
+          python3 custom-assets/ascendant/economy_audit.py --items Levincia-Server/data/def/txt/items.txt --drops Levincia-Server/data/def/json/drops.json --shops Levincia-Server/data/def/json/world_shops.json --out "$test_dir/economy"
+          python3 custom-assets/ascendant/build_dungeons.py --out "$test_dir/dungeons"
+          javac --release 11 -d "$test_dir" \
+            Levincia-Server/src/main/java/com/ruse/world/content/ascendant/InventoryPlan.java \
+            Levincia-Server/src/main/java/com/ruse/world/content/ascendant/RaidPulseState.java \
+            Levincia-Server/src/main/java/com/ruse/world/content/ascendant/ProgressionLootPolicy.java \
+            Levincia-Server/src/main/java/com/ruse/world/content/ascendant/TradeSafety.java \
+            tools/tests/AscendantSmokeTest.java
+          java -cp "$test_dir" AscendantSmokeTest
       - name: Health check regression tests
         run: python3 tools/tests/test_healthcheck.py
       - name: Custom region source smoke test

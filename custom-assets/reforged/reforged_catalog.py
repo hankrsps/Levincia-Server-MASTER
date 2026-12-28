@@ -95,8 +95,8 @@ def audit(path):
   "progression_identity_targets":len(targets)-len(STARTER),"item_definitions_sha256":hashlib.sha256(path.read_bytes()).hexdigest()}
  return summary,targets,active,duplicate
 
-def write_catalog(path,out):
- summary,targets,active,duplicate=audit(path)
+def write_catalog(path,out,audit_fn=audit):
+ summary,targets,active,duplicate=audit_fn(path)
  out.mkdir(parents=True,exist_ok=False)
  plan={"schema_version":1,"mode":"stable_id_inventory_only","enabled":False,"live_activation_approved":False,"summary":summary,"items":targets,
        "protected":PROTECTED,"holdback":{**EXPLICIT_HOLD,**{i:"Duplicate definition: manual audit" for i in duplicate if i not in EXPLICIT_HOLD}}}

@@ -500,8 +500,7 @@ public class World {
 
     public static ObjectArrayList<NPC> getNearbyNPCs(final Position position, final int range) {
         ObjectArrayList<NPC> coll = new ObjectArrayList<>();
-        for (int i = 0; i < World.getNpcs().size(); i++) {
-            NPC npc = World.getNpcs().get(i);
+        for (NPC npc : World.getNpcs()) {
             if (npc != null && npc.getPosition().getZ() == position.getZ()&& npc.getPosition().withinDistance(position, range)) {
                 coll.add(npc);
             }

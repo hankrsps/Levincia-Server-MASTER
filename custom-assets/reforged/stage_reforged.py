@@ -9,8 +9,8 @@ for d in (here,here.parent/"aurora",here.parent/"aurora_work"):
  if (d/"projection_fit.py").is_file():sys.path.insert(0,str(d));break
 from projection_fit import fit_projection
 from reforged_catalog import audit,ROW_BY_ID
-def stage(items,models,raw,inventory,out):
- summary,targets,_,_=audit(items)
+def stage(items,models,raw,inventory,out,audit_fn=audit):
+ summary,targets,_,_=audit_fn(items)
  data=json.loads(inventory.read_text())
  if data.get("verified_complete_model_inventory") is not True:
   raise ValueError("Complete verified target cache/model inventory is required")

@@ -58,9 +58,11 @@ public class StarterTaskHandler {
 
             player.getPacketSender().sendProgressBar(index++, 0, percentage, 0);
             player.getPacketSender().sendString(index++, "(" + amount + "/" + data.getAmount() + ")");
-            player.getPacketSender().sendItemOnInterface(index++, data.getRewards()[0].getId(), data.getRewards()[0].getAmount());
-            player.getPacketSender().sendItemOnInterface(index++, data.getRewards()[1].getId(), data.getRewards()[1].getAmount());
-            player.getPacketSender().sendItemOnInterface(index++, data.getRewards()[2].getId(), data.getRewards()[2].getAmount());
+            for (int reward = 0; reward < 3; reward++) {
+                com.ruse.model.Item item = reward < data.getRewards().length ? data.getRewards()[reward] : null;
+                player.getPacketSender().sendItemOnInterface(index++, item == null ? -1 : item.getId(),
+                        item == null ? 0 : item.getAmount());
+            }
             index += 1;
         }
         player.getPacketSender().setScrollBar(148050, 2 + (StarterTasks.StarterTask.values().length * 60));

@@ -686,6 +686,12 @@ public int howmuchdissolveamt = 0;
     @Setter
     private boolean[] zonesComplete = new boolean[6];
 
+    private int ascendantForgeMask;
+    public int getAscendantForgeMask() { return ascendantForgeMask; }
+    public void setAscendantForgeMask(int mask) {
+        ascendantForgeMask = mask < 0 || mask > 63 ? 63 : mask;
+    }
+
 
     private final CasketOpening casketOpening = new CasketOpening(this);
     private boolean spinning;

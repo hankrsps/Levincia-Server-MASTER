@@ -21,6 +21,10 @@ public class PlayerSaving {
 	private static final DailyTaskData[] daily = DailyTaskData.values();
 
 	public static void save(Player player) {
+		synchronized (player) { saveLocked(player); }
+	}
+
+	private static void saveLocked(Player player) {
 		if (player.newPlayer())
 			return;
 		// Create the path and file objects.
@@ -438,6 +442,7 @@ public class PlayerSaving {
 			object.add("starter-task-completed", builder.toJsonTree(player.getStarterTasks().getCompleted()));
 			object.add("progression-zones", builder.toJsonTree(player.getProgressionZones()));
 			object.add("zones-complete", builder.toJsonTree(player.getZonesComplete()));
+			object.addProperty("ascendant-forge-mask", player.getAscendantForgeMask());
 
 			object.addProperty("gamble-banned", player.isGambleBanned());
 			object.addProperty("chest-looted", player.isChestLooted());

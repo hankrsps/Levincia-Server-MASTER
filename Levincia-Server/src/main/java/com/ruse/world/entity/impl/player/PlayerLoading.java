@@ -1525,6 +1525,13 @@ public class PlayerLoading {
             if (reader.has("progression-zones")) {
                 player.setProgressionZones(builder.fromJson(reader.get("progression-zones"), int[].class));
             }
+            if (reader.has("ascendant-forge-mask")) {
+                try {
+                    player.setAscendantForgeMask(reader.get("ascendant-forge-mask").getAsInt());
+                } catch (RuntimeException e) {
+                    player.setAscendantForgeMask(63); // malformed saves fail closed
+                }
+            }
             if (reader.has("zones-complete")) {
                 player.setZonesComplete(builder.fromJson(reader.get("zones-complete"), boolean[].class));
             }

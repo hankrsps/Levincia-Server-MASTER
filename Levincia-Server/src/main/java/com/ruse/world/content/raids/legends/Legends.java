@@ -207,6 +207,8 @@ public class Legends {
 
                 TaskManager.submit(new Task(1, false) {
                     int tick = 0;
+                    final com.ruse.world.content.ascendant.RaidPulse pulse =
+                            new com.ruse.world.content.ascendant.RaidPulse();
 
                     @Override
                     protected void execute() {
@@ -258,6 +260,8 @@ public class Legends {
                             }
                         }
 
+                        if (wave == 5 && tick > 4 && npcs.size() == 1)
+                            pulse.tick(npcs.get(0), party.getPlayers(), Locations.Location.ZOMBIE, party.getHeight());
                         tick++;
                     }
 

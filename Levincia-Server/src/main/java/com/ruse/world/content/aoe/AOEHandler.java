@@ -48,8 +48,8 @@ public class AOEHandler {
                     || next.isSummoningNpc() || !next.isAttackable() || !next.getDefinition().isAttackable()
                     || (next.getSpawnedFor() != null && next.getSpawnedFor() != player)
                     || next.getLocation() != primary.getLocation()
-                    || !Locations.Location.inMulti(next)
                     || !next.getPosition().isWithinDistance(primary.getPosition(), radius)
+                    || !Locations.Location.inMulti(next)
                     || !RegionClipping.canProjectileAttack(player, next)) continue;
 
             // Do not recalculate Maxhits: it can trigger charge, perk and combat effects.

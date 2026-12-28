@@ -3,8 +3,8 @@ package com.ruse.world.content.startertasks;
 import com.ruse.model.Item;
 import com.ruse.world.entity.impl.player.Player;
 import lombok.Getter;
-import java.util.HashMap;
-import java.util.Map;
+import com.ruse.world.content.ascendant.InventoryChanges;
+import com.ruse.world.content.ascendant.InventoryPlan;
 
 public class StarterTasks {
 
@@ -26,46 +26,29 @@ public class StarterTasks {
     }
 
     public static void claimReward(Player player, StarterTask startertask) {
-        int index = startertask.ordinal();
-        if (player.getStarterTasks().isComplete(index)) {
-            player.getPacketSender().sendMessage("You have already claimed this reward.");
-            return;
-        }
-        if (player.getStarterTasks().getAmountRemaining(index) < startertask.getAmount()) {
-            player.getPacketSender().sendMessage("You have yet to complete this task!");
-            return;
-        }
-        Map<Integer, Long> rewards = new HashMap<>();
-        for (Item item : startertask.getRewards()) {
-            if (item != null && item.getId() > 0 && item.getAmount() > 0) {
-                rewards.merge(item.getId(), (long) item.getAmount(), Long::sum);
-            }
-        }
-        long slots = 0;
-        for (Map.Entry<Integer, Long> entry : rewards.entrySet()) {
-            int id = entry.getKey();
-            long amount = entry.getValue();
-            int current = player.getInventory().getAmount(id);
-            if (amount + current >= Integer.MAX_VALUE) {
-                player.getPacketSender().sendMessage("Make space in your reward stack and try again.");
+        synchronized (player) {
+            int index = startertask.ordinal();
+            if (player.getStarterTasks().isComplete(index)) {
+                player.sendMessage("You have already claimed this reward.");
                 return;
             }
-            if (new Item(id).getDefinition().isStackable()) {
-                if (current == 0) slots++;
-            } else {
-                slots += amount;
+            if (player.getStarterTasks().getAmountRemaining(index) < startertask.getAmount()) {
+                player.sendMessage("You have yet to complete this task!");
+                return;
             }
+            InventoryPlan plan = InventoryChanges.snapshot(player);
+            for (Item reward : startertask.getRewards()) {
+                if (reward == null || !InventoryChanges.add(plan, reward.getId(), reward.getAmount())) {
+                    player.sendMessage("Free enough inventory space and stack room, then claim again.");
+                    return;
+                }
+            }
+            InventoryChanges.commit(player, plan);
+            player.getStarterTasks().setComplete(index, true);
+            player.getInventory().refreshItems();
+            player.sendMessage("Your task rewards have been added to your inventory.");
+            player.getStarterTasks().openInterface();
         }
-        if (slots > player.getInventory().getFreeSlots()) {
-            player.getPacketSender().sendMessage("Free enough inventory space, then claim your reward again.");
-            return;
-        }
-        for (Map.Entry<Integer, Long> reward : rewards.entrySet()) {
-            player.getInventory().add(reward.getKey(), reward.getValue().intValue());
-        }
-        player.getStarterTasks().setComplete(index, true);
-        player.getPacketSender().sendMessage("Your task rewards have been added to your inventory.");
-        player.getStarterTasks().openInterface();
     }
 
     public static void reset(Player player, StarterTask startertask) {
@@ -90,9 +73,9 @@ public class StarterTasks {
         //
         USE_LAMPS("Rub Experience lamps", 20, new Item(9650, 1),  new Item(11137, 5),   new Item(22219, 2)),
         //
-        OPEN_BOXES("Open boxes of any kind", 500, new Item(9650, 1),  new Item(19114, 50)),
+        OPEN_BOXES("Open boxes of any kind", 125, new Item(9650, 1),  new Item(19114, 50)),
         //
-        UPGRADE_ITEMS("Upgrade any item", 100,new Item(9650, 1),   new Item(22219, 5)),
+        UPGRADE_ITEMS("Upgrade any item", 25,new Item(9650, 1),   new Item(22219, 5)),
         //
         KILL_GLOBALS("Kill Global bosses", 5, new Item(9650, 1),  new Item(23229, 5), new Item(12855, 50000)),
         //

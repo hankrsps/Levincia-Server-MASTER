@@ -77,7 +77,9 @@ final class AuroraPreviewProfile {
 
     private static Entry entry(ItemDefinition definition) {
         int id = definition.id;
-        if (!ReforgedAppearance.allows(id, definition.name)) return null;
+        String ascendant = AscendantAppearance.expectedName(id);
+        if (ascendant != null ? !ascendant.equalsIgnoreCase(definition.name)
+                : !ReforgedAppearance.allows(id, definition.name)) return null;
         return Holder.ENTRIES.get(id);
     }
 

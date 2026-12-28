@@ -2,6 +2,8 @@ package com.ruse.world.content.progressionzone;
 
 import com.ruse.model.Item;
 import com.ruse.model.Locations;
+import com.ruse.world.content.ascendant.InventoryChanges;
+import com.ruse.world.content.ascendant.InventoryPlan;
 import com.ruse.world.content.startertasks.StarterTasks;
 import com.ruse.world.content.transportation.TeleportHandler;
 import com.ruse.world.content.transportation.TeleportType;
@@ -44,36 +46,68 @@ public class ProgressionZone {
     }
 
     public static void handleKill(Player player, int npcId) {
-        ZoneData.Monsters monster = ZoneData.Monsters.forID(npcId);
-        if (monster == null) return;
-        normalize(player);
-        int index = monster.ordinal();
-        if (index != ProgressionState.firstIncomplete(player.getZonesComplete())) return;
-
-        int credit = 1;
-        if (player.getSummoning() != null && player.getSummoning().getFamiliar() != null
-                && player.getSummoning().getFamiliar().getSummonNpc() != null
-                && player.getSummoning().getFamiliar().getSummonNpc().getId() == 302) {
-            credit = 2;
-        }
-
-        if (ProgressionState.recordKill(player.getProgressionZones(), player.getZonesComplete(),
-                GOALS, index, credit)) {
-            // Use the NPC's actual completed phase, not a fresh current-phase lookup.
-            grantReward(player, monster);
-            player.getZonesComplete()[index] = true;
-            int next = ProgressionState.firstIncomplete(player.getZonesComplete());
-            if (next < 0) {
-                StarterTasks.doProgress(player, StarterTasks.StarterTask.COMPLETE_STARTER_ZONE);
-                player.sendMessage("@blu@You completed all progression zones!");
-            } else {
-                ZoneData.Monsters nextPhase = PHASES[next];
-                TeleportHandler.teleportPlayer(player, nextPhase.getCoords().copy(), TeleportType.NORMAL);
-                player.sendMessage("@blu@You completed the zone, and start to feel a wild rush of energy.");
-                player.sendMessage("@red@You have been teleported to the " + nextPhase.getName() + " Zone.");
+        synchronized (player) {
+            ZoneData.Monsters monster = ZoneData.Monsters.forID(npcId);
+            if (monster == null) return;
+            normalize(player);
+            int index = monster.ordinal();
+            if (index != ProgressionState.firstIncomplete(player.getZonesComplete())) return;
+            int before = player.getProgressionZones()[index];
+            int credit = 1;
+            if (player.getSummoning() != null && player.getSummoning().getFamiliar() != null
+                    && player.getSummoning().getFamiliar().getSummonNpc() != null
+                    && player.getSummoning().getFamiliar().getSummonNpc().getId() == 302) credit = 2;
+            if (ProgressionState.recordKill(player.getProgressionZones(), player.getZonesComplete(),
+                    GOALS, index, credit)) {
+                if (!completePending(player, index) && before < GOALS[index]) {
+                    player.sendMessage("Phase complete! Free inventory space and use ::claimprogress to collect your rewards.");
+                }
             }
+            updateInterface(player);
         }
-        updateInterface(player);
+    }
+
+    public static void claimPending(Player player) {
+        synchronized (player) {
+            if (!player.isRegistered() || player.isDying() || player.newPlayer() || player.isPlayerLocked()
+                    || player.busy() || player.getConstitution() <= 0
+                    || (player.getLocation() != Locations.Location.HOME_BANK
+                        && player.getLocation() != Locations.Location.PROGRESSION_ZONES)) {
+                player.sendMessage("Claim earned zone rewards at home bank or the progression zone, outside other interfaces.");
+                return;
+            }
+            normalize(player);
+            int index = ProgressionState.firstIncomplete(player.getZonesComplete());
+            if (index < 0 || player.getProgressionZones()[index] < GOALS[index]) {
+                player.sendMessage("You have no pending progression rewards.");
+                return;
+            }
+            if (!completePending(player, index))
+                player.sendMessage("Make enough inventory space for the entire phase reward, then try again.");
+            updateInterface(player);
+        }
+    }
+
+    private static boolean completePending(Player player, int index) {
+        if (player.busy() || player.isDying() || player.getConstitution() <= 0 || !player.isRegistered()) return false;
+        InventoryPlan plan = InventoryChanges.snapshot(player);
+        ZoneData.Monsters monster = PHASES[index];
+        for (Item reward : monster.getRewards())
+            if (!InventoryChanges.add(plan, reward.getId(), reward.getAmount())) return false;
+        InventoryChanges.commit(player, plan);
+        player.getZonesComplete()[index] = true;
+        player.getInventory().refreshItems();
+        player.sendMessage("You have completed " + monster.getName() + " and received all phase rewards.");
+        int next = ProgressionState.firstIncomplete(player.getZonesComplete());
+        if (next < 0) {
+            StarterTasks.doProgress(player, StarterTasks.StarterTask.COMPLETE_STARTER_ZONE);
+            player.sendMessage("@blu@You completed all progression zones!");
+        } else if (player.getLocation() == Locations.Location.PROGRESSION_ZONES) {
+            ZoneData.Monsters nextPhase = PHASES[next];
+            TeleportHandler.teleportPlayer(player, nextPhase.getCoords().copy(), TeleportType.NORMAL);
+            player.sendMessage("@red@You unlocked " + nextPhase.getName() + ".");
+        } else player.sendMessage("Next phase unlocked. Use ::train when ready.");
+        return true;
     }
 
     public static void updateInterface(Player player) {
@@ -94,17 +128,4 @@ public class ProgressionZone {
         player.getPacketSender().sendWalkableInterface(112000, true);
     }
 
-    private static void grantReward(Player player, ZoneData.Monsters monster) {
-        player.sendMessage("You killed x" + monster.getAmountToKill() + " " + monster.getName()
-                + "'s and received a reward.");
-        for (Item original : monster.getRewards()) {
-            // Banking a noted item can mutate it. Never pass a shared enum Item.
-            Item item = original.copy();
-            if (player.getInventory().hasSpaceFor(item.getId(), item.getAmount())) {
-                player.getInventory().add(item);
-            } else {
-                player.depositItemBank(item);
-            }
-        }
-    }
 }
