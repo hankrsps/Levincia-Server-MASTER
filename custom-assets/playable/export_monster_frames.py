@@ -44,7 +44,7 @@ def export(path,i):
  tracks={t.name:t.strips[0].action for t in rig.animation_data.nla_tracks if len(t.strips)==1};rig.animation_data.use_nla=False;rig.animation_data.action=None
  for pb in rig.pose.bones:pb.matrix_basis=Matrix.Identity(4)
  names=[x.name for x in rig.data.bones];v=[];f=[];g=[]
- for o in sorted([o for o in bpy.context.scene.objects if o.type=='MESH'],key=lambda o:o.name):
+ for o in sorted([o for o in bpy.context.scene.objects if o.type=='MESH' and any(x.name in names for x in o.vertex_groups)],key=lambda o:o.name):
   off=len(v);o.data.calc_loop_triangles()
   for vert in o.data.vertices:
    v.append(tuple(B@(o.matrix_world@vert.co)))
