@@ -77,9 +77,7 @@ final class AuroraPreviewProfile {
 
     private static Entry entry(ItemDefinition definition) {
         int id = definition.id;
-        boolean progression = id >= 22573 && id <= 22605 || id >= 22610 && id <= 22633;
-        boolean starter = definition.name != null && definition.name.startsWith("Aurora ");
-        if (id == 7995 || (!progression && !starter)) return null;
+        if (!ReforgedAppearance.allows(id, definition.name)) return null;
         return Holder.ENTRIES.get(id);
     }
 
