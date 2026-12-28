@@ -10,6 +10,7 @@ on:
       - 'custom-assets/maps/expansion-v1/**'
       - 'custom-assets/ashen-v3/**'
       - 'custom-assets/aurora/**'
+      - 'custom-assets/reforged/**'
       - '.gitignore'
       - 'run-server.bat'
       - '.github/workflows/beginner-phase-build.yml'
@@ -21,6 +22,7 @@ on:
       - 'custom-assets/maps/expansion-v1/**'
       - 'custom-assets/ashen-v3/**'
       - 'custom-assets/aurora/**'
+      - 'custom-assets/reforged/**'
       - '.gitignore'
       - 'run-server.bat'
       - '.github/workflows/beginner-phase-build.yml'
@@ -74,6 +76,16 @@ jobs:
         run: python3 tools/tests/test_aurora_starter.py
       - name: Aurora inventory staging and 32px projection regression tests
         run: python3 tools/tests/test_aurora_stage.py
+      - name: Reforged stable item identities and safe staging
+        shell: bash
+        run: |
+          test_dir="$(mktemp -d)"
+          python3 tools/tests/test_reforged.py
+          python3 custom-assets/reforged/reforged_catalog.py --items Levincia-Server/data/def/txt/items.txt --out "$test_dir/catalog"
+          javac --release 11 -d "$test_dir" \
+            Levincia-Client-Master/Levincia-Client/src/main/java/org/necrotic/client/cache/definition/ReforgedAppearance.java \
+            tools/tests/ReforgedAppearanceSmokeTest.java
+          java -cp "$test_dir" org.necrotic.client.cache.definition.ReforgedAppearanceSmokeTest
       - name: Health check regression tests
         run: python3 tools/tests/test_healthcheck.py
       - name: Custom region source smoke test
