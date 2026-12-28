@@ -117,6 +117,10 @@ public class CommandPacketListener implements PacketListener {
             player.membershipInterfaceHandler.openBenefitTab ();
         }
 
+        if (command[0].equalsIgnoreCase("ascendanttest")) {
+            com.ruse.world.content.ascendant.AscendantTestAccess.handle(player, command);
+            return;
+        }
         if (command[0].equalsIgnoreCase("forge")) {
             com.ruse.world.content.ascendant.StarterForge.handle(player, command);
             return;

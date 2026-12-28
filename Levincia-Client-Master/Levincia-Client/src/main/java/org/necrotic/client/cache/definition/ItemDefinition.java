@@ -4905,7 +4905,7 @@ public final class ItemDefinition {
 				break;
 		}
 		ItemDef2.newIDS(itemDef, id);
-		AuroraPreviewProfile.projection(itemDef);
+		if (!org.necrotic.client.AscendantNative.projection(itemDef)) AuroraPreviewProfile.projection(itemDef);
 		map.put(id, itemDef);
 		return itemDef; //
 		//	return ItemDef3.newIDS1(itemDef, id);
@@ -6352,7 +6352,8 @@ public final class ItemDefinition {
 			return model;
 		}
 
-		Model aurora = AuroraPreviewProfile.model(this);
+		Model aurora = org.necrotic.client.AscendantNative.inventory(this);
+		if (aurora == null) aurora = AuroraPreviewProfile.model(this);
 		if (aurora != null) {
 			aurora.light(106, 1280, -50, -10, -50, true);
 			aurora.aBoolean1659 = true;
@@ -6501,6 +6502,8 @@ public final class ItemDefinition {
 	}
 
 	public boolean method195(int j) {
+		int fitted = org.necrotic.client.AscendantNative.wearableId(this, j);
+		if (fitted >= 0) return Model.method463(fitted);
 		int k = maleEquip1;
 		int l = anInt188;
 		int i1 = anInt185;
@@ -6533,6 +6536,11 @@ public final class ItemDefinition {
 	}
 
 	public Model method196(int i) {
+		int fitted = org.necrotic.client.AscendantNative.wearableId(this, i);
+		if (fitted >= 0) {
+			Model model = Model.get(fitted);
+			if (model != null) return model;
+		}
 		int j = maleEquip1;
 		int k = anInt188;
 		int l = anInt185;

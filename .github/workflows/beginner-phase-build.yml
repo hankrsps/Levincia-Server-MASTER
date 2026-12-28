@@ -12,6 +12,7 @@ on:
       - 'custom-assets/aurora/**'
       - 'custom-assets/reforged/**'
       - 'custom-assets/ascendant/**'
+      - 'custom-assets/playable/**'
       - '.gitignore'
       - 'run-server.bat'
       - '.github/workflows/beginner-phase-build.yml'
@@ -25,6 +26,7 @@ on:
       - 'custom-assets/aurora/**'
       - 'custom-assets/reforged/**'
       - 'custom-assets/ascendant/**'
+      - 'custom-assets/playable/**'
       - '.gitignore'
       - 'run-server.bat'
       - '.github/workflows/beginner-phase-build.yml'
@@ -88,6 +90,8 @@ jobs:
             Levincia-Client-Master/Levincia-Client/src/main/java/org/necrotic/client/cache/definition/ReforgedAppearance.java \
             tools/tests/ReforgedAppearanceSmokeTest.java
           java -cp "$test_dir" org.necrotic.client.cache.definition.ReforgedAppearanceSmokeTest
+      - name: Ascendant playable map cache regression
+        run: python3 tools/tests/test_playable_maps.py
       - name: Ascendant inventory, loot and dungeon safety
         shell: bash
         run: |

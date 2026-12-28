@@ -42,8 +42,17 @@ public final class MobDefinition {
 			return definition;
 		}
 		definition = new MobDefinition();
+		if (id < 0 || streamIndices == null) return null;
 		if (id >= streamIndices.length) {
-			return null;
+			org.necrotic.client.AscendantNative.Npc n = org.necrotic.client.AscendantNative.npc(id);
+			if (n == null) return null;
+			definition.id=n.id; definition.name=n.name;
+			definition.description="An Ascendant dungeon guardian.".getBytes(java.nio.charset.StandardCharsets.US_ASCII);
+			definition.npcModels=new int[]{n.model}; definition.actions=new String[]{null,"Attack",null,null,null};
+			definition.npcSizeInSquares=(byte)n.size; definition.combatLevel=n.level;
+			definition.standAnimation=n.idle; definition.walkAnimation=n.walk;
+			definition.walkLeftAnimation=definition.walkRightAnimation=definition.walkingBackwardsAnimation=n.walk;
+			map.put(id,definition); return definition;
 		}
 		buffer.position = streamIndices[id];
 		definition.id = id;

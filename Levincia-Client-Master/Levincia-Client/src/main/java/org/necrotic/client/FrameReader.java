@@ -92,6 +92,9 @@ public final class FrameReader {
 			if (frames != null) {
 				return frames;
 			}
+			if (AscendantNative.ownsFrame(i)) {
+				return AscendantNative.ensureFrame(i) ? mapRS2.get(i) : null;
+			}
 			Client.instance.onDemandFetcher.requestFileData(1, i >> 16);
 			return null;
 		} catch (Exception e) {

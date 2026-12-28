@@ -446,7 +446,28 @@ public final class Animation {
 				cache[j].delays = new int[]{4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 3};
 			}
 		}
+		installAscendantSequences();
 	}
+
+    private static void installAscendantSequences() {
+        org.necrotic.client.AscendantNative.sequencesReady(false);
+        java.util.Map<Integer,int[]> rows=org.necrotic.client.AscendantNative.sequences();
+        if(rows.isEmpty())return;
+        int min=java.util.Collections.min(rows.keySet()),max=java.util.Collections.max(rows.keySet());
+        if(cache==null||cache.length>min){
+            System.err.println("Ascendant sequence reservation overlaps the client cache; guardians disabled.");return;
+        }
+        Animation[] expanded=java.util.Arrays.copyOf(cache,max+1);
+        for(java.util.Map.Entry<Integer,int[]> row:rows.entrySet()){
+            int[] v=row.getValue();Animation a=new Animation();a.frameCount=v[2];
+            a.frameIDs=new int[v[2]];a.frameIDs2=new int[v[2]];a.delays=new int[v[2]];
+            java.util.Arrays.fill(a.frameIDs2,-1);java.util.Arrays.fill(a.delays,v[3]);
+            for(int i=0;i<v[2];i++)a.frameIDs[i]=(v[0]<<16)|(v[1]+i);
+            a.loopDelay=v[4]==1?v[2]:-1;a.frameStep=v[4]==1?99:1;a.forcedPriority=v[4]==1?1:6;
+            a.resetWhenWalk=0;a.priority=0;a.delayType=1;expanded[row.getKey()]=a;
+        }
+        cache=expanded;org.necrotic.client.AscendantNative.sequencesReady(true);
+    }
 
 	public int getFrameLength(int i) {
 		if (i > delays.length) {
