@@ -4146,6 +4146,9 @@ public class CommandPacketListener implements PacketListener {
             player.sendMessage("Please keep or gamble your reward before doing this!");
             return;
         }
+        if (com.ruse.world.content.armory.ArmoryForge.handleCommand(player, parts)) {
+            return;
+        }
         if (player.getAmountDonated() >= Store.SAPPHIRE_DONATION_AMOUNT) {
             sapphireCommands(player, parts, command);
         }

@@ -332,18 +332,60 @@ public final class ItemDefinition {
 
 	public static HashMap<Integer, ItemDefinition> map = new HashMap<>();
 
+    private static ItemDefinition[] forgeItems;
+
+    private static void installForgeItems(int baseCount) {
+        forgeItems = null;
+        org.necrotic.client.world.ArmoryModels.clear();
+        if (!Boolean.getBoolean("levincia.armory.enabled")) {
+            return;
+        }
+        if (baseCount > 31000) {
+            throw new IllegalStateException("Armory item IDs overlap this cache");
+        }
+        org.necrotic.client.world.ArmoryModels.initialize(Model.raw, Model.mapRS2);
+        String[] names = {"Astral Vanguard helm","Astral Vanguard platebody","Astral Vanguard platelegs","Astral Vanguard gauntlets","Astral Vanguard boots","Astral Vanguard cape","Obsidian Warden helm","Obsidian Warden platebody","Obsidian Warden platelegs","Astral longsword","Rift warhammer","Stormglass staff"};
+        ItemDefinition[] next = new ItemDefinition[names.length];
+        for (int i = 0; i < next.length; i++) {
+            ItemDefinition d = new ItemDefinition();
+            d.setDefaults();
+            d.id = 31000 + i;
+            d.name = names[i];
+            d.description = "Original Levincia armory equipment.".getBytes(java.nio.charset.StandardCharsets.US_ASCII);
+            d.maleEquip1 = org.necrotic.client.world.ArmoryModels.FIRST_MODEL + 3 * i;
+            d.femaleEquip1 = d.maleEquip1 + 1;
+            d.modelID = d.maleEquip1 + 2;
+            d.actions = new String[]{null, i >= 9 ? "Wield" : "Wear", null, null, "Drop"};
+            d.groundActions = new String[]{null, null, "Take", null, null};
+            d.modelZoom = 1250;
+            d.rotationX = 360;
+            d.rotationY = 256;
+            d.value = 0;
+            next[i] = d;
+        }
+        forgeItems = next;
+        System.out.println("Levincia: 12 fitted Armory items registered.");
+    }
+
 	public static ItemDefinition get(int id) {
+        if (forgeItems != null && id >= 31000 && id <= 31011) {
+            return forgeItems[id - 31000];
+        }
 		ItemDefinition itemDef = map.get(id);
 		if (itemDef != null) {
 			return itemDef;
 		}
 		itemDef = new ItemDefinition();
 
-		if (id > streamIndices.length) {
-			id = streamIndices.length - 1;
-		}
+        if (streamIndices == null || id < 0 || id >= streamIndices.length) {
+            itemDef.setDefaults();
+            itemDef.name = "Unavailable item";
+            return itemDef;
+        }
 
-		buffer.position = streamIndices[id];
+        if (streamIndices[id] >= 0) {
+            buffer.position = streamIndices[id];
+        }
 		itemDef.id = id;
 		//buffer.position = streamIndices[id];
 		//	itemDef.readValues(buffer);
@@ -360,7 +402,11 @@ public final class ItemDefinition {
 		 *
 		 * } else { itemDef.readValues(buffer); }
 		 */
-		itemDef.readValues(buffer);
+        if (streamIndices[id] >= 0) {
+            itemDef.readValues(buffer);
+        } else {
+            itemDef.name = "Unavailable item";
+        }
 		if (itemDef.oldColors != null) {
 			for (int i2 = 0; i2 < itemDef.oldColors.length; i2++) {
 				if (itemDef.newColors[i2] == 0) {
@@ -6247,15 +6293,35 @@ public final class ItemDefinition {
 	public static void unpackConfig(Archive streamLoader) {
 		buffer = new ByteBuffer(streamLoader.get("obj.dat"));
 		ByteBuffer stream = new ByteBuffer(streamLoader.get("obj.idx"));
-		totalItems = stream.getUnsignedShort() + 10000;
-		streamIndices = new int[totalItems];
-		int i = 2;
-
-		for (int j = 0; j < totalItems; j++) {
-			streamIndices[j] = i;
-			i += stream.getUnsignedShort();
-			//dump();
-		}
+        int baseCount = stream.getUnsignedShort();
+        if (Boolean.getBoolean("levincia.armory.enabled")) {
+            if (baseCount > 31000 || stream.buffer.length < 2 + 2 * baseCount) {
+                throw new IllegalStateException("Armory cache item index is invalid or overlaps reserved IDs");
+            }
+            totalItems = Math.max(baseCount + 10000, 31012);
+            streamIndices = new int[totalItems];
+            java.util.Arrays.fill(streamIndices, -1);
+            int offset = 2;
+            for (int j = 0; j < baseCount; j++) {
+                int size = stream.getUnsignedShort();
+                if (offset + size > buffer.buffer.length) {
+                    throw new IllegalStateException("Item index exceeds data at " + j);
+                }
+                streamIndices[j] = offset;
+                offset += size;
+            }
+        } else {
+            // Keep the existing interpretation of padded custom item indices when
+            // the staging feature is disabled.
+            totalItems = baseCount + 10000;
+            streamIndices = new int[totalItems];
+            int offset = 2;
+            for (int j = 0; j < totalItems; j++) {
+                streamIndices[j] = offset;
+                offset += stream.getUnsignedShort();
+            }
+        }
+        installForgeItems(baseCount);
 	}
 
 	public String[] actions;
