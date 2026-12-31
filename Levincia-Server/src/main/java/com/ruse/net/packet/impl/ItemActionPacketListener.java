@@ -167,7 +167,7 @@ public class ItemActionPacketListener implements PacketListener {
         if (Misc.checkForOwner()) {
             // System.out.println("Slot: " + slot + ", itemId: " + itemId + ", interface: " + interfaceId);
         }
-        if (slot < 0 || slot > player.getInventory().capacity())
+        if (slot < 0 || slot >= player.getInventory().capacity())
             return;
         if (player.getInventory().getItems()[slot].getId() != itemId)
             return;
@@ -2369,7 +2369,7 @@ public class ItemActionPacketListener implements PacketListener {
         int interfaceId = packet.readLEShortA();
         int slot = packet.readLEShort();
         int itemId = packet.readShortA();
-        if (slot < 0 || slot > player.getInventory().capacity())
+        if (slot < 0 || slot >= player.getInventory().capacity())
             return;
         if (player.getInventory().getItems()[slot].getId() != itemId)
             return;
@@ -2692,7 +2692,7 @@ public class ItemActionPacketListener implements PacketListener {
         int itemId = packet.readShortA();
         int slot = packet.readLEShortA();
         int interfaceId = packet.readLEShortA();
-        if (slot < 0 || slot > player.getInventory().capacity())
+        if (slot < 0 || slot >= player.getInventory().capacity())
             return;
         if (player.getInventory().getItems()[slot].getId() != itemId)
             return;

@@ -80,14 +80,21 @@ public class UseItemPacketListener implements PacketListener {
         int id = packet.readLEShort();
     }
 
+    private static boolean validInventoryItem(Item item) {
+        return item != null && item.getId() > 0 && item.getAmount() > 0;
+    }
+
     private static void itemOnItem(Player player, Packet packet) {
         int usedWithSlot = packet.readUnsignedShort();
         int itemUsedSlot = packet.readUnsignedShortA();
-        if (usedWithSlot < 0 || itemUsedSlot < 0 || itemUsedSlot > player.getInventory().capacity()
-                || usedWithSlot > player.getInventory().capacity())
+        if (usedWithSlot < 0 || itemUsedSlot < 0 || itemUsedSlot >= player.getInventory().capacity()
+                || usedWithSlot >= player.getInventory().capacity())
             return;
         Item usedWith = player.getInventory().getItems()[usedWithSlot];
         Item itemUsedWith = player.getInventory().getItems()[itemUsedSlot];
+        if (!validInventoryItem(usedWith) || !validInventoryItem(itemUsedWith)) {
+            return;
+        }
         if (player.getRights() == PlayerRights.OWNER) {
             player.getPacketSender()
                     .sendMessage("ItemOnItem - <shad=000000><col=ffffff>[<col=ff774a>"
@@ -551,10 +558,10 @@ public class UseItemPacketListener implements PacketListener {
         final int objectX = packet.readLEShortA();
         final int itemId = packet.readShort();
 
-        if (itemSlot < 0 || itemSlot > player.getInventory().capacity())
+        if (itemSlot < 0 || itemSlot >= player.getInventory().capacity())
             return;
         final Item item = player.getInventory().getItems()[itemSlot];
-        if (item == null)
+        if (!validInventoryItem(item) || item.getId() != itemId)
             return;
         final GameObject gameObject = new GameObject(objectId,
                 new Position(objectX, objectY, player.getPosition().getZ()));
@@ -757,10 +764,10 @@ public class UseItemPacketListener implements PacketListener {
         final int id = packet.readShortA();
         final int index = packet.readShortA();
         final int slot = packet.readLEShort();
-        if (index < 0 || index > World.getNpcs().capacity()) {
+        if (index < 0 || index >= World.getNpcs().capacity()) {
             return;
         }
-        if (slot < 0 || slot > player.getInventory().getItems().length) {
+        if (slot < 0 || slot >= player.getInventory().getItems().length) {
             return;
         }
         NPC npc = World.getNpcs().get(index);
@@ -768,7 +775,7 @@ public class UseItemPacketListener implements PacketListener {
             return;
         }
         Item usedItem = player.getInventory().forSlot(slot);
-        if (usedItem == null) {
+        if (!validInventoryItem(usedItem)) {
             return;
         }
         if (player.getInventory().getItems()[slot].getId() != id) {
@@ -934,10 +941,15 @@ public class UseItemPacketListener implements PacketListener {
         int targetIndex = packet.readUnsignedShort();
         int itemId = packet.readUnsignedShort();
         int slot = packet.readLEShort();
-        if (slot < 0 || slot > player.getInventory().capacity() || targetIndex > World.getPlayers().capacity())
+        if (slot < 0 || slot >= player.getInventory().capacity() || targetIndex >= World.getPlayers().capacity())
             return;
+        Item offered = player.getInventory().forSlot(slot);
+        if (!validInventoryItem(offered) || offered.getId() != itemId) {
+            return;
+        }
         Player target = World.getPlayers().get(targetIndex);
-        if (target == null)
+        if (target == null || target == player || !target.isRegistered()
+                || !player.getPosition().isWithinDistance(target.getPosition()))
             return;
 
         if (!player.getControllerManager().processItemOnPlayer(target, itemId, slot)) {

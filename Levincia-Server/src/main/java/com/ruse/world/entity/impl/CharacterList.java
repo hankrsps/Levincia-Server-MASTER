@@ -92,6 +92,9 @@ public final class CharacterList<E extends Character> implements Iterable<E> {
 		// A player cannot be removed from the character list unless it's from a
 		// logout request. On-demand removes for players completely mess up the
 		// login process, so we request a logout instead.
+		if (!e.isRegistered() || get(e.getIndex()) != e) {
+			return false;
+		}
 		if (e.isPlayer()) {
 			Player player = (Player) e;
 			if (player.getSession().getState() != SessionState.LOGGING_OUT) {
@@ -100,7 +103,7 @@ public final class CharacterList<E extends Character> implements Iterable<E> {
 			}
 		}
 
-		if (e.isRegistered() && characters[e.getIndex()] != null) {
+		if (e.isRegistered() && get(e.getIndex()) == e) {
 			e.setRegistered(false);
 			characters[e.getIndex()] = null;
 			slotQueue.add(e.getIndex());
@@ -119,7 +122,7 @@ public final class CharacterList<E extends Character> implements Iterable<E> {
 	 */
 	public boolean contains(E e) {
 		Objects.requireNonNull(e);
-		return characters[e.getIndex()] != null;
+		return get(e.getIndex()) == e;
 	}
 
 	/**
@@ -173,7 +176,7 @@ public final class CharacterList<E extends Character> implements Iterable<E> {
 	 *         spot.
 	 */
 	public E get(int slot) {
-		return characters[slot];
+		return slot >= 0 && slot < characters.length ? characters[slot] : null;
 	}
 
 	/**
@@ -219,7 +222,7 @@ public final class CharacterList<E extends Character> implements Iterable<E> {
 	 * @return the remaining amount of space in this collection.
 	 */
 	public int spaceLeft() {
-		return capacity - size;
+		return capacity - 1 - size;
 	}
 
 	/**
@@ -228,7 +231,7 @@ public final class CharacterList<E extends Character> implements Iterable<E> {
 	 * @return true if collection is full, otherwise false
 	 */
 	public boolean isFull() {
-		return size >= capacity;
+		return size >= capacity - 1;
 	}
 
 	/**
@@ -248,6 +251,7 @@ public final class CharacterList<E extends Character> implements Iterable<E> {
 	public void clear() {
 		forEach(this::remove);
 		characters = (E[]) new Character[capacity];
+		slotQueue.clear();
 		size = 0;
 	}
 

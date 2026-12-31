@@ -6,12 +6,13 @@ import com.google.gson.JsonObject;
 import com.ruse.GameServer;
 import com.ruse.GameSettings;
 import com.ruse.util.Misc;
+import com.ruse.util.AtomicSaveFile;
 import com.ruse.world.content.dailyTask.DailyTaskData;
 import org.apache.commons.lang3.text.WordUtils;
 import org.mindrot.jbcrypt.BCrypt;
 
 import java.io.File;
-import java.io.FileWriter;
+import java.nio.charset.Charset;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.logging.Level;
@@ -20,25 +21,29 @@ public class PlayerSaving {
 
 	private static final DailyTaskData[] daily = DailyTaskData.values();
 
-	public static void save(Player player) {
-		if (player.newPlayer())
-			return;
-		// Create the path and file objects.
-		Path path = Paths.get("./data/saves/characters/", player.getUsername() + ".json");
-		File file = path.toFile();
-		file.getParentFile().setWritable(true);
+	// Fixed-size lock stripes serialize writes for the same character without
+	// retaining every username indefinitely. Different characters can still save.
+	private static final Object[] SAVE_LOCKS = new Object[64];
 
-		// Attempt to make the player save directory if it doesn't
-		// exist.
-		if (!file.getParentFile().exists()) {
-			try {
-				file.getParentFile().mkdirs();
-			} catch (SecurityException e) {
-				// System.out.println("Unable to create directory for player data!");
-			}
+	static {
+		for (int i = 0; i < SAVE_LOCKS.length; i++) {
+			SAVE_LOCKS[i] = new Object();
 		}
-		try (FileWriter writer = new FileWriter(file)) {
+	}
 
+	public static void save(Player player) {
+		if (player.newPlayer()) {
+			return;
+		}
+		Path path = Paths.get("./data/saves/characters/", player.getUsername() + ".json");
+		int stripe = Math.floorMod(path.toAbsolutePath().normalize().hashCode(), SAVE_LOCKS.length);
+		synchronized (SAVE_LOCKS[stripe]) {
+			writeSave(player, path);
+		}
+	}
+
+	private static void writeSave(Player player, Path path) {
+		try {
 			Gson builder = new GsonBuilder().setPrettyPrinting().create();
 			JsonObject object = new JsonObject();
 			object.addProperty("total-play-time-ms", player.getTotalPlayTime());
@@ -518,8 +523,7 @@ public class PlayerSaving {
 
 			object.add("obtained-pets", builder.toJsonTree(player.getObtainedPets()));
 
-			writer.write(builder.toJson(object));
-			writer.close();
+			AtomicSaveFile.write(path, builder.toJson(object), Charset.defaultCharset());
 
 			/*
 			 * Housing

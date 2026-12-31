@@ -1,8 +1,5 @@
 package com.ruse.net;
 
-import java.util.Queue;
-import java.util.concurrent.ConcurrentLinkedQueue;
-
 import org.jboss.netty.channel.Channel;
 
 import com.ruse.GameSettings;
@@ -29,8 +26,7 @@ public final class PlayerSession {
 	/**
 	 * The queue of messages that will be handled on the next sequence.
 	 */
-	private final Queue<Packet> prioritizedMessageQueue = new ConcurrentLinkedQueue<>();
-	private final Queue<Packet> messageQueue = new ConcurrentLinkedQueue<>();
+	private final TickPacketQueue<Packet> incoming = new TickPacketQueue<>(GameSettings.DECODE_LIMIT);
 
 	/**
 	 * The channel that will manage the connection for this player.
@@ -40,17 +36,12 @@ public final class PlayerSession {
 	/**
 	 * The player I/O operations will be executed for.
 	 */
-	private Player player;
+	private volatile Player player;
 
 	/**
 	 * The current state of this I/O session.
 	 */
-	private SessionState state = SessionState.CONNECTED;
-
-	/**
-	 * The amount of packets added in this cycle
-	 */
-	private int addedPackets;
+	private volatile SessionState state = SessionState.CONNECTED;
 
 	/**
 	 * Creates a new {@link PlayerSession}.
@@ -89,17 +80,20 @@ public final class PlayerSession {
 	 * handleInputMessage.
 	 */
 	public void handleQueuedMessages() {
-		Packet msg;
-		if (prioritizedMessageQueue.size() == 0 && messageQueue.size() == 0) {
+		TickPacketQueue.Batch<Packet> batch = incoming.drain();
+		if (player == null) {
+			return;
+		}
+		if (batch.messages.isEmpty()) {
 			player.afkTicks++;
 		}
-		while ((msg = prioritizedMessageQueue.poll()) != null) {
+		for (Packet msg : batch.messages) {
+			// Teleports, duels and other transitions can invalidate queued clicks.
+			if (!incoming.isCurrent(batch)) {
+				break;
+			}
 			handleInputMessage(msg);
 		}
-		while ((msg = messageQueue.poll()) != null) {
-			handleInputMessage(msg);
-		}
-		addedPackets = 0;
 	}
 
 	/**
@@ -108,9 +102,17 @@ public final class PlayerSession {
 	 * @param msg The message to handle.
 	 */
 	public void handleInputMessage(Packet msg) {
+		if (msg == null || player == null) {
+			return;
+		}
 		int op = msg.getOpcode();
+		if (op < 0 || op >= PacketConstants.PACKETS.length) {
+			return;
+		}
 		PacketListener listener = PacketConstants.PACKETS[op];
-		listener.handleMessage(player, msg);
+		if (listener != null) {
+			listener.handleMessage(player, msg);
+		}
 	}
 
 	/**
@@ -119,26 +121,14 @@ public final class PlayerSession {
 	 * @param msg the message to handle.
 	 */
 	public void handleIncomingMessage(Packet msg) {
-		if (addedPackets <= GameSettings.DECODE_LIMIT) {
-
-			if (prioritizedPacket(msg.getOpcode())) {
-				prioritizedMessageQueue.add(msg);
-			} else {
-				messageQueue.add(msg);
-			}
-
-			addedPackets++;
-		} else {
-			// System.out.println("Refuse to add more packets to queue for " + player.getUsername() + ". Already added "
-			//	+ addedPackets + " this cycle!!!");
-			clearMessages();
+		if (msg != null && msg.getOpcode() >= 0 && msg.getOpcode() < PacketConstants.PACKETS.length) {
+			// Refuse excess traffic without discarding the valid clicks already queued.
+			incoming.offer(msg, prioritizedPacket(msg.getOpcode()));
 		}
 	}
 
 	public void clearMessages() {
-		prioritizedMessageQueue.clear();
-		messageQueue.clear();
-		addedPackets = 0;
+		incoming.clear();
 	}
 
 	public static boolean prioritizedPacket(int op) {

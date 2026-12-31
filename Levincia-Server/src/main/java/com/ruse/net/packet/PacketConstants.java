@@ -40,7 +40,15 @@ public class PacketConstants {
 				if (packet.getOpcode() == 127) {
 					String text = packet.readString();
 					int index = text.indexOf(",");
-					int id = Integer.parseInt(text.substring(0, index));
+					if (index <= 0) {
+						return;
+					}
+					final int id;
+					try {
+						id = Integer.parseInt(text.substring(0, index));
+					} catch (NumberFormatException invalidInput) {
+						return;
+					}
 					String string = text.substring(index + 1);
 
 					if (id == 32611) {
