@@ -12,6 +12,8 @@ import com.ruse.net.packet.PacketBuilder;
 import com.ruse.util.Misc;
 import com.ruse.webhooks.discord.DiscordMessager;
 import com.ruse.world.content.PlayerLogs;
+import com.ruse.world.content.economy.EconomyInventory;
+import com.ruse.world.content.economy.EconomyRules;
 import com.ruse.world.content.dialogue.Dialogue;
 import com.ruse.world.content.dialogue.DialogueExpression;
 import com.ruse.world.content.dialogue.DialogueManager;
@@ -677,173 +679,85 @@ public class PlayerOwnedShopManager {
      * @param amount The amount he/she would like to buy of this item.
      */
     public void handleBuy(int slot, int id, int amount) {
-
-        if (current == null) {
-            return;
-        }
-
+        if (current == null || slot < 0 || slot >= current.getItems().length) return;
         ShopItem item = current.getItem(slot);
+        // The listing may have moved since the client last received the shop.
+        if (item == null || item.getId() != id) return;
 
-        if (item == null) {
-            return;
-        }
-
-        ItemDefinition definiton = item.getDefinition();
-
+        ItemDefinition definition = item.getDefinition();
         if (amount == -1) {
-            if (definiton != null) {
-                String formatPrice = Misc.sendCashToString(item.getPrice());
-                player.sendMessage("<col=FF0000>" + definiton.getName() + "</col> costs " + formatPrice
-                        + " Levincia tokens each in <col=FF0000>" + current.username + "</col>'s shop.");
+            if (definition != null) {
+                player.sendMessage("<col=FF0000>" + definition.getName() + "</col> costs "
+                        + Misc.sendCashToString(item.getPrice()) + " Levincia tokens each in <col=FF0000>"
+                        + current.username + "</col>'s shop.");
             }
             return;
         }
-
+        if (amount <= 0) return;
         if (current == myShop) {
             player.sendMessage("You cannot buy items from your own shop.");
             return;
         }
-
-        /*
-         * if(Arrays.stream(GameSettings.UNSELLABLE_ITEMS).anyMatch(i -> i ==
-         * item.getId())) { player.sendMessage("You cannot buy "+definiton.getName()
-         * +" from this shop."); return; }
-         */
-        /*
-         * if (player.getAchievements().isAchievementItem(id)) {
-         * player.sendMessage("You cannot buy an achievement reward item!"); return; }
-         */
-
-        if (!(new Item(item.getId()).tradeable())) {
+        if (!new Item(id).tradeable()) {
             player.sendMessage("You can't trade this item.");
             return;
         }
 
-        int upgradeOrbs = player.getInventory().getAmount(12855);
-        int prevamount = amount;
-        long coin = player.getMoneyInPouch();
-        if (((long) amount * item.getPrice()) > upgradeOrbs) {
-
-            amount = (int) Math.round((double) (((double) upgradeOrbs / item.getPrice()) - 0.3));
-
-            if (amount < 0) {
-                amount = 0;
-            }
-
+        int balance = player.getInventory().getAmount(12855);
+        long unitPrice = item.getPrice();
+        int quantity = EconomyRules.affordableQuantity(amount, item.getAmount(), balance, unitPrice);
+        if (quantity == 0) {
+            player.sendMessage("You do not have enough Levincia tokens in your inventory.");
+            return;
+        }
+        if (!definition.isStackable()) {
+            quantity = Math.min(quantity, player.getInventory().getFreeSlots());
+        } else if (id != 12855) {
+            quantity = Math.min(quantity, Integer.MAX_VALUE - player.getInventory().getAmount(id));
+        }
+        if (quantity <= 0) {
+            player.sendMessage("Not enough inventory space.");
+            return;
         }
 
-        if (amount == 0) {
-            // check if money pouch is helpful by checking if it has more than
-            // in inv
-            if (-1 > upgradeOrbs) {
-                amount = prevamount;
-                if (((long) amount * item.getPrice()) > coin) {
-
-                    amount = (int) Math.round((double) (((double) coin / item.getPrice()) - 0.3));
-
-                    if (amount < 0) {
-                        amount = 0;
-                    }
-                }
-                if (amount == 0) {
-                    player.sendMessage("You do not have enough Levincia tokens in your pouch.");
-                } else {
-                    if (amount >= item.getAmount()) {
-                        amount = item.getAmount();
-                    }
-                    if (!item.getDefinition().isStackable()
-                            || (item.getDefinition().isStackable() && !player.getInventory().contains(item.getId()))) {
-                        if (player.getInventory().getFreeSlots() == 0) {
-                            player.sendMessage("Not enough inventory space.");
-                            return;
-                        } else if (player.getInventory().getFreeSlots() < amount) {
-                            amount = player.getInventory().getFreeSlots();
-                        }
-                    } else {
-
-                        int inventoryAmount = player.getInventory().getAmount(id);
-
-                        if ((long) (amount + inventoryAmount) > Integer.MAX_VALUE) {
-                            amount = (int) (Integer.MAX_VALUE - inventoryAmount);
-                        }
-
-                    }
-                    // else, check off his pouch
-                    if (-1 > ((long) item.getPrice() * amount)) {
-
-                        //   for (int i = 0 ; i < amount; i ++){
-                        POSItemPrice.addPrice(id, (int) item.getPrice(), amount);
-                        // }
-
-                        HISTORY_OF_BOUGHT.add(new PlayerOwnedShop.HistoryItem(id, amount,item.getPrice(), player.getUsername()));
-                        current.getHistoryItems().add(new PlayerOwnedShop.HistoryItem(id, amount, item.getPrice(), player.getUsername()));
-                        int removed = current.remove(slot, amount);
-                        player.setMoneyInPouch(player.getMoneyInPouch() - ((long) item.getPrice() * removed));
-                        player.getPacketSender().sendString(8135, "" + player.getMoneyInPouch());
-                        player.getInventory().add(item.getId(), removed);
-                        current.addEarnings(item.getPrice() * removed);
-
-                    }
-                }
-            } else
-                player.sendMessage("You do not have enough Levincia tokens in your inventory.");
-        } else {
-
-            if (amount >= item.getAmount()) {
-                amount = item.getAmount();
-            }
-
-            if (!item.getDefinition().isStackable()
-                    || (item.getDefinition().isStackable() && !player.getInventory().contains(item.getId()))) {
-                if (player.getInventory().getFreeSlots() == 0) {
-                    player.sendMessage("Not enough inventory space.");
-                    return;
-                } else if (player.getInventory().getFreeSlots() < amount) {
-                    amount = player.getInventory().getFreeSlots();
-                }
-            } else {
-
-                int inventoryAmount = player.getInventory().getAmount(id);
-
-                if ((long) (amount + inventoryAmount) > Integer.MAX_VALUE) {
-                    amount = (int) (Integer.MAX_VALUE - inventoryAmount);
-                }
-
-            }
-
-            // if player has enough in his inv proceed
-            if (player.getInventory().getAmount(12855) >= ((long) item.getPrice() * amount)) {
-
-                // for (int i = 0 ; i < amount; i ++) {
-                POSItemPrice.addPrice(id, (int) item.getPrice(), amount);
-                // }
-
-                HISTORY_OF_BOUGHT.add(new PlayerOwnedShop.HistoryItem(id, amount,item.getPrice(), player.getUsername()));
-                current.getHistoryItems().add(new PlayerOwnedShop.HistoryItem(id, amount, item.getPrice(), player.getUsername()));
-                int removed = current.remove(slot, amount);
-                int cashAmount = (int) item.getPrice() * removed;
-                player.getInventory().delete(12855, cashAmount);
-                player.getInventory().add(item.getId(), removed);
-                current.addEarnings(item.getPrice() * removed);
-                PlayerLogs.log(player.getUsername(), "Player bought " + item.getId() + " x" + removed + " from "
-                        + current.username + "'s pos shop for " + cashAmount + " Levincia tokens");
-                PlayerLogs.log(current.username, "Player sold " + item.getId() + " x " + removed + " to "
-                        + player.getUsername() + " for " + cashAmount + " Levincia tokens in their pos shop");
-                DiscordMessager.posLogs("***" +player.getUsername() + "*** bought ***" + item.getDefinition().getName() + "*** x " + removed + " from ***"
-                        + current.username + "'s *** pos shop for ***" + Misc.insertCommasToNumber(cashAmount) + "*** Levincia tokens");
-
-                PlayerLogs.logPOS(player.getUsername(), "BOUGHT item from " + current.username + ". Item: " + ItemDefinition.forId(item.getId()).getName() + ", Id: " + item.getId() + ", amount: " + removed + ", price: " + cashAmount + " Levincia tokens");
-                PlayerLogs.logPOS( current.username, "SOLD item to " + player.getUsername() + ". Item: " +  ItemDefinition.forId(item.getId()).getName() + ", Id: " + item.getId() + ", amount: " + removed + ", price: " + cashAmount + " Levincia tokens");
-
-                if (current.getOwner() != null) {
-                    current.getOwner().getPacketSender()
-                            .sendMessage(player.getUsername() + " bought x" + removed + " "
-                                    + ItemDefinition.getDefinitions()[item.getId()].getName() + " for " + cashAmount
-                                    + " Levincia tokens from your shop");
-                }
-            }
+        // The affordable quantity guarantees this positive total fits in an int.
+        int cost = (int) (unitPrice * quantity);
+        if (current.getEarnings() < 0 || current.getEarnings() > Long.MAX_VALUE - cost) {
+            player.sendMessage("This shop cannot hold more earnings. Please try again later.");
+            return;
         }
+        Item[] next = EconomyInventory.plan(player.getInventory(),
+                new Item[]{new Item(12855, cost)}, new Item(id, quantity));
+        if (next == null) {
+            player.sendMessage("You need enough tokens and room in your inventory.");
+            return;
+        }
+        int removed = current.remove(slot, quantity);
+        if (removed != quantity) {
+            player.sendMessage("That shop listing has changed. Please try again.");
+            return;
+        }
+        EconomyInventory.commit(player.getInventory(), next);
+        current.addEarnings(cost);
+        POSItemPrice.addPrice(id, (int) unitPrice, removed);
+        HISTORY_OF_BOUGHT.add(new PlayerOwnedShop.HistoryItem(id, removed, unitPrice, player.getUsername()));
+        current.getHistoryItems().add(new PlayerOwnedShop.HistoryItem(id, removed, unitPrice, player.getUsername()));
         current.save();
+        PlayerLogs.log(player.getUsername(), "Player bought " + id + " x" + removed + " from "
+                + current.username + "'s pos shop for " + cost + " Levincia tokens");
+        PlayerLogs.log(current.username, "Player sold " + id + " x " + removed + " to "
+                + player.getUsername() + " for " + cost + " Levincia tokens in their pos shop");
+        DiscordMessager.posLogs("***" + player.getUsername() + "*** bought ***" + definition.getName()
+                + "*** x " + removed + " from ***" + current.username + "'s *** pos shop for ***"
+                + Misc.insertCommasToNumber(cost) + "*** Levincia tokens");
+        PlayerLogs.logPOS(player.getUsername(), "BOUGHT item from " + current.username + ". Item: " + definition.getName()
+                + ", Id: " + id + ", amount: " + removed + ", price: " + cost + " Levincia tokens");
+        PlayerLogs.logPOS(current.username, "SOLD item to " + player.getUsername() + ". Item: " + definition.getName()
+                + ", Id: " + id + ", amount: " + removed + ", price: " + cost + " Levincia tokens");
+        if (current.getOwner() != null) {
+            current.getOwner().getPacketSender().sendMessage(player.getUsername() + " bought x" + removed + " "
+                    + definition.getName() + " for " + cost + " Levincia tokens in your shop");
+        }
     }
 
     /**

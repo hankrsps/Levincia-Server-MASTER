@@ -11,6 +11,7 @@ import com.ruse.util.Misc;
 import com.ruse.util.RandomUtility;
 import com.ruse.world.World;
 import com.ruse.world.content.*;
+import com.ruse.world.content.economy.EconomyRules;
 import com.ruse.world.content.DropLog.DropLogEntry;
 import com.ruse.world.content.clan.ClanChatManager;
 import com.ruse.world.content.cluescrolls.OLD_ClueScrolls;
@@ -66,6 +67,14 @@ public class NPCDrops {
             public void load(JsonObject reader, Gson builder) {
                 int[] npcIds = builder.fromJson(reader.get("npcIds"), int[].class);
                 NpcDropItem[] drops = builder.fromJson(reader.get("drops"), NpcDropItem[].class);
+
+                for (int i = 0; i < drops.length; i++) {
+                    NpcDropItem drop = drops[i];
+                    int[] count = EconomyRules.dropCount(npcIds, drop.getId(), drop.getChance(), drop.getCount());
+                    if (count != drop.getCount()) {
+                        drops[i] = new NpcDropItem(drop.getId(), count, drop.getChance(), drop.isAnnounce());
+                    }
+                }
 
                 NPCDrops d = new NPCDrops();
                 d.npcIds = npcIds;
