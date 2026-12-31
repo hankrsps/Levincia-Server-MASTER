@@ -6,75 +6,92 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.util.ArrayList;
-import java.util.List;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.stream.Stream;
 
-/**
- *
- * @author Suic
- */
-
+/** Universal weapon splash settings, with the existing per-weapon radius overrides. */
 public class AOESystem {
 
-	private List<AOEWeaponData> weaponData = new ArrayList<>();
+    public static final int DEATH_TOUCH_DART = 22006;
+    private static final int MAX_RADIUS = 4;
+    private static final int MAX_TOTAL_TARGETS = 49;
+    private static final AOESystem SINGLETON = new AOESystem();
+    private final Map<Integer, AOEWeaponData> weaponData = new HashMap<>();
 
-	public void parseData() {
+    public static boolean isEnabled() {
+        return Boolean.parseBoolean(System.getProperty("levincia.aoe.enabled", "true"));
+    }
 
-		Path filePath = Paths.get("data", "AOEWeapons.txt");
+    public void parseData() {
+        parseData(Paths.get("data", "AOEWeapons.txt"));
+    }
 
-		try (Stream<String> lines = Files.lines(filePath)) {
-			lines.forEach(line -> {
-				String[] wepData = line.split(" ");
-				//System.out.println(Arrays.toString(wepData));
-				weaponData.add(new AOEWeaponData(parseInt(wepData[0]), parseInt(wepData[1]), parseInt(wepData[2]),
-						parseInt(wepData[3]), getIcon(wepData[4])));
-			});
-		} catch (IOException e) {
-			e.printStackTrace();
-		}
+    // Package-private overload for the configuration regression test.
+    void parseData(Path filePath) {
+        Map<Integer, AOEWeaponData> parsed = new HashMap<>();
+        try (Stream<String> lines = Files.lines(filePath)) {
+            lines.forEach(line -> {
+                String clean = line.trim();
+                if (clean.isEmpty() || clean.startsWith("#")) {
+                    return;
+                }
+                String[] columns = clean.split("\\s+");
+                try {
+                    if (columns.length != 5) {
+                        throw new IllegalArgumentException("Expected five columns");
+                    }
+                    // Keep the first entry for duplicate IDs, as in the original loader.
+                    int id = Integer.parseInt(columns[0]);
+                    parsed.putIfAbsent(id, new AOEWeaponData(id, Integer.parseInt(columns[1]),
+                            Integer.parseInt(columns[2]), Integer.parseInt(columns[3]),
+                            getIcon(columns[4])));
+                } catch (IllegalArgumentException e) {
+                    System.err.println("Skipping invalid AOEWeapons.txt entry: " + clean);
+                }
+            });
+        } catch (IOException e) {
+            System.err.println("Could not load AOEWeapons.txt; using the universal default radius: " + e.getMessage());
+        }
+        weaponData.clear();
+        weaponData.putAll(parsed);
+    }
 
-	}
+    public AOEWeaponData getAOEData(int id) {
+        return weaponData.get(id);
+    }
 
-	public AOEWeaponData getAOEData(int id) {
+    /** Radius in tiles, centered on the primary NPC. Zero disables weapon splash. */
+    public int radiusForWeapon(int id) {
+        if (!isEnabled() || id <= 0 || id == DEATH_TOUCH_DART) {
+            return 0;
+        }
+        AOEWeaponData override = getAOEData(id);
+        int radius = override == null ? Integer.getInteger("levincia.aoe.defaultRadius", 1)
+                : override.getRadius();
+        return clampRadius(radius);
+    }
 
-		int index = -1;
+    public static int clampRadius(int radius) {
+        return Math.max(0, Math.min(MAX_RADIUS, radius));
+    }
 
-		for (int i = 0; i < weaponData.size(); i++) {
-			if (weaponData.get(i).getId() == id) {
-				index = i;
-				break;
-			}
-		}
+    /** Includes a slot for the primary hit, even when several NPCs share a tile. */
+    public static int maxSecondaryTargets(int radius) {
+        int diameter = 2 * clampRadius(radius) + 1;
+        return Math.min(diameter * diameter, MAX_TOTAL_TARGETS) - 1;
+    }
 
-		return index > -1 ? weaponData.get(index) : null;
-	}
+    private CombatIcon getIcon(String str) {
+        if (str.equalsIgnoreCase("Range")) {
+            return CombatIcon.RANGED;
+        } else if (str.equalsIgnoreCase("Melee")) {
+            return CombatIcon.MELEE;
+        }
+        return CombatIcon.MAGIC;
+    }
 
-	private CombatIcon getIcon(String str) {
-		CombatIcon icon = null;
-
-		if (str.equalsIgnoreCase("Range")) {
-			icon = CombatIcon.RANGED;
-		} else if (str.equalsIgnoreCase("Melee")) {
-			icon = CombatIcon.MELEE;
-		} else {
-			icon = CombatIcon.MAGIC;
-		}
-
-		return icon;
-	}
-
-	private int parseInt(String str) {
-		return Integer.parseInt(str);
-	}
-
-	private static AOESystem SINGLETON = null;
-
-	public static AOESystem getSingleton() {
-		if (SINGLETON == null) {
-			SINGLETON = new AOESystem();
-		}
-		return SINGLETON;
-	}
-
+    public static AOESystem getSingleton() {
+        return SINGLETON;
+    }
 }

@@ -3,6 +3,8 @@ package com.ruse.world.content.combat;
 import com.ruse.model.CombatIcon;
 import com.ruse.model.Hit;
 import com.ruse.model.Hitmask;
+import com.ruse.model.container.impl.Equipment;
+import com.ruse.world.content.combat.magic.CombatAncientSpell;
 import com.ruse.util.Misc;
 import com.ruse.world.content.combat.weapon.CombatSpecial;
 import com.ruse.world.entity.impl.Character;
@@ -47,6 +49,10 @@ public class CombatContainer {
 	/** The delay before the hit is executed **/
 	private int hitDelay;
 
+	/** Snapshot AoE weapon and spell at attack creation, before ammo or gear changes. */
+	private final int aoeWeaponId;
+	private final CombatAncientSpell aoeAncientSpell;
+
 	/**
 	 * Create a new {@link CombatContainer}.
 	 * 
@@ -62,6 +68,11 @@ public class CombatContainer {
 		this.attacker = attacker;
 		this.victim = victim;
 		this.combatType = hitType;
+		this.aoeWeaponId = attacker.isPlayer()
+				? ((Player) attacker).getEquipment().get(Equipment.WEAPON_SLOT).getId() : -1;
+		this.aoeAncientSpell = hitType == CombatType.MAGIC
+				&& attacker.getCurrentlyCasting() instanceof CombatAncientSpell
+				? (CombatAncientSpell) attacker.getCurrentlyCasting() : null;
 		this.checkAccuracy = checkAccuracy;
 		this.hits = prepareHits(hitAmount);
 		this.experience = getSkills(hitType);
@@ -75,6 +86,11 @@ public class CombatContainer {
 		this.attacker = attacker;
 		this.victim = victim;
 		this.combatType = hitType;
+		this.aoeWeaponId = attacker.isPlayer()
+				? ((Player) attacker).getEquipment().get(Equipment.WEAPON_SLOT).getId() : -1;
+		this.aoeAncientSpell = hitType == CombatType.MAGIC
+				&& attacker.getCurrentlyCasting() instanceof CombatAncientSpell
+				? (CombatAncientSpell) attacker.getCurrentlyCasting() : null;
 		this.checkAccuracy = checkAccuracy;
 		this.hits = prepareHits(hitAmount);
 		this.experience = getSkills(hitType);
@@ -313,9 +329,18 @@ public class CombatContainer {
 		return accurate;
 	}
 
+	/** Weapon equipped when this attack was created. */
+	public int getAoeWeaponId() {
+		return aoeWeaponId;
+	}
+
+	public CombatAncientSpell getAoeAncientSpell() {
+		return aoeAncientSpell;
+	}
+
 	/**
 	 * Gets the hit delay before the hit is executed.
-	 * 
+	 *
 	 * @return the hit delay.
 	 */
 	public int getHitDelay() {

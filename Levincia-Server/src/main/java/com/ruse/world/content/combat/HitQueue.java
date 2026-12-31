@@ -11,8 +11,6 @@ import com.ruse.model.definitions.WeaponAnimations;
 import com.ruse.util.Misc;
 import com.ruse.world.content.*;
 import com.ruse.world.content.aoe.AOEHandler;
-import com.ruse.world.content.aoe.AOESystem;
-import com.ruse.world.content.aoe.AOEWeaponData;
 import com.ruse.world.content.combat.strategy.impl.Nex;
 import com.ruse.world.entity.impl.Character;
 import com.ruse.world.entity.impl.npc.NPC;
@@ -94,6 +92,7 @@ public class HitQueue {
 			if (victim == null) {
 				return;
 			}
+			int splashDamage = 0;
 			// Do any hit modifications to the container here first.
 
 			if (attacker.isPlayer() && victim.isNpc()) {
@@ -119,6 +118,7 @@ public class HitQueue {
 				/** PRAYERS **/
 				CombatFactory.applyPrayerProtection(container, builder);
 
+				int healthBefore = victim.getConstitution();
 				this.damage = container.getDamage();
 				victim.getCombatBuilder().addDamage(attacker, damage);
 				container.dealDamage();
@@ -169,14 +169,11 @@ public class HitQueue {
 									com.ruse.world.content.achievements.AchievementData.DEAL_1B_MAGIC_DAMAGE, damage);
 						}
 
-						AOEWeaponData aoeData = AOESystem.getSingleton()
-								.getAOEData(p.getEquipment().get(Equipment.WEAPON_SLOT).getId());
-
-						if (aoeData != null && aoeData.getRadius() > 0) {
-							AOEHandler.handleAttack(p, victim, aoeData.getMinDamage(), aoeData.getMaxDamage(),
-									aoeData.getRadius(), aoeData.getIcon());
+						// One splash pass per attack; never duplicate a miss or a stale/dead target.
+						if (victim.isNpc() && victim.getConstitution() < healthBefore) {
+							splashDamage = AOEHandler.handleAttack(p, (NPC) victim, container.getAoeWeaponId(),
+									damage, container.getCombatType(), container.getAoeAncientSpell());
 						}
-
 
 					}
 					p.getControllerManager().processOutgoingHit(container);
@@ -204,7 +201,8 @@ public class HitQueue {
 			}
 
 			// Give experience based on the hits.
-			CombatFactory.giveExperience(builder, container, damage);
+			CombatFactory.giveExperience(builder, container,
+					(int) Math.min(Integer.MAX_VALUE, (long) damage + splashDamage));
 
 			if (!container.isAccurate()) {
 				if (container.getCombatType() == CombatType.MAGIC && attacker.getCurrentlyCasting() != null) {

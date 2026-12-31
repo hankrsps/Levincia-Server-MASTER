@@ -11,6 +11,7 @@ import com.ruse.model.Locations;
 import com.ruse.model.Locations.Location;
 import com.ruse.util.Misc;
 import com.ruse.world.World;
+import com.ruse.world.content.aoe.AOESystem;
 import com.ruse.world.entity.impl.Character;
 import com.ruse.world.entity.impl.npc.NPC;
 import com.ruse.world.entity.impl.player.Player;
@@ -33,6 +34,12 @@ public abstract class CombatAncientSpell extends CombatSpell {
 
 		// Do the spell effect here.
 		spellEffect(cast, castOn, damage);
+
+		// Player-to-NPC AoE has already been resolved once by HitQueue.
+		// Keep existing PvP and NPC-cast spell behavior unchanged.
+		if (AOESystem.isEnabled() && cast.isPlayer() && castOn.isNpc()) {
+			return;
+		}
 
 		// The spell doesn't support multiple targets or we aren't in a
 		// multicombat zone, so do nothing.
