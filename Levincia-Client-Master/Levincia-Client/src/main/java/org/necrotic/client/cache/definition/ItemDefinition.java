@@ -422,6 +422,246 @@ public final class ItemDefinition {
 				itemDef.name = "Emberfall greaves";
 				itemDef.actions = new String[]{null, "Wear", null, null, "Drop"};
 				break;
+			case 23900:
+				// Levincia Infernal set (helm). Renders via proven source model 12265.
+				itemDef.copyItem(12265);
+				itemDef.name = "Infernal helm";
+				itemDef.actions = new String[]{null, "Wear", null, null, "Drop"};
+				break;
+			case 23901:
+				// Levincia Infernal set (body). Renders via proven source model 12266.
+				itemDef.copyItem(12266);
+				itemDef.name = "Infernal body";
+				itemDef.actions = new String[]{null, "Wear", null, null, "Drop"};
+				break;
+			case 23902:
+				// Levincia Infernal set (legs). Renders via proven source model 12267.
+				itemDef.copyItem(12267);
+				itemDef.name = "Infernal legs";
+				itemDef.actions = new String[]{null, "Wear", null, null, "Drop"};
+				break;
+			case 23903:
+				// Levincia Infernal set (gloves). Renders via proven source model 3071.
+				itemDef.copyItem(3071);
+				itemDef.name = "Infernal gloves";
+				itemDef.actions = new String[]{null, "Wear", null, null, "Drop"};
+				break;
+			case 23904:
+				// Levincia Infernal set (boots). Renders via proven source model 11732.
+				itemDef.copyItem(11732);
+				itemDef.name = "Infernal boots";
+				itemDef.actions = new String[]{null, "Wear", null, null, "Drop"};
+				break;
+			case 23905:
+				// Levincia Infernal set (shield). Renders via proven source model 13742.
+				itemDef.copyItem(13742);
+				itemDef.name = "Infernal shield";
+				itemDef.actions = new String[]{null, "Wield", null, null, "Drop"};
+				break;
+			case 23906:
+				// Levincia Infernal set (amulet). Renders via proven source model 13442.
+				itemDef.copyItem(13442);
+				itemDef.name = "Infernal amulet";
+				itemDef.actions = new String[]{null, "Wear", null, null, "Drop"};
+				break;
+			case 23907:
+				// Levincia Infernal set (wings). Renders via proven source model 3073.
+				itemDef.copyItem(3073);
+				itemDef.name = "Infernal wings";
+				itemDef.actions = new String[]{null, "Wear", null, null, "Drop"};
+				break;
+			case 23908:
+				// Levincia Infernal set (aura). Renders via proven source model 4373.
+				itemDef.copyItem(4373);
+				itemDef.name = "Infernal aura";
+				itemDef.actions = new String[]{null, "Wear", null, null, "Drop"};
+				break;
+			case 23909:
+				// Levincia Infernal set (weapon). Renders via proven source model 11694.
+				itemDef.copyItem(11694);
+				itemDef.name = "Infernal weapon";
+				itemDef.actions = new String[]{null, "Wield", null, null, "Drop"};
+				break;
+			case 23910:
+				// Levincia Glacial set (helm). Renders via proven source model 6933.
+				itemDef.copyItem(6933);
+				itemDef.name = "Glacial helm";
+				itemDef.actions = new String[]{null, "Wear", null, null, "Drop"};
+				break;
+			case 23911:
+				// Levincia Glacial set (body). Renders via proven source model 6934.
+				itemDef.copyItem(6934);
+				itemDef.name = "Glacial body";
+				itemDef.actions = new String[]{null, "Wear", null, null, "Drop"};
+				break;
+			case 23912:
+				// Levincia Glacial set (legs). Renders via proven source model 6935.
+				itemDef.copyItem(6935);
+				itemDef.name = "Glacial legs";
+				itemDef.actions = new String[]{null, "Wear", null, null, "Drop"};
+				break;
+			case 23913:
+				// Levincia Glacial set (gloves). Renders via proven source model 4095.
+				itemDef.copyItem(4095);
+				itemDef.name = "Glacial gloves";
+				itemDef.actions = new String[]{null, "Wear", null, null, "Drop"};
+				break;
+			case 23914:
+				// Levincia Glacial set (boots). Renders via proven source model 19905.
+				itemDef.copyItem(19905);
+				itemDef.name = "Glacial boots";
+				itemDef.actions = new String[]{null, "Wear", null, null, "Drop"};
+				break;
+			case 23915:
+				// Levincia Glacial set (shield). Renders via proven source model 13738.
+				itemDef.copyItem(13738);
+				itemDef.name = "Glacial shield";
+				itemDef.actions = new String[]{null, "Wield", null, null, "Drop"};
+				break;
+			case 23916:
+				// Levincia Glacial set (amulet). Renders via proven source model 1704.
+				itemDef.copyItem(1704);
+				itemDef.name = "Glacial amulet";
+				itemDef.actions = new String[]{null, "Wear", null, null, "Drop"};
+				break;
+			case 23917:
+				// Levincia Glacial set (wings). Renders via proven source model 4369.
+				itemDef.copyItem(4369);
+				itemDef.name = "Glacial wings";
+				itemDef.actions = new String[]{null, "Wear", null, null, "Drop"};
+				break;
+			case 23918:
+				// Levincia Glacial set (aura). Renders via proven source model 10828.
+				itemDef.copyItem(10828);
+				itemDef.name = "Glacial aura";
+				itemDef.actions = new String[]{null, "Wear", null, null, "Drop"};
+				break;
+			case 23919:
+				// Levincia Glacial set (weapon). Renders via proven source model 19906.
+				itemDef.copyItem(19906);
+				itemDef.name = "Glacial weapon";
+				itemDef.actions = new String[]{null, "Wield", null, null, "Drop"};
+				break;
+			case 23920:
+				// Levincia Tempest set (helm). Renders via proven source model 6930.
+				itemDef.copyItem(6930);
+				itemDef.name = "Tempest helm";
+				itemDef.actions = new String[]{null, "Wear", null, null, "Drop"};
+				break;
+			case 23921:
+				// Levincia Tempest set (body). Renders via proven source model 6931.
+				itemDef.copyItem(6931);
+				itemDef.name = "Tempest body";
+				itemDef.actions = new String[]{null, "Wear", null, null, "Drop"};
+				break;
+			case 23922:
+				// Levincia Tempest set (legs). Renders via proven source model 6932.
+				itemDef.copyItem(6932);
+				itemDef.name = "Tempest legs";
+				itemDef.actions = new String[]{null, "Wear", null, null, "Drop"};
+				break;
+			case 23923:
+				// Levincia Tempest set (gloves). Renders via proven source model 3905.
+				itemDef.copyItem(3905);
+				itemDef.name = "Tempest gloves";
+				itemDef.actions = new String[]{null, "Wear", null, null, "Drop"};
+				break;
+			case 23924:
+				// Levincia Tempest set (boots). Renders via proven source model 2577.
+				itemDef.copyItem(2577);
+				itemDef.name = "Tempest boots";
+				itemDef.actions = new String[]{null, "Wear", null, null, "Drop"};
+				break;
+			case 23925:
+				// Levincia Tempest set (shield). Renders via proven source model 13655.
+				itemDef.copyItem(13655);
+				itemDef.name = "Tempest shield";
+				itemDef.actions = new String[]{null, "Wield", null, null, "Drop"};
+				break;
+			case 23926:
+				// Levincia Tempest set (amulet). Renders via proven source model 1478.
+				itemDef.copyItem(1478);
+				itemDef.name = "Tempest amulet";
+				itemDef.actions = new String[]{null, "Wear", null, null, "Drop"};
+				break;
+			case 23927:
+				// Levincia Tempest set (wings). Renders via proven source model 4401.
+				itemDef.copyItem(4401);
+				itemDef.name = "Tempest wings";
+				itemDef.actions = new String[]{null, "Wear", null, null, "Drop"};
+				break;
+			case 23928:
+				// Levincia Tempest set (aura). Renders via proven source model 23271.
+				itemDef.copyItem(23271);
+				itemDef.name = "Tempest aura";
+				itemDef.actions = new String[]{null, "Wear", null, null, "Drop"};
+				break;
+			case 23929:
+				// Levincia Tempest set (weapon). Renders via proven source model 20171.
+				itemDef.copyItem(20171);
+				itemDef.name = "Tempest weapon";
+				itemDef.actions = new String[]{null, "Wield", null, null, "Drop"};
+				break;
+			case 23930:
+				// Levincia Voidheart set (helm). Renders via proven source model 11718.
+				itemDef.copyItem(11718);
+				itemDef.name = "Voidheart helm";
+				itemDef.actions = new String[]{null, "Wear", null, null, "Drop"};
+				break;
+			case 23931:
+				// Levincia Voidheart set (body). Renders via proven source model 11720.
+				itemDef.copyItem(11720);
+				itemDef.name = "Voidheart body";
+				itemDef.actions = new String[]{null, "Wear", null, null, "Drop"};
+				break;
+			case 23932:
+				// Levincia Voidheart set (legs). Renders via proven source model 11722.
+				itemDef.copyItem(11722);
+				itemDef.name = "Voidheart legs";
+				itemDef.actions = new String[]{null, "Wear", null, null, "Drop"};
+				break;
+			case 23933:
+				// Levincia Voidheart set (gloves). Renders via proven source model 3078.
+				itemDef.copyItem(3078);
+				itemDef.name = "Voidheart gloves";
+				itemDef.actions = new String[]{null, "Wear", null, null, "Drop"};
+				break;
+			case 23934:
+				// Levincia Voidheart set (boots). Renders via proven source model 11728.
+				itemDef.copyItem(11728);
+				itemDef.name = "Voidheart boots";
+				itemDef.actions = new String[]{null, "Wear", null, null, "Drop"};
+				break;
+			case 23935:
+				// Levincia Voidheart set (shield). Renders via proven source model 13744.
+				itemDef.copyItem(13744);
+				itemDef.name = "Voidheart shield";
+				itemDef.actions = new String[]{null, "Wield", null, null, "Drop"};
+				break;
+			case 23936:
+				// Levincia Voidheart set (amulet). Renders via proven source model 11128.
+				itemDef.copyItem(11128);
+				itemDef.name = "Voidheart amulet";
+				itemDef.actions = new String[]{null, "Wear", null, null, "Drop"};
+				break;
+			case 23937:
+				// Levincia Voidheart set (wings). Renders via proven source model 8810.
+				itemDef.copyItem(8810);
+				itemDef.name = "Voidheart wings";
+				itemDef.actions = new String[]{null, "Wear", null, null, "Drop"};
+				break;
+			case 23938:
+				// Levincia Voidheart set (aura). Renders via proven source model 12630.
+				itemDef.copyItem(12630);
+				itemDef.name = "Voidheart aura";
+				itemDef.actions = new String[]{null, "Wear", null, null, "Drop"};
+				break;
+			case 23939:
+				// Levincia Voidheart set (weapon). Renders via proven source model 20555.
+				itemDef.copyItem(20555);
+				itemDef.name = "Voidheart weapon";
+				itemDef.actions = new String[]{null, "Wield", null, null, "Drop"};
+				break;
 			case 23418:
 				itemDef.copyItem(6585);
 				itemDef.newColors = new int[1]; // if only 1 texture is modified this has to be 1, if 2 then 2 etc

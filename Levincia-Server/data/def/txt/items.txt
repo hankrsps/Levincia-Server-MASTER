@@ -289925,3 +289925,931 @@ Bonus[10]: 6.0
 Bonus[11]: 2.0
 Requirement[1]: 70
 finish
+
+Item Id: 23900
+Name: Infernal helm
+Examine: A custom Infernal helm forged for Levincia.
+Value: 2500000
+Stackable: false
+Noted: false
+Double-handed: false
+Equipment type: FULL_HELMET
+Is Weapon: false
+Bonus[3]: -7.0
+Bonus[4]: -3.0
+Bonus[5]: 88.0
+Bonus[6]: 93.0
+Bonus[7]: 75.0
+Bonus[8]: -2.0
+Bonus[9]: 84.0
+Bonus[10]: 19.0
+Bonus[11]: 5.0
+Bonus[13]: 8.0
+Bonus[14]: 5.0
+Bonus[16]: 2.0
+Requirement[1]: 80
+finish
+
+Item Id: 23901
+Name: Infernal body
+Examine: A custom Infernal body forged for Levincia.
+Value: 2500000
+Stackable: false
+Noted: false
+Double-handed: false
+Equipment type: PLATEBODY
+Is Weapon: false
+Bonus[3]: -31.0
+Bonus[4]: -11.0
+Bonus[5]: 176.0
+Bonus[6]: 160.0
+Bonus[7]: 128.0
+Bonus[8]: -10.0
+Bonus[9]: 170.0
+Bonus[10]: 75.0
+Bonus[11]: 8.0
+Bonus[13]: 16.0
+Bonus[14]: 8.0
+Bonus[16]: 2.0
+Requirement[1]: 80
+finish
+
+Item Id: 23902
+Name: Infernal legs
+Examine: A custom Infernal legs forged for Levincia.
+Value: 2500000
+Stackable: false
+Noted: false
+Double-handed: false
+Equipment type: LEGS
+Is Weapon: false
+Bonus[3]: -21.0
+Bonus[4]: -8.0
+Bonus[5]: 122.0
+Bonus[6]: 110.0
+Bonus[7]: 105.0
+Bonus[8]: -5.0
+Bonus[9]: 135.0
+Bonus[10]: 75.0
+Bonus[11]: 6.0
+Bonus[13]: 9.0
+Bonus[14]: 3.0
+Bonus[16]: 2.0
+Requirement[1]: 80
+finish
+
+Item Id: 23903
+Name: Infernal gloves
+Examine: A custom Infernal gloves forged for Levincia.
+Value: 2500000
+Stackable: false
+Noted: false
+Double-handed: false
+Equipment type: GLOVES
+Is Weapon: false
+finish
+
+Item Id: 23904
+Name: Infernal boots
+Examine: A custom Infernal boots forged for Levincia.
+Value: 2500000
+Stackable: false
+Noted: false
+Double-handed: false
+Equipment type: BOOTS
+Is Weapon: false
+Bonus[3]: -3.0
+Bonus[4]: -1.0
+Bonus[5]: 16.0
+Bonus[6]: 17.0
+Bonus[7]: 18.0
+Bonus[10]: 15.0
+Bonus[14]: 4.0
+Requirement[1]: 60
+finish
+
+Item Id: 23905
+Name: Infernal shield
+Examine: A custom Infernal shield forged for Levincia.
+Value: 2500000
+Stackable: false
+Noted: false
+Double-handed: false
+Equipment type: SHIELD
+Is Weapon: false
+Bonus[5]: 63.0
+Bonus[6]: 65.0
+Bonus[7]: 75.0
+Bonus[8]: 2.0
+Bonus[9]: 57.0
+Bonus[10]: 65.0
+Bonus[16]: 3.0
+Requirement[1]: 75
+Requirement[5]: 60
+finish
+
+Item Id: 23906
+Name: Infernal amulet
+Examine: A custom Infernal amulet forged for Levincia.
+Value: 2500000
+Stackable: false
+Noted: false
+Double-handed: false
+Equipment type: AMULET
+Is Weapon: false
+Bonus[0]: 10.0
+Bonus[1]: 10.0
+Bonus[2]: 10.0
+Bonus[3]: 10.0
+Bonus[4]: 10.0
+Bonus[5]: 15.0
+Bonus[6]: 15.0
+Bonus[7]: 15.0
+Bonus[8]: 15.0
+Bonus[9]: 15.0
+Bonus[10]: 15.0
+Bonus[14]: 8.0
+Bonus[16]: 5.0
+finish
+
+Item Id: 23907
+Name: Infernal wings
+Examine: A custom Infernal wings forged for Levincia.
+Value: 2500000
+Stackable: false
+Noted: false
+Double-handed: false
+Equipment type: CAPE
+Is Weapon: false
+finish
+
+Item Id: 23908
+Name: Infernal aura
+Examine: A custom Infernal aura forged for Levincia.
+Value: 2500000
+Stackable: false
+Noted: false
+Double-handed: false
+Equipment type: AURA
+Is Weapon: false
+Bonus[0]: 2500.0
+Bonus[1]: 2500.0
+Bonus[2]: 2500.0
+Bonus[3]: 2500.0
+Bonus[4]: 2500.0
+Bonus[5]: 2500.0
+Bonus[6]: 2500.0
+Bonus[7]: 2500.0
+Bonus[8]: 2500.0
+Bonus[9]: 2500.0
+Bonus[10]: 2500.0
+Bonus[11]: 2500.0
+Bonus[12]: 2500.0
+Bonus[13]: 2500.0
+Bonus[14]: 2500.0
+Bonus[15]: 2500.0
+Bonus[16]: 2500.0
+Bonus[17]: 2500.0
+dropchance: 10
+finish
+
+Item Id: 23909
+Name: Infernal weapon
+Examine: A custom Infernal weapon forged for Levincia.
+Value: 2500000
+Stackable: false
+Noted: false
+Double-handed: true
+Equipment type: WEAPON
+Is Weapon: true
+Bonus[1]: 132.0
+Bonus[2]: 80.0
+Bonus[14]: 132.0
+Bonus[16]: 8.0
+Requirement[0]: 75
+finish
+
+Item Id: 23910
+Name: Glacial helm
+Examine: A custom Glacial helm forged for Levincia.
+Value: 2500000
+Stackable: false
+Noted: false
+Double-handed: false
+Equipment type: FULL_HELMET
+Is Weapon: false
+Bonus[0]: 3.0
+Bonus[1]: 3.0
+Bonus[2]: 3.0
+Bonus[3]: 129.0
+Bonus[4]: 138.0
+Bonus[5]: 138.0
+Bonus[6]: 138.0
+Bonus[7]: 138.0
+Bonus[8]: 129.0
+Bonus[9]: 4.0
+Bonus[10]: 10.0
+Bonus[11]: 10.0
+Bonus[12]: 129.0
+Bonus[13]: 10.0
+Bonus[14]: 2.0
+Bonus[15]: 2.0
+Bonus[16]: 2.0
+Bonus[17]: 129.0
+Requirement[1]: 80
+Requirement[6]: 80
+finish
+
+Item Id: 23911
+Name: Glacial body
+Examine: A custom Glacial body forged for Levincia.
+Value: 2500000
+Stackable: false
+Noted: false
+Double-handed: false
+Equipment type: PLATEBODY
+Is Weapon: false
+Bonus[0]: 3.0
+Bonus[1]: 3.0
+Bonus[2]: 3.0
+Bonus[3]: 129.0
+Bonus[4]: 138.0
+Bonus[5]: 138.0
+Bonus[6]: 138.0
+Bonus[7]: 138.0
+Bonus[8]: 129.0
+Bonus[9]: 4.0
+Bonus[10]: 10.0
+Bonus[11]: 10.0
+Bonus[12]: 129.0
+Bonus[13]: 10.0
+Bonus[14]: 2.0
+Bonus[15]: 2.0
+Bonus[16]: 2.0
+Bonus[17]: 129.0
+Requirement[1]: 80
+Requirement[6]: 80
+finish
+
+Item Id: 23912
+Name: Glacial legs
+Examine: A custom Glacial legs forged for Levincia.
+Value: 2500000
+Stackable: false
+Noted: false
+Double-handed: false
+Equipment type: LEGS
+Is Weapon: false
+Bonus[0]: 3.0
+Bonus[1]: 3.0
+Bonus[2]: 3.0
+Bonus[3]: 129.0
+Bonus[4]: 138.0
+Bonus[5]: 138.0
+Bonus[6]: 138.0
+Bonus[7]: 138.0
+Bonus[8]: 129.0
+Bonus[9]: 4.0
+Bonus[10]: 10.0
+Bonus[11]: 10.0
+Bonus[12]: 129.0
+Bonus[13]: 10.0
+Bonus[14]: 2.0
+Bonus[15]: 2.0
+Bonus[16]: 2.0
+Bonus[17]: 129.0
+Requirement[1]: 80
+Requirement[6]: 80
+finish
+
+Item Id: 23913
+Name: Glacial gloves
+Examine: A custom Glacial gloves forged for Levincia.
+Value: 2500000
+Stackable: false
+Noted: false
+Double-handed: false
+Equipment type: GLOVES
+Is Weapon: false
+Bonus[3]: 3.0
+Bonus[8]: 3.0
+Requirement[1]: 40
+Requirement[6]: 20
+finish
+
+Item Id: 23914
+Name: Glacial boots
+Examine: A custom Glacial boots forged for Levincia.
+Value: 2500000
+Stackable: false
+Noted: false
+Double-handed: false
+Equipment type: BOOTS
+Is Weapon: false
+Bonus[0]: 94.0
+Bonus[1]: 94.0
+Bonus[2]: 94.0
+Bonus[3]: -21.0
+Bonus[4]: -8.0
+Bonus[5]: 190.0
+Bonus[6]: 120.0
+Bonus[7]: 125.0
+Bonus[8]: -5.0
+Bonus[9]: 155.0
+Bonus[10]: 95.0
+Bonus[11]: 36.0
+Bonus[13]: 39.0
+Bonus[14]: 33.0
+Bonus[16]: 32.0
+Requirement[1]: 70
+finish
+
+Item Id: 23915
+Name: Glacial shield
+Examine: A custom Glacial shield forged for Levincia.
+Value: 2500000
+Stackable: false
+Noted: false
+Double-handed: false
+Equipment type: SHIELD
+Is Weapon: false
+Bonus[3]: 20.0
+Bonus[5]: 53.0
+Bonus[6]: 55.0
+Bonus[7]: 73.0
+Bonus[8]: 2.0
+Bonus[9]: 52.0
+Bonus[10]: 65.0
+Bonus[16]: 3.0
+Requirement[1]: 75
+Requirement[5]: 60
+finish
+
+Item Id: 23916
+Name: Glacial amulet
+Examine: A custom Glacial amulet forged for Levincia.
+Value: 2500000
+Stackable: false
+Noted: false
+Double-handed: false
+Equipment type: AMULET
+Is Weapon: false
+Bonus[0]: 10.0
+Bonus[1]: 10.0
+Bonus[2]: 10.0
+Bonus[3]: 10.0
+Bonus[4]: 10.0
+Bonus[5]: 3.0
+Bonus[6]: 3.0
+Bonus[7]: 3.0
+Bonus[8]: 3.0
+Bonus[9]: 3.0
+Bonus[10]: 3.0
+Bonus[14]: 6.0
+Bonus[16]: 3.0
+finish
+
+Item Id: 23917
+Name: Glacial wings
+Examine: A custom Glacial wings forged for Levincia.
+Value: 2500000
+Stackable: false
+Noted: false
+Double-handed: false
+Equipment type: CAPE
+Is Weapon: false
+Bonus[0]: 70.0
+Bonus[1]: 30.0
+Bonus[2]: 30.0
+Bonus[3]: -12.0
+Bonus[4]: 11.0
+Bonus[5]: 30.0
+Bonus[6]: 30.0
+Bonus[7]: 30.0
+Bonus[8]: 30.0
+Bonus[9]: 30.0
+Bonus[10]: 10.0
+Bonus[14]: 5.0
+finish
+
+Item Id: 23918
+Name: Glacial aura
+Examine: A custom Glacial aura forged for Levincia.
+Value: 2500000
+Stackable: false
+Noted: false
+Double-handed: false
+Equipment type: AURA
+Is Weapon: false
+Bonus[0]: 37500.0
+Bonus[1]: 37500.0
+Bonus[2]: 37500.0
+Bonus[3]: 37500.0
+Bonus[4]: 37500.0
+Bonus[5]: 37500.0
+Bonus[6]: 37500.0
+Bonus[7]: 37500.0
+Bonus[8]: 37500.0
+Bonus[9]: 37500.0
+Bonus[10]: 37500.0
+Bonus[11]: 37500.0
+Bonus[12]: 37500.0
+Bonus[13]: 37500.0
+Bonus[14]: 37500.0
+Bonus[15]: 37500.0
+Bonus[16]: 37500.0
+Bonus[17]: 37500.0
+dropchance: 65
+finish
+
+Item Id: 23919
+Name: Glacial weapon
+Examine: A custom Glacial weapon forged for Levincia.
+Value: 2500000
+Stackable: false
+Noted: false
+Double-handed: false
+Equipment type: WEAPON
+Is Weapon: true
+Bonus[0]: 1.0
+Bonus[1]: 2.0
+Bonus[3]: 3.0
+Bonus[4]: 4.0
+Bonus[5]: 5.0
+Bonus[6]: 6.0
+Bonus[7]: 7.0
+Bonus[8]: 8.0
+Bonus[9]: 9.0
+Bonus[10]: 10.0
+Bonus[11]: 11.0
+Bonus[12]: 12.0
+Bonus[13]: 13.0
+Bonus[14]: 14.0
+Bonus[17]: 17.0
+Requirement[6]: 60
+finish
+
+Item Id: 23920
+Name: Tempest helm
+Examine: A custom Tempest helm forged for Levincia.
+Value: 2500000
+Stackable: false
+Noted: false
+Double-handed: false
+Equipment type: FULL_HELMET
+Is Weapon: false
+Bonus[0]: 2.0
+Bonus[1]: 2.0
+Bonus[2]: 2.0
+Bonus[3]: 2.0
+Bonus[4]: 120.0
+Bonus[5]: 120.0
+Bonus[6]: 120.0
+Bonus[7]: 120.0
+Bonus[8]: 120.0
+Bonus[9]: 55.0
+Bonus[10]: 10.0
+Bonus[11]: 10.0
+Bonus[12]: 10.0
+Bonus[13]: 55.0
+Bonus[14]: 2.0
+Bonus[15]: 55.0
+Bonus[16]: 2.0
+Bonus[17]: 2.0
+Requirement[1]: 80
+Requirement[4]: 80
+finish
+
+Item Id: 23921
+Name: Tempest body
+Examine: A custom Tempest body forged for Levincia.
+Value: 2500000
+Stackable: false
+Noted: false
+Double-handed: false
+Equipment type: PLATEBODY
+Is Weapon: false
+Bonus[0]: 2.0
+Bonus[1]: 2.0
+Bonus[2]: 2.0
+Bonus[3]: 2.0
+Bonus[4]: 120.0
+Bonus[5]: 120.0
+Bonus[6]: 120.0
+Bonus[7]: 120.0
+Bonus[8]: 120.0
+Bonus[9]: 55.0
+Bonus[10]: 10.0
+Bonus[11]: 10.0
+Bonus[12]: 10.0
+Bonus[13]: 55.0
+Bonus[14]: 2.0
+Bonus[15]: 55.0
+Bonus[16]: 2.0
+Bonus[17]: 2.0
+Requirement[1]: 80
+Requirement[4]: 80
+finish
+
+Item Id: 23922
+Name: Tempest legs
+Examine: A custom Tempest legs forged for Levincia.
+Value: 2500000
+Stackable: false
+Noted: false
+Double-handed: false
+Equipment type: LEGS
+Is Weapon: false
+Bonus[0]: 2.0
+Bonus[1]: 2.0
+Bonus[2]: 2.0
+Bonus[3]: 2.0
+Bonus[4]: 120.0
+Bonus[5]: 120.0
+Bonus[6]: 120.0
+Bonus[7]: 120.0
+Bonus[8]: 120.0
+Bonus[9]: 55.0
+Bonus[10]: 10.0
+Bonus[11]: 10.0
+Bonus[12]: 10.0
+Bonus[13]: 55.0
+Bonus[14]: 2.0
+Bonus[15]: 55.0
+Bonus[16]: 2.0
+Bonus[17]: 2.0
+Requirement[1]: 80
+Requirement[4]: 80
+finish
+
+Item Id: 23923
+Name: Tempest gloves
+Examine: A custom Tempest gloves forged for Levincia.
+Value: 2500000
+Stackable: false
+Noted: false
+Double-handed: false
+Equipment type: GLOVES
+Is Weapon: false
+Bonus[0]: 100.0
+Bonus[1]: 100.0
+Bonus[2]: 100.0
+Bonus[3]: 100.0
+Bonus[4]: 100.0
+Bonus[5]: 50.0
+Bonus[6]: 50.0
+Bonus[7]: 50.0
+Bonus[8]: 25.0
+Bonus[9]: 40.0
+Bonus[14]: 100.0
+Bonus[15]: 100.0
+Bonus[16]: 40.0
+Bonus[17]: 100.0
+finish
+
+Item Id: 23924
+Name: Tempest boots
+Examine: A custom Tempest boots forged for Levincia.
+Value: 2500000
+Stackable: false
+Noted: false
+Double-handed: false
+Equipment type: BOOTS
+Is Weapon: false
+Bonus[3]: -10.0
+Bonus[4]: 8.0
+Bonus[5]: 2.0
+Bonus[6]: 3.0
+Bonus[7]: 4.0
+Bonus[8]: 2.0
+Bonus[10]: 10.0
+finish
+
+Item Id: 23925
+Name: Tempest shield
+Examine: A custom Tempest shield forged for Levincia.
+Value: 2500000
+Stackable: false
+Noted: false
+Double-handed: false
+Equipment type: SHIELD
+Is Weapon: false
+Bonus[3]: -18.0
+Bonus[4]: -12.0
+Bonus[5]: 84.0
+Bonus[6]: 88.0
+Bonus[7]: 86.0
+Bonus[8]: -11.0
+Bonus[9]: 76.0
+Bonus[10]: 70.0
+Bonus[11]: 9.0
+Bonus[13]: 15.0
+Bonus[14]: 9.0
+Requirement[1]: 60
+finish
+
+Item Id: 23926
+Name: Tempest amulet
+Examine: A custom Tempest amulet forged for Levincia.
+Value: 2500000
+Stackable: false
+Noted: false
+Double-handed: false
+Equipment type: AMULET
+Is Weapon: false
+Bonus[0]: 4.0
+Bonus[1]: 4.0
+Bonus[2]: 4.0
+Bonus[3]: 4.0
+Bonus[4]: 4.0
+finish
+
+Item Id: 23927
+Name: Tempest wings
+Examine: A custom Tempest wings forged for Levincia.
+Value: 2500000
+Stackable: false
+Noted: false
+Double-handed: false
+Equipment type: CAPE
+Is Weapon: false
+Bonus[4]: 40.0
+Bonus[5]: 40.0
+Bonus[6]: 40.0
+Bonus[7]: 40.0
+Bonus[8]: 40.0
+Bonus[9]: 40.0
+finish
+
+Item Id: 23928
+Name: Tempest aura
+Examine: A custom Tempest aura forged for Levincia.
+Value: 2500000
+Stackable: false
+Noted: false
+Double-handed: false
+Equipment type: AURA
+Is Weapon: false
+Bonus[0]: 30000.0
+Bonus[1]: 30000.0
+Bonus[2]: 30000.0
+Bonus[3]: 30000.0
+Bonus[4]: 30000.0
+Bonus[5]: 30000.0
+Bonus[6]: 30000.0
+Bonus[7]: 30000.0
+Bonus[8]: 30000.0
+Bonus[9]: 30000.0
+Bonus[10]: 30000.0
+Bonus[11]: 30000.0
+Bonus[12]: 30000.0
+Bonus[13]: 30000.0
+Bonus[14]: 30000.0
+Bonus[15]: 30000.0
+Bonus[16]: 30000.0
+Bonus[17]: 30000.0
+dropchance: 60
+finish
+
+Item Id: 23929
+Name: Tempest weapon
+Examine: A custom Tempest weapon forged for Levincia.
+Value: 2500000
+Stackable: false
+Noted: false
+Double-handed: true
+Equipment type: WEAPON
+Is Weapon: true
+Bonus[4]: 150.0
+Bonus[15]: 115.0
+finish
+
+Item Id: 23930
+Name: Voidheart helm
+Examine: A custom Voidheart helm forged for Levincia.
+Value: 2500000
+Stackable: false
+Noted: false
+Double-handed: false
+Equipment type: FULL_HELMET
+Is Weapon: false
+Bonus[0]: -5.0
+Bonus[1]: -5.0
+Bonus[2]: -5.0
+Bonus[3]: -5.0
+Bonus[4]: 10.0
+Bonus[5]: 6.0
+Bonus[6]: 6.0
+Bonus[7]: 10.0
+Bonus[8]: 10.0
+Bonus[9]: 8.0
+Bonus[10]: 12.0
+Bonus[12]: 5.0
+Bonus[13]: 2.0
+Bonus[16]: 1.0
+Requirement[1]: 65
+Requirement[4]: 65
+finish
+
+Item Id: 23931
+Name: Voidheart body
+Examine: A custom Voidheart body forged for Levincia.
+Value: 2500000
+Stackable: false
+Noted: false
+Double-handed: false
+Equipment type: PLATEBODY
+Is Weapon: false
+Bonus[0]: -7.0
+Bonus[1]: -7.0
+Bonus[2]: -7.0
+Bonus[3]: -15.0
+Bonus[4]: 33.0
+Bonus[5]: 56.0
+Bonus[6]: 48.0
+Bonus[7]: 61.0
+Bonus[8]: 70.0
+Bonus[9]: 57.0
+Bonus[10]: 52.0
+Bonus[12]: 10.0
+Bonus[13]: 5.0
+Bonus[16]: 1.0
+Requirement[1]: 65
+Requirement[4]: 65
+finish
+
+Item Id: 23932
+Name: Voidheart legs
+Examine: A custom Voidheart legs forged for Levincia.
+Value: 2500000
+Stackable: false
+Noted: false
+Double-handed: false
+Equipment type: LEGS
+Is Weapon: false
+Bonus[0]: -6.0
+Bonus[1]: -6.0
+Bonus[2]: -6.0
+Bonus[3]: -10.0
+Bonus[4]: 20.0
+Bonus[5]: 32.0
+Bonus[6]: 26.0
+Bonus[7]: 34.0
+Bonus[8]: 40.0
+Bonus[9]: 33.0
+Bonus[10]: 25.0
+Bonus[12]: 7.0
+Bonus[13]: 3.0
+Bonus[16]: 1.0
+Requirement[1]: 65
+Requirement[4]: 65
+finish
+
+Item Id: 23933
+Name: Voidheart gloves
+Examine: A custom Voidheart gloves forged for Levincia.
+Value: 2500000
+Stackable: false
+Noted: false
+Double-handed: false
+Equipment type: GLOVES
+Is Weapon: false
+finish
+
+Item Id: 23934
+Name: Voidheart boots
+Examine: A custom Voidheart boots forged for Levincia.
+Value: 2500000
+Stackable: false
+Noted: false
+Double-handed: false
+Equipment type: BOOTS
+Is Weapon: false
+Bonus[3]: -5.0
+Bonus[4]: -3.0
+Bonus[5]: 17.0
+Bonus[6]: 18.0
+Bonus[7]: 19.0
+Bonus[10]: 15.0
+Bonus[16]: 1.0
+Requirement[1]: 65
+finish
+
+Item Id: 23935
+Name: Voidheart shield
+Examine: A custom Voidheart shield forged for Levincia.
+Value: 2500000
+Stackable: false
+Noted: false
+Double-handed: false
+Equipment type: SHIELD
+Is Weapon: false
+Bonus[5]: 53.0
+Bonus[6]: 55.0
+Bonus[7]: 73.0
+Bonus[8]: 30.0
+Bonus[9]: 52.0
+Bonus[10]: 65.0
+Bonus[16]: 3.0
+Requirement[1]: 75
+Requirement[5]: 60
+finish
+
+Item Id: 23936
+Name: Voidheart amulet
+Examine: A custom Voidheart amulet forged for Levincia.
+Value: 2500000
+Stackable: false
+Noted: false
+Double-handed: false
+Equipment type: AMULET
+Is Weapon: false
+Bonus[0]: -10.0
+Bonus[1]: -10.0
+Bonus[2]: -10.0
+Bonus[5]: -20.0
+Bonus[6]: -20.0
+Bonus[7]: -20.0
+Bonus[8]: -20.0
+Bonus[9]: -20.0
+Bonus[10]: -20.0
+Bonus[14]: 7.0
+Bonus[16]: 3.0
+finish
+
+Item Id: 23937
+Name: Voidheart wings
+Examine: A custom Voidheart wings forged for Levincia.
+Value: 2500000
+Stackable: false
+Noted: false
+Double-handed: false
+Equipment type: CAPE
+Is Weapon: false
+Bonus[0]: 125.0
+Bonus[1]: 125.0
+Bonus[2]: 125.0
+Bonus[3]: 125.0
+Bonus[4]: 125.0
+Bonus[5]: 125.0
+Bonus[6]: 125.0
+Bonus[7]: 125.0
+Bonus[8]: 125.0
+Bonus[9]: 125.0
+Bonus[14]: 125.0
+Bonus[15]: 125.0
+Bonus[16]: 125.0
+Bonus[17]: 125.0
+finish
+
+Item Id: 23938
+Name: Voidheart aura
+Examine: A custom Voidheart aura forged for Levincia.
+Value: 2500000
+Stackable: false
+Noted: false
+Double-handed: false
+Equipment type: AURA
+Is Weapon: false
+Bonus[0]: 7500.0
+Bonus[1]: 7500.0
+Bonus[2]: 7500.0
+Bonus[3]: 7500.0
+Bonus[4]: 7500.0
+Bonus[5]: 7500.0
+Bonus[6]: 7500.0
+Bonus[7]: 7500.0
+Bonus[8]: 7500.0
+Bonus[9]: 7500.0
+Bonus[10]: 7500.0
+Bonus[11]: 7500.0
+Bonus[12]: 7500.0
+Bonus[13]: 7500.0
+Bonus[14]: 7500.0
+Bonus[15]: 7500.0
+Bonus[16]: 7500.0
+Bonus[17]: 7500.0
+dropchance: 25
+finish
+
+Item Id: 23939
+Name: Voidheart weapon
+Examine: A custom Voidheart weapon forged for Levincia.
+Value: 2500000
+Stackable: false
+Noted: false
+Double-handed: false
+Equipment type: WEAPON
+Is Weapon: true
+Bonus[0]: 400.0
+Bonus[1]: 310.0
+Bonus[2]: 410.0
+Bonus[3]: 500.0
+Bonus[4]: 10.0
+Bonus[5]: 10.0
+Bonus[6]: 10.0
+Bonus[7]: 10.0
+Bonus[8]: 500.0
+Bonus[14]: 300.0
+Bonus[15]: 500.0
+finish

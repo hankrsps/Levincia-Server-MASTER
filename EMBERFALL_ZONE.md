@@ -82,3 +82,51 @@ death with no extra code.
 3. Run `::emberfall`; confirm you land in the zone with the three named monsters visible.
 4. Kill each monster; confirm coins and, over time, the Emberfall items drop.
 5. Equip each Emberfall piece; confirm model, inventory icon and equip slot are correct.
+
+---
+
+# Custom Gear Sets (melee / mage / range / hybrid)
+
+Four complete, fully distinct equipment sets were added, each built on a different
+real armour family so the sets do not look alike. Every slot in every set uses a
+different source model (verified present in the item definitions with the correct equip
+slot), including unique gloves, boots, shield, amulet, a real wing cape and a real aura
+model, plus a weapon.
+
+| Set | Style | Base family | Item ids |
+|-----|-------|-------------|----------|
+| Infernal | Melee | Torva | 23900–23909 |
+| Glacial | Mage | Virtus | 23910–23919 |
+| Tempest | Range | Pernix | 23920–23929 |
+| Voidheart | Hybrid | Armadyl | 23930–23939 |
+
+Each set contains 10 pieces in this slot order: helm, body, legs, gloves, boots, shield,
+amulet, wings (cape), aura, weapon.
+
+## Sources used per set
+
+Each item copies a proven source model via `copyItem` and keeps that source's bonus/stat
+block, so stats are sensible for the model tier. Slots map to unique source ids across the
+four sets (e.g. gloves: Devil gloves / Mystic gloves / Boss gloves / Zelda gloves), and the
+cape slot uses real wing cosmetics (Devil wings, Shadow wings, Angel wings, Avalon wings)
+while the aura slot uses real aura models (Elite Winged Aura, Diminished Aura, Fantasy Aura,
+Donator Aura).
+
+## Drops
+
+Set pieces drop from the Emberfall monsters (chance divisor 750 — rare):
+- Emberfall marauder → Infernal (melee) set
+- Emberfall defiler → Glacial (mage) set
+- Emberfall broodmother → Tempest (range) + Voidheart (hybrid) sets
+
+## Important honesty note — what is and isn't "new"
+
+- These are genuinely new items (new ids, names, stats, drops) but they reuse existing cache
+  models. They are **not** brand-new 3D art, and no new animation frames were authored —
+  that requires the Windows-only model/cache pipeline in `tools/`, which cannot run in this
+  environment. The sets look distinct from each other because each uses a different armour
+  family and unique models per slot, not because new meshes were created.
+- Wings and auras are real existing cosmetic models reused as cape/aura items, so they render
+  as actual wings/auras.
+- Verify in-game that every source model exists in this server's cache; if any piece shows
+  missing/blank, its source id needs swapping for one that renders (one-line change per item).
