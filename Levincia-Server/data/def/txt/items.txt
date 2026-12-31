@@ -289869,3 +289869,59 @@ Bonus[9]: 126.0
 dropchance: 0
 finish
 
+
+
+Item Id: 23990
+Name: Emberfall blade
+Examine: A blade wreathed in living embers.
+Value: 500000
+Stackable: false
+Noted: false
+Double-handed: false
+Equipment type: WEAPON
+Is Weapon: true
+Bonus[0]: 120.0
+Bonus[1]: 130.0
+Bonus[2]: 110.0
+Bonus[10]: 130.0
+Bonus[11]: 2.0
+Requirement[1]: 70
+finish
+
+Item Id: 23991
+Name: Emberfall hauberk
+Examine: Plate forged in the heat of the Emberfall.
+Value: 500000
+Stackable: false
+Noted: false
+Double-handed: false
+Equipment type: PLATEBODY
+Is Weapon: false
+Bonus[3]: -15.0
+Bonus[5]: 110.0
+Bonus[6]: 110.0
+Bonus[7]: 110.0
+Bonus[9]: 105.0
+Bonus[10]: 10.0
+Bonus[11]: 3.0
+Requirement[1]: 70
+finish
+
+Item Id: 23992
+Name: Emberfall greaves
+Examine: Leg armour tempered in volcanic fire.
+Value: 500000
+Stackable: false
+Noted: false
+Double-handed: false
+Equipment type: LEGS
+Is Weapon: false
+Bonus[3]: -21.0
+Bonus[5]: 95.0
+Bonus[6]: 95.0
+Bonus[7]: 92.0
+Bonus[9]: 92.0
+Bonus[10]: 6.0
+Bonus[11]: 2.0
+Requirement[1]: 70
+finish

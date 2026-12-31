@@ -135,6 +135,12 @@ public class CommandPacketListener implements PacketListener {
             player.getPacketSender ().sendMessage ("Teleporting you home!");
         }
 
+        if (command[0].equalsIgnoreCase ("emberfall")) {
+            player.moveTo (new Position (2338, 5232, 0));
+            player.getPacketSender ().sendMessage ("@red@You step into the Emberfall hunting grounds.");
+            return;
+        }
+
         if (command[0].equalsIgnoreCase ("hounds1")) {
             if (player.getLocation () != null && player.getLocation () == Location.WILDERNESS
                     || player.getLocation () != null && player.getLocation () == Location.CUSTOM_RAIDS) {

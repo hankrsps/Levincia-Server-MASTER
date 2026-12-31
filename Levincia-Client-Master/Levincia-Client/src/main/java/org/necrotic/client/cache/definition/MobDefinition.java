@@ -94,6 +94,27 @@ public final class MobDefinition {
     private static void applyCustomNpcs1(int id, MobDefinition definition) {
         switch (id) {
 
+			case 6102:
+				// Levincia Emberfall zone: custom monster name over the cache model.
+				definition.name = "Emberfall marauder";
+				definition.actions = new String[]{null, "Attack", null, null, null};
+				definition.drawYellowDotOnMap = true;
+				break;
+
+			case 3770:
+				// Levincia Emberfall zone: custom monster name over the cache model.
+				definition.name = "Emberfall defiler";
+				definition.actions = new String[]{null, "Attack", null, null, null};
+				definition.drawYellowDotOnMap = true;
+				break;
+
+			case 3835:
+				// Levincia Emberfall zone: custom mini-boss name over the cache model.
+				definition.name = "Emberfall broodmother";
+				definition.actions = new String[]{null, "Attack", null, null, null};
+				definition.drawYellowDotOnMap = true;
+				break;
+
 			case 10034:
 				definition.name = "Yugi Muto";
 				definition.npcModels = new int[]{22340};

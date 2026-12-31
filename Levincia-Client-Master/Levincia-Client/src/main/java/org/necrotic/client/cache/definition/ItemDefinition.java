@@ -404,6 +404,24 @@ public final class ItemDefinition {
 		}
 
 		switch (customId) {
+			case 23990:
+				// Levincia: Emberfall blade (custom drop). Renders via a proven whip model.
+				itemDef.copyItem(4151);
+				itemDef.name = "Emberfall blade";
+				itemDef.actions = new String[]{null, "Wield", null, null, "Drop"};
+				break;
+			case 23991:
+				// Levincia: Emberfall hauberk (custom drop). Renders via a proven platebody model.
+				itemDef.copyItem(3140);
+				itemDef.name = "Emberfall hauberk";
+				itemDef.actions = new String[]{null, "Wear", null, null, "Drop"};
+				break;
+			case 23992:
+				// Levincia: Emberfall greaves (custom drop). Renders via a proven platelegs model.
+				itemDef.copyItem(4087);
+				itemDef.name = "Emberfall greaves";
+				itemDef.actions = new String[]{null, "Wear", null, null, "Drop"};
+				break;
 			case 23418:
 				itemDef.copyItem(6585);
 				itemDef.newColors = new int[1]; // if only 1 texture is modified this has to be 1, if 2 then 2 etc
