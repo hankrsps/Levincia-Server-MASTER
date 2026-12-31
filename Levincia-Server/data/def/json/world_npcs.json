@@ -40946,5 +40946,44 @@
     "coordinate": true,
     "radius": 1
   }
+},
+{
+  "npc-id": 6102,
+  "face": "SOUTH",
+  "position": {
+    "x": 2324,
+    "y": 5226,
+    "z": 0
+  },
+  "walking-policy": {
+    "coordinate": false,
+    "radius": 1
+  }
+},
+{
+  "npc-id": 3770,
+  "face": "SOUTH",
+  "position": {
+    "x": 2343,
+    "y": 5237,
+    "z": 0
+  },
+  "walking-policy": {
+    "coordinate": false,
+    "radius": 1
+  }
+},
+{
+  "npc-id": 3835,
+  "face": "SOUTH",
+  "position": {
+    "x": 2340,
+    "y": 5230,
+    "z": 0
+  },
+  "walking-policy": {
+    "coordinate": false,
+    "radius": 3
+  }
 }
 ]
