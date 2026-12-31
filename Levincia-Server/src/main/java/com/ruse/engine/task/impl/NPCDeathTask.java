@@ -391,6 +391,9 @@ public class NPCDeathTask extends Task {
                         if (npc.getId() == 9319) {
                             ZenyteGolemBoss.handleDrop(npc);
                         }
+                        if (npc.getId() == CinderlordBoss.NPC_ID) {
+                            CinderlordBoss.onDeath(npc);
+                        }
 
                         if (npc.getId() == 9128 && killer.getQuestTwoStep6() == false) {
                             killer.setQuestTwoStep6(true);

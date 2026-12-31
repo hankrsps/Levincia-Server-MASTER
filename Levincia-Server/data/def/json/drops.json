@@ -38832,5 +38832,20 @@
       "chance": 45
     }
   ]
-}
+},
+  {
+    "npcIds": [
+      4676
+    ],
+    "drops": [
+      { "id": 12855, "count": [50000, 75000, 100000], "chance": 1 },
+      { "id": 23229, "count": [2], "chance": 1 },
+      { "id": 19114, "count": [3], "chance": 5 },
+      { "id": 11137, "count": [15], "chance": 10 },
+      { "id": 5022, "count": [1000], "chance": 20 },
+      { "id": 10946, "count": [1], "chance": 50 },
+      { "id": 6769, "count": [1], "chance": 100 },
+      { "id": 20488, "count": [10], "chance": 2000 }
+    ]
+  }
 ]

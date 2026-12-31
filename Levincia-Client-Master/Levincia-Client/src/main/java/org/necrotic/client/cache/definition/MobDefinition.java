@@ -94,6 +94,14 @@ public final class MobDefinition {
     private static void applyCustomNpcs1(int id, MobDefinition definition) {
         switch (id) {
 
+			case 4676:
+				// Levincia custom world boss: Cinderlord Vharn.
+				// Reuses the existing cache model for this id (black dragon) and gives it a bespoke name.
+				definition.name = "Cinderlord Vharn";
+				definition.actions = new String[]{null, "Attack", null, null, null};
+				definition.drawYellowDotOnMap = true;
+				break;
+
 			case 10034:
 				definition.name = "Yugi Muto";
 				definition.npcModels = new int[]{22340};
