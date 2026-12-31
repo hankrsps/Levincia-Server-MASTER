@@ -571,7 +571,7 @@ public class ChatArea extends GameFrame {
 			}
 
 			if (screenMode == ScreenMode.FIXED) {
-				client.chatAreaIP.drawGraphics(client.canvas.getGraphics(), getxPos(), getyPos());
+				client.chatAreaIP.drawTo(client.canvas, getxPos(), getyPos());
 			}
 
 			client.gameScreenIP.initDrawingArea();

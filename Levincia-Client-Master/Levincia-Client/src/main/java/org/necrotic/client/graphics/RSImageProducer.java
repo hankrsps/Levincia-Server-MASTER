@@ -9,23 +9,33 @@ public final class RSImageProducer implements ImageProducer, ImageObserver {
 	public final int width;
 	public final int height;
 	private final ColorModel aColorModel318;
-	private ImageConsumer anImageConsumer319;
+	private volatile ImageConsumer anImageConsumer319;
 	private final Image image;
 	public float[] depthPixels;
 
 	public RSImageProducer(int w, int h, Component component) {
 		width = w;
 		height = h;
-		pixels = new int[w * h];
-		depthPixels = new float[width * height];
-		aColorModel318 = new DirectColorModel(32, 0xff0000, 65280, 255);
-		image = component.createImage(this);
-		method239();
-		component.prepareImage(image, this);
-		method239();
-		component.prepareImage(image, this);
-		method239();
-		component.prepareImage(image, this);
+        depthPixels = new float[width * height];
+        aColorModel318 = new DirectColorModel(32, 0xff0000, 65280, 255);
+        if (Boolean.getBoolean("levincia.graphics.legacyProducer")) {
+            // Compatibility option for systems with unusual Java2D drivers.
+            pixels = new int[w * h];
+            image = component.createImage(this);
+            method239();
+            component.prepareImage(image, this);
+            method239();
+            component.prepareImage(image, this);
+            method239();
+            component.prepareImage(image, this);
+        } else {
+            // The software rasterizer writes directly into the image's backing
+            // array. Normal canvas blits no longer push a second copy of every
+            // pixel through an asynchronous ImageConsumer each frame.
+            BufferedImage buffered = new BufferedImage(w, h, BufferedImage.TYPE_INT_RGB);
+            pixels = ((DataBufferInt) buffered.getRaster().getDataBuffer()).getData();
+            image = buffered;
+        }
 		initDrawingArea();
 	}
 
@@ -38,10 +48,23 @@ public final class RSImageProducer implements ImageProducer, ImageObserver {
 		imageconsumer.setHints(14);
 	}
 
-	public void drawGraphics(Graphics g, int xPos, int yPos) {
-		method239();
-		g.drawImage(image, xPos, yPos, this);
-	}
+    public void drawGraphics(Graphics g, int xPos, int yPos) {
+        if (g == null) return;
+        if (anImageConsumer319 != null) method239();
+        g.drawImage(image, xPos, yPos, this);
+    }
+
+    /** Acquire and release our own AWT graphics; borrowed paint() graphics are unchanged. */
+    public void drawTo(Component target, int xPos, int yPos) {
+        if (target == null) return;
+        Graphics graphics = target.getGraphics();
+        if (graphics == null) return;
+        try {
+            drawGraphics(graphics, xPos, yPos);
+        } finally {
+            graphics.dispose();
+        }
+    }
 
 	@Override
 	public boolean imageUpdate(Image image, int i, int j, int k, int l, int i1) {
@@ -73,7 +96,7 @@ public final class RSImageProducer implements ImageProducer, ImageObserver {
 
 	@Override
 	public void requestTopDownLeftRightResend(ImageConsumer imageconsumer) {
-		System.out.println("TDLR");
+        if (isConsumer(imageconsumer)) method239();
 	}
 
 	@Override

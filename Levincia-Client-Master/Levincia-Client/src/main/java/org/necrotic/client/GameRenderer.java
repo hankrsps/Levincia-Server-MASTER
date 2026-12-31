@@ -1130,9 +1130,11 @@ public class GameRenderer extends Applet implements Runnable, MouseListener, Mou
 			int k = 1;
 			int i1 = 0;
 			int j1 = 0;
+            FrameRateMeter frameRate = new FrameRateMeter(System.nanoTime());
+            boolean logPerformance = Boolean.getBoolean("levincia.performance.log");
 
 			for (int k1 = 0; k1 < 10; k1++) {
-				aLongArray7[k1] = System.currentTimeMillis();
+				aLongArray7[k1] = System.nanoTime() / 1_000_000L;
 			}
 
 			while (anInt4 >= 0) {
@@ -1149,7 +1151,7 @@ public class GameRenderer extends Applet implements Runnable, MouseListener, Mou
 				int j2 = k;
 				j = 300;
 				k = 1;
-				long l1 = System.currentTimeMillis();
+				long l1 = System.nanoTime() / 1_000_000L;
 
 				if (aLongArray7[i] == 0L) {
 					j = i2;
@@ -1203,11 +1205,16 @@ public class GameRenderer extends Applet implements Runnable, MouseListener, Mou
 
 				i1 &= 0xFF;
 
-				if (delayTime > 0) {
-					fps = 1000 * j / (delayTime * 256);
-				}
-				updateGraphics(false);
-				processDrawing();
+                updateGraphics(false);
+                processDrawing();
+                if (frameRate.record(System.nanoTime())) {
+                    fps = frameRate.fps();
+                    if (logPerformance) {
+                        System.out.printf(java.util.Locale.ROOT,
+                                "[Levincia FPS] %d fps, mean %.1f ms, worst %.1f ms%n",
+                                fps, frameRate.meanMillis(), frameRate.worstMillis());
+                    }
+                }
 
 				if (shouldDebug) {
 					System.out.println("ntime:" + l1);
@@ -1335,8 +1342,9 @@ public class GameRenderer extends Applet implements Runnable, MouseListener, Mou
 
 	public void checkResize() {
 		Container container = getGameComponent();
-		int width = container.getSize().width;
-		int height = container.getSize().height;
+        if (container == null) return;
+        int width = container.getWidth();
+        int height = container.getHeight();
 		if (myWidth != width || myHeight != height || resize_canvas_requested) {
 			resizeCanvas();
 			resize_canvas_requested = false;

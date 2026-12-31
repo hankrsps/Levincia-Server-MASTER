@@ -606,10 +606,7 @@ public class DrawingArea extends NodeSub {
 	}
 
 	public static void setAllPixelsToZero() {
-		int i = width * height;
-		for (int j = 0; j < i; j++) {
-			raster[j] = 0;
-		}
+        Arrays.fill(raster, 0, width * height, 0);
 
 	}
 

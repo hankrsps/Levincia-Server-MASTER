@@ -492,8 +492,7 @@ public final class OnDemandFetcher extends OnDemandFetcherParent implements Runn
 			return onDemandData;
 		}
 		int i = 0;
-		try {
-			GZIPInputStream gzipinputstream = new GZIPInputStream(new ByteArrayInputStream(onDemandData.getBuffer()));
+        try (GZIPInputStream gzipinputstream = new GZIPInputStream(new ByteArrayInputStream(onDemandData.getBuffer()))) {
 			do {
 				if (i == gzipInputBuffer.length) {
 					throw new RuntimeException("buffer overflow!");

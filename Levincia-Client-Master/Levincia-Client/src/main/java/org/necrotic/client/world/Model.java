@@ -2,7 +2,6 @@ package org.necrotic.client.world;
 
 import org.necrotic.Configuration;
 import org.necrotic.client.*;
-import org.necrotic.client.cache.definition.FileOperations;
 import org.necrotic.client.cache.ondemand.OnDemandFetcherParent;
 import org.necrotic.client.graphics.DrawingArea;
 import org.necrotic.client.io.ByteBuffer;
@@ -64,15 +63,12 @@ public class Model extends Animable {
 
 	public static final File raw = new File(Signlink.getCacheDirectory() + "data" + File.separator + "raw" + File.separator);
 
-	public static byte[] getData(final int model) {
-		if (raw.exists()) {
-			final String rawDat = raw.getAbsolutePath() + File.separator + model + ".dat";
-			if (new File(rawDat).exists()) {
-				load(FileOperations.readFile(rawDat), model);
-			}
-		}
-		return mapRS2.get(model);
-	}
+    private static final RawModelCache rawModels = new RawModelCache(raw.toPath());
+
+    public static byte[] getData(final int model) {
+        byte[] override = rawModels.get(model);
+        return override != null ? override : mapRS2.get(model);
+    }
 
 	public static void load(byte[] data, int id) {
 		if (data == null) {
@@ -86,8 +82,11 @@ public class Model extends Animable {
 		if (data != null) {
 			return new Model(data, model);
 		}
-		aOnDemandFetcherParent_1662.get(model);
-		return null;
+        aOnDemandFetcherParent_1662.get(model);
+        // The local on-demand fetcher can load immediately from the model
+        // index; use those bytes this frame rather than waiting for another lookup.
+        byte[] loaded = mapRS2.get(model);
+        return loaded == null ? null : new Model(loaded, model);
 	}
 
 	public static boolean method463(int model) {
@@ -95,8 +94,8 @@ public class Model extends Animable {
 		if (data != null) {
 			return true;
 		}
-		aOnDemandFetcherParent_1662.get(model);
-		return false;
+        aOnDemandFetcherParent_1662.get(model);
+        return mapRS2.containsKey(model);
 	}
 
 	private static final int method481(int i, int j, int k) {
@@ -127,6 +126,7 @@ public class Model extends Animable {
 	}
 
 	public static void nullify() {
+        rawModels.clear();
 		mapRS2.clear();
 		mapRS2 = null;
 		hasAnEdgeToRestrict = null;
