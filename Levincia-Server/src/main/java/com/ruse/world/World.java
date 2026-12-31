@@ -293,6 +293,7 @@ public class World {
         FightPit.sequence();
         PestControl.sequence();
         DragonKingBoss.sequence();
+        CinderlordBoss.sequence();
         serverData.processQueue();
         Reminders.sequence();
         IronmanBoss.execute();

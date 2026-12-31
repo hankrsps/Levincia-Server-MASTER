@@ -124,6 +124,11 @@ public class CommandPacketListener implements PacketListener {
             player.getSlayerFavourites ().open ();
         }
         //Start of Teleports
+        if (command[0].equalsIgnoreCase("cinderlord")) {
+            player.moveTo(CinderlordBoss.landingPosition());
+            player.getPacketSender().sendMessage("@red@The heat of the Emberfall Domain washes over you.");
+            return;
+        }
         if (command[0].equalsIgnoreCase ("home")) {
             if (player.getLocation () != null && player.getLocation () == Location.WILDERNESS
                     || player.getLocation () != null && player.getLocation () == Location.CUSTOM_RAIDS) {
