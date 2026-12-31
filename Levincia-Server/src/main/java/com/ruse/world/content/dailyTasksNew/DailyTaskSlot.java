@@ -26,20 +26,21 @@ public class DailyTaskSlot {
         this.task = task;
         this.progressOnTask = 0;
         this.completed = false;
+        this.claimedReward = false;
     }
 
     public void addProgress(int progress) {
-        if (completed)
+        if (completed || task == null || progress <= 0)
             return;
-        progressOnTask += progress;
+        progressOnTask = (int) Math.min((long) Math.max(0, progressOnTask) + progress, task.getAmountNeeded());
     }
 
     public void checkForCompletion(Player p) {
-        if (completed)
+        if (completed || task == null)
             return;
         if (progressOnTask >= task.getAmountNeeded()) {
             p.sendMessage("<col=0264ea>You have completed the Daily Task: " + task.getName().replace("\\n", "") + ".");
-            p.sendMessage("<col=0264ea>You can claim the rewards for this task via ::daily!");
+            p.sendMessage("<col=0264ea>Your Daily Task rewards are delivered automatically.");
 
             p.setDailyTasksCompleted(p.getDailyTasksCompleted() + 1);
 

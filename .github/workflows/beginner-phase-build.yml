@@ -37,6 +37,14 @@ jobs:
         working-directory: Levincia-Server
         run: mvn -B -DskipTests package
 
+      - name: Run Journey regression tests
+        working-directory: Levincia-Server
+        shell: bash
+        run: |
+          CP="target/test-classes:target/classes:$HOME/.m2/repository/com/google/code/gson/gson/2.8.9/gson-2.8.9.jar"
+          java -cp "$CP" com.ruse.world.content.journey.JourneyRegression
+          java -cp "$CP" com.ruse.world.content.journey.JourneyPersistenceRegression
+
       - name: Verify required server runtime data
         working-directory: Levincia-Server
         shell: bash

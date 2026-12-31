@@ -397,6 +397,10 @@ public class PlayerLoading {
                 player.getCollectionLog2().collectionLogofrewards= collectionlog3;
 
             }
+            if (reader.has("levincia-journey-v1")) {
+                player.getCollectionLog2().loadJourney(reader.get("levincia-journey-v1"), builder);
+            }
+
             if (reader.has("holy-prayers-unlocked")) {
                 player.setUnlockedHolyPrayers(
                         builder.fromJson(reader.get("holy-prayers-unlocked").getAsJsonArray(), boolean[].class));

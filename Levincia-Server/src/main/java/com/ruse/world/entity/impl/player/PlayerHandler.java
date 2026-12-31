@@ -524,6 +524,7 @@ public class PlayerHandler {
         }
 
         player.getSeasonPass().handleLogin();
+        com.ruse.world.content.journey.Journey.login(player);
 
         if (player.getCurrentInstanceNpcName() != null) {
             player.moveTo(GameSettings.HOME_CORDS);

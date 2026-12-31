@@ -6,6 +6,8 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.Map;
 
 /*
@@ -24,6 +26,7 @@ public class AchievementTracker {
     }
 
     public void progress(AchievementData achievement, int amount) {
+        if (achievement == null || amount <= 0 || achievement.progressAmount <= 0) return;
         AchievementProgress progress;
         if (idToProgress.containsKey(achievement.id)) {
             progress = idToProgress.get(achievement.id);
@@ -33,11 +36,21 @@ public class AchievementTracker {
         }
         int oldProgress = progress.amountDone;
         int newProgress = progress.addAmount(amount, achievement.progressAmount);
-        if (oldProgress != newProgress && newProgress >= achievement.progressAmount) {
+        if (oldProgress < achievement.progressAmount && newProgress >= achievement.progressAmount) {
             player.getSeasonPass().addExperience(2);
             player.getPointsHandler().incrementAchievementPoints(1);
             player.sendMessage("@red@<img=832>You have completed the achievement: @blu@" + achievement.toString());
         }
+    }
+
+    public int getCompletedCount() {
+        Set<Integer> completed = new HashSet<>();
+        for (AchievementData achievement : AchievementData.values()) {
+            if (achievement.progressAmount > 0 && getProgressFor(achievement) >= achievement.progressAmount) {
+                completed.add(achievement.id);
+            }
+        }
+        return completed.size();
     }
 
     public JsonArray jsonSave() {
@@ -96,7 +109,8 @@ public class AchievementTracker {
         }
 
         int addAmount(int amount, int maxAmount) {
-            amountDone = Math.min(amountDone + amount, maxAmount);
+            if (amountDone >= maxAmount) return amountDone;
+            amountDone = (int) Math.min((long) Math.max(0, amountDone) + amount, maxAmount);
             return amountDone;
         }
     }

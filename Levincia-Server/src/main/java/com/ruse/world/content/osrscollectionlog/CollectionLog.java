@@ -2,6 +2,11 @@ package com.ruse.world.content.osrscollectionlog;
 
 
 import com.ruse.model.Item;
+import com.google.gson.Gson;
+import com.google.gson.JsonElement;
+import com.ruse.world.content.journey.Journey;
+import com.ruse.world.content.journey.JourneyProgress;
+import com.ruse.world.content.journey.JourneyPersistence;
 import com.ruse.util.Color;
 import com.ruse.util.Misc;
 import com.ruse.world.content.KillsTracker;
@@ -103,6 +108,37 @@ public class CollectionLog {
 
     public CollectionLog(Player player) {
         this.player = player;
+    }
+
+    private JourneyProgress journey = new JourneyProgress();
+    private JsonElement invalidJourneyRecord;
+
+    public JourneyProgress getJourney() { return journey; }
+
+    public void loadJourney(JsonElement record, Gson gson) {
+        journey = JourneyPersistence.load(record, gson);
+        // Preserve the exact failed record for staff recovery instead of overwriting it.
+        invalidJourneyRecord = journey.suspended() ? record : null;
+    }
+
+    public JsonElement journeySave(Gson gson) {
+        return invalidJourneyRecord != null ? invalidJourneyRecord : gson.toJsonTree(journey);
+    }
+
+    /** Existing logged drops count, not inventory ownership or claimed reward flags. */
+    public int completedJourneyBossLogs() {
+        if (collectionLog == null) return 0;
+        int completed = 0;
+        for (Collection entry : Collection.getAsList(LogType.BOSSES)) {
+            if (!Journey.eligible(entry) || entry.getObtainables().length == 0) continue;
+            List<Item> obtained = collectionLog.get(entry);
+            if (obtained == null) continue;
+            boolean complete = Arrays.stream(entry.getObtainables()).allMatch(required ->
+                    obtained.stream().anyMatch(actual -> actual != null && actual.getId() == required.getId()
+                            && actual.getAmount() > 0));
+            if (complete) completed++;
+        }
+        return completed;
     }
 
     public HashMap<Collection, ArrayList<Item>> collectionLog = new HashMap<>();
@@ -307,6 +343,11 @@ public boolean didwefinishthelog(Collection c){
         }
        player.setLogtoCheck(collection);
     }
+    public void registerNpcDeath(int npcId) {
+        registerkill(npcId);
+        Journey.bossKill(player, npcId);
+    }
+
     public void registerkill(int npcid) {
         Arrays.stream(Collection.values()).filter(e -> Arrays.stream(e.getKey()).anyMatch(n -> n == npcid)).findFirst().ifPresent(c -> {
             int beforekills = player.getCollectionLog2().totalkillsforthatnpc(c);

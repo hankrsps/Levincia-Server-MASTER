@@ -351,6 +351,7 @@ public class PlayerSaving {
 			object.add("collectionlog-data", builder.toJsonTree(player.getCollectionLog2().collectionLog));
 			object.add("collectionlog-data2", builder.toJsonTree(player.getCollectionLog2().collectionLogofkills));
 			object.add("collectionlog-data3", builder.toJsonTree(player.getCollectionLog2().collectionLogofrewards));
+			object.add("levincia-journey-v1", player.getCollectionLog2().journeySave(builder));
 			object.add("holy-prayers-unlocked", builder.toJsonTree(player.getUnlockedHolyPrayers()));
 			object.add("unlocked-set1", builder.toJsonTree(player.isUnlockedSet1()));
 			object.add("unlocked-set2", builder.toJsonTree(player.isUnlockedSet2()));
