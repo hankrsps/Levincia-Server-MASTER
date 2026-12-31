@@ -26,7 +26,7 @@ import com.ruse.world.entity.impl.player.Player;
 public final class CinderlordBoss {
 
     /** The NPC id used for the Cinderlord. Reuses an unused, cache-backed model. */
-    public static final int NPC_ID = 1124;
+    public static final int NPC_ID = 4676;
 
     /** Where the Cinderlord spawns and where ::cinderlord drops players. */
     public static final Position SPAWN_POINT = new Position(2155, 5014, 0);
