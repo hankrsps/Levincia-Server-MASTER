@@ -1,266 +1,179 @@
 package com.ruse.world.content;
 
-import com.ruse.model.Item;
+import com.ruse.model.definitions.ItemDefinition;
 import com.ruse.model.definitions.NPCDrops;
+import com.ruse.model.definitions.NPCDrops.NpcDropItem;
 import com.ruse.model.definitions.NpcDefinition;
 import com.ruse.model.input.impl.EnterSyntaxToSearchDropsFor;
-import com.ruse.util.Misc;
 import com.ruse.world.entity.impl.player.Player;
 
 import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
+import java.util.Set;
 
+/** The loot viewer uses the same roll rules as NPCDrops. */
 public class DropsInterface {
+    public static int INTERFACE_ID = 93000;
+    private static final int SEARCHED_STRING = 135010, HEADER = 133005, SEARCHED_BUTTON = 135009,
+            CLOSE_BUTTON = 133002, ITEM_MODEL = 34010, ITEM_NAME = 34100, ITEM_AMOUNT = 34200,
+            ITEM_CHANCE = 34300, ITEM_VALUE = 34400, STRING_AMOUNT = 34003,
+            OVERALL_CHANCE = 34500, STRING_CHANCE = 34004, STRING_VALUE = 34005,
+            NPC_BUTTON_START = 33008 - 65536, RESULT_LIMIT = 30, ROW_LIMIT = 80,
+            NPC_BUTTON_END = NPC_BUTTON_START + (RESULT_LIMIT - 1) * 3 + 1;
 
-	public static int INTERFACE_ID = 93000;
-	private static int SEARCHED_STRING = 35010, HEADER = 133005, SEARCHED_BUTTON = 135009, CLOSE_BUTTON = -32534, ITEM_MODEL = 34010,
-			ITEM_NAME = 34100, ITEM_AMOUNT = 34200, ITEM_CHANCE = 34300, ITEM_VALUE = 34400, STRING_AMOUNT = 34003,OVERALL_CHANCE = 34500,
-			STRING_CHANCE = 34004, STRING_VALUE = 34005, NPC_BUTTON_START = -32528, NPC_BUTTON_END = -32480;
+    public static boolean SearchedNpcString(int i) {
+        return i >= 33108 && i < 33108 + RESULT_LIMIT;
+    }
 
-	public static boolean SearchedNpcString(int i) {
-		if (i >= 33108 && i <= 33138) {
-			return true;
-		}
-		return false;
-	}
+    public static boolean SearchedNpcButton(int i) {
+        return i >= NPC_BUTTON_START && i <= NPC_BUTTON_END && (i - NPC_BUTTON_START) % 3 < 2;
+    }
 
-	public static boolean SearchedNpcButton(int i) {
-		if (i >= NPC_BUTTON_START && i <= NPC_BUTTON_END) {
-			return true;
-		}
-		return false;
-	}
+    public static boolean handleButton(int id) {
+        return SearchedNpcButton(id) || id == CLOSE_BUTTON || id == -32534
+                || id == SEARCHED_BUTTON || id == 135008;
+    }
 
-	public static boolean handleButton(int id) {
-		if (id >= CLOSE_BUTTON && id <= NPC_BUTTON_END || id == SEARCHED_BUTTON) {
-			return true;
-		}
+    public static void buildRightSide(Player player, int npcId) {
+        NPCDrops table = NPCDrops.forId(npcId);
+        NpcDefinition definition = NpcDefinition.forId(npcId);
+        if (table == null || table.getDropList() == null || definition == null) {
+            resetRight(player);
+            player.sendMessage("No loot table is available for this monster.");
+            return;
+        }
+        player.setDropInterfaceNPC(npcId);
+        player.getPacketSender().sendString(SEARCHED_STRING, definition.getName());
+        player.getPacketSender().sendConfig(2451, player.isIncludeDR() ? 1 : 0);
+        int bonus = CustomDropUtils.drBonus(player, npcId);
+        player.getPacketSender().sendString(33250, "Include DR Bonus @or1@(@whi@" + bonus + "%@or1@)");
 
-		return false;
-	}
+        NpcDropItem[] drops = table.getDropList();
+        double[] probabilities = table.probabilities(npcId, player.isIncludeDR() ? bonus : 0);
+        int row = 0;
+        for (int i = 0; i < drops.length && row < ROW_LIMIT; i++) {
+            NpcDropItem drop = drops[i];
+            if (drop == null || !drop.isValid()) continue;
+            player.getPacketSender().sendItemOnInterface(ITEM_MODEL + row, drop.getId(), 0, drop.getMaxAmount().getAmount());
+            player.getPacketSender().sendString(ITEM_NAME + row, ItemDefinition.forId(drop.getId()).getName());
+            player.getPacketSender().sendString(ITEM_AMOUNT + row, drop.amountText());
+            player.getPacketSender().sendString(ITEM_CHANCE + row, NPCDrops.formatProbability(probabilities[i]));
+            player.getPacketSender().sendString(ITEM_VALUE + row, "Amount:");
+            player.getPacketSender().sendString(OVERALL_CHANCE + row, "Chance:");
+            row++;
+        }
+        int visibleRows = row;
+        while (row < ROW_LIMIT) clearRow(player, row++);
+        player.getPacketSender().setScrollMax(34000, Math.max(283, 32 * visibleRows));
+    }
 
-	public static void buildRightSide(Player player, int npcId) {
-		player.setDropInterfaceNPC(npcId);
-		player.getPacketSender().sendString(SEARCHED_STRING,  NpcDefinition.forId(npcId).getName()); // Search
-		// button
-		player.getPacketSender().sendString(STRING_AMOUNT, "");
-		player.getPacketSender().sendString(OVERALL_CHANCE, "");
-		player.getPacketSender().sendString(STRING_CHANCE, "");
-		player.getPacketSender().sendString(STRING_VALUE, "");
-		int scrollAmount = 0;
-		for (int i = 0; i < 80; i++) {
-			if (i > NPCDrops.forId(npcId).getDropList().length - 1) {
-			} else {
-				scrollAmount++;
-			}
-		}
-		player.getPacketSender().setScrollMax(34000, 37 * scrollAmount);
-		player.getPacketSender().sendConfig(2451, player.isIncludeDR() ? 1 : 0);
-		player.getPacketSender().sendString(33300, "Include DR Bonus @or1@(@whi@"+ CustomDropUtils.drBonus(player, player.getSlayer().getSlayerTask().getNpcId())+"%@or1@)");
-		player.getPacketSender().sendString(33250, "Include DR Bonus @or1@(@whi@"+ CustomDropUtils.drBonus(player, player.getSlayer().getSlayerTask().getNpcId())+"%@or1@)");
+    private static void clearRow(Player player, int row) {
+        player.getPacketSender().sendItemOnInterface(ITEM_MODEL + row, -1, 0, 1);
+        player.getPacketSender().sendString(ITEM_NAME + row, "");
+        player.getPacketSender().sendString(ITEM_AMOUNT + row, "");
+        player.getPacketSender().sendString(ITEM_CHANCE + row, "");
+        player.getPacketSender().sendString(ITEM_VALUE + row, "");
+        player.getPacketSender().sendString(OVERALL_CHANCE + row, "");
+    }
 
-		for (int i = 0; i < 80; i++) {
-			if (i > NPCDrops.forId(npcId).getDropList().length - 1) {
-				// System.out.println(player + "opening Drop table");
-				// System.out.println("sending blank on "+i);
-				player.getPacketSender().sendItemOnInterface(ITEM_MODEL + i, -1, 0, 1); // remove all item models
-				player.getPacketSender().sendString(ITEM_NAME + i, ""); // remove all item names
-				player.getPacketSender().sendString(ITEM_AMOUNT + i, "");
-				player.getPacketSender().sendString(ITEM_CHANCE + i, "");
-				player.getPacketSender().sendString(ITEM_VALUE + i, "");
-				player.getPacketSender().sendString(OVERALL_CHANCE + i, "");
-			} else {
-				Item item = NPCDrops.forId(npcId).getDropList()[i].getItem();
-				if (item.getDefinition() == null) {
-					continue;
-				}
-				int min = NPCDrops.forId(npcId).getDropList()[i].getCount()[0];
-				int amount =NPCDrops.forId(npcId).getDropList()[i].getCount()[NPCDrops.forId(npcId).getDropList()[i].getCount().length - 1];
-				int chance = NPCDrops.forId(npcId).getDropList()[i].getChance();
-				player.getPacketSender().sendItemOnInterface(ITEM_MODEL + i, item.getId(), 0, amount); // remove all
-				// item models
-				player.getPacketSender().sendString(ITEM_NAME + i, item.getDefinition().getName()); // remove all item
-				// names
-				if (player.isIncludeDR()) {
-					double drBoost = (double) (100 + CustomDropUtils.drBonus(player, player.getSlayer().getSlayerTask().getNpcId())) / 100D;
-					int possible = (int) ((chance - 1) / drBoost);
+    public static void handleButtonClick(Player player, int id) {
+        if (id == CLOSE_BUTTON || id == -32534) {
+            player.getPacketSender().sendInterfaceRemoval();
+        } else if (SearchedNpcButton(id)) {
+            int index = (id - NPC_BUTTON_START) / 3;
+            List<Integer> list = player.getLootList();
+            if (list != null && index < Math.min(RESULT_LIMIT, list.size()) && list.get(index) != null) {
+                buildRightSide(player, list.get(index));
+            }
+        } else if (id == SEARCHED_BUTTON || id == 135008) {
+            player.setInputHandling(new EnterSyntaxToSearchDropsFor());
+            player.getPacketSender().sendEnterInputPrompt("Which monster are you searching for?");
+        }
+    }
 
-					if (possible <= 2 && chance >= 3) {
-						possible = 2;
-					}
+    public static void resetSearchInterface(Player player) {
+        player.getPacketSender().setScrollMax(33007, 261);
+        player.getPacketSender().hideDropWidgets(0);
+    }
 
-					if (!NPCDrops.globalNpcs.contains(npcId) && npcId != 8162)
-						chance = possible;
-				}
-				player.getPacketSender().sendString(ITEM_AMOUNT + i, (min == amount ? Misc.formatNumber(amount) : ( Misc.formatNumber(min) + "-" + Misc.formatNumber(amount))));
-				player.getPacketSender().sendString(ITEM_CHANCE + i, "1/" + (chance == 0 ? "1" : chance));
-				player.getPacketSender().sendString(ITEM_VALUE + i,"Amount:");
-				player.getPacketSender().sendString(OVERALL_CHANCE + i,"Chance:");
-				scrollAmount++;
-			}
-		}
-	}
+    public static void resetRight(Player player) {
+        player.setDropInterfaceNPC(-1);
+        player.getPacketSender().sendString(HEADER, "Levincia Loot Viewer");
+        player.getPacketSender().sendString(SEARCHED_STRING, "Search for an NPC");
+        player.getPacketSender().sendString(STRING_AMOUNT, "");
+        player.getPacketSender().sendString(STRING_CHANCE, "");
+        player.getPacketSender().sendString(STRING_VALUE, "");
+        player.getPacketSender().sendString(33250, "Include DR Bonus");
+        player.getPacketSender().sendConfig(2451, player.isIncludeDR() ? 1 : 0);
+        for (int i = 0; i < ROW_LIMIT; i++) clearRow(player, i);
+        player.getPacketSender().setScrollMax(34000, 283);
+    }
 
-	public static void handleButtonClick(Player player, int id) {
-		if (id == CLOSE_BUTTON) {
-			player.getPacketSender().sendInterfaceRemoval();
-			return;
-		}
-		if (SearchedNpcButton(id)) {
+    public static void resetLeft(Player player) {
+        for (int i = 0; i < RESULT_LIMIT; i++) {
+            player.getPacketSender().sendString(33108 + i, "");
+        }
+        resetSearchInterface(player);
+    }
 
-			int index = (id - NPC_BUTTON_START);
-			if (index > 0)
-				index /= 3;
-			// System.out.println("index: "+index);
-			if (player.getLootList() != null) {
-				if (player.getLootList().size() > index) {
-					if (player.getLootList().get(index) != null) {
-						buildRightSide(player, player.getLootList().get(index));
-						// player.getPacketSender().sendMessage("building right side for npc:
-						// "+player.getLootList().get(index));
-					}
-				}
-			}
+    public static void populateNpcOptions(Player player) {
+        resetLeft(player);
+        List<Integer> list = player.getLootList();
+        if (list == null) return;
+        int count = Math.min(RESULT_LIMIT, list.size());
+        for (int i = 0; i < count; i++) {
+            NpcDefinition definition = NpcDefinition.forId(list.get(i));
+            if (definition != null) player.getPacketSender().sendString(33108 + i, definition.getName());
+        }
+        player.getPacketSender().setScrollMax(33007, Math.max(261, 15 * count));
+        player.getPacketSender().hideDropWidgets(count);
+    }
 
-			// player.getPacketSender().sendMessage("NpcButton");
-			return;
-		}
-		if (id == SEARCHED_BUTTON) {
-			resetLeft(player);
-			// resetRight(player);
-			// player.getPacketSender().sendMessage("Send text box");
-			player.setInputHandling(new EnterSyntaxToSearchDropsFor());
-			player.getPacketSender().sendEnterInputPrompt("Which monster are you searching for?");
-			return;
-		}
+    public static void handleSearchInput(Player player, String syntax) {
+        player.getPacketSender().sendClientRightClickRemoval();
+        List<Integer> list = getList(syntax);
+        player.setLootList(list);
+        resetRight(player);
+        populateNpcOptions(player);
+        if (list.isEmpty()) {
+            player.sendMessage("No results found, please refine your NPC search.");
+        } else if (list.size() > RESULT_LIMIT) {
+            player.sendMessage("Showing the first " + RESULT_LIMIT + " of " + list.size() + " results. Refine your search for more.");
+        }
+    }
 
-	}
+    public static void open(Player player) {
+        resetRight(player);
+        populateNpcOptions(player);
+        player.getPacketSender().sendInterface(INTERFACE_ID);
+    }
 
-	public static void resetSearchInterface(Player player) {
-		player.getPacketSender().setScrollMax(33007, 0);
-		player.getPacketSender().hideDropWidgets(0);
-	}
+    public static List<Integer> getList(String search) {
+        List<Integer> list = new ArrayList<>();
+        if (search == null || search.trim().isEmpty()) return list;
+        String query = search.trim().toLowerCase(Locale.ROOT);
+        Set<String> names = new HashSet<>();
+        // Iterate the actual loaded definition range, and deduplicate per name.
+        for (int i = 0; i < NpcDefinition.getDefinitions().length; i++) {
+            NpcDefinition definition = NpcDefinition.forId(i);
+            NPCDrops table = NPCDrops.forId(i);
+            if (definition == null || definition.getName() == null || table == null
+                    || table.getDropList() == null || table.getDropList().length == 0) continue;
+            String name = definition.getName().toLowerCase(Locale.ROOT);
+            if (!name.isEmpty() && !name.equals("null") && name.contains(query) && names.add(name)) {
+                list.add(i);
+            }
+        }
+        list.sort(Comparator.comparing(id -> NpcDefinition.forId(id).getName(), String.CASE_INSENSITIVE_ORDER));
+        return list;
+    }
 
-	public static void resetRight(Player player) {
-		player.getPacketSender().sendString(HEADER, "Levincia Loot Viewer"); // Search button
-		player.getPacketSender().sendString(SEARCHED_STRING, "Search for an NPC"); // Search button
-		player.getPacketSender().sendString(STRING_AMOUNT, "");
-		player.getPacketSender().sendString(STRING_CHANCE, "");
-		player.getPacketSender().sendString(STRING_VALUE, "");
-		player.getPacketSender().sendString(OVERALL_CHANCE, "");
-		for (int i = 0; i < 80; i++) {
-			player.getPacketSender().sendItemOnInterface(ITEM_MODEL + i, -1, 0, 1); // remove all item models
-			player.getPacketSender().sendString(ITEM_NAME + i, ""); // remove all item names
-			player.getPacketSender().sendString(ITEM_AMOUNT + i, "");
-			player.getPacketSender().sendString(ITEM_CHANCE + i, "");
-			player.getPacketSender().sendString(ITEM_VALUE + i, "");
-			player.getPacketSender().sendString(OVERALL_CHANCE + i, "");
-		}
-		player.getPacketSender().setScrollMax(34000, 0);
-	}
-
-	public static void resetLeft(Player player) {
-		for (int i = 33108; i <= 33138; i++) {
-			player.getPacketSender().sendString(i, ""); // All of the results on the left
-		}
-
-	}
-
-	public static void populateNpcOptions(Player player) {
-		List<Integer> list = player.getLootList();
-		if (list == null) {
-			player.getPacketSender().sendMessage("Unable to load your loot list.");
-			return;
-		}
-		for (int i = 0; i < list.size(); i++) {
-			if (i + 33108 > 33138) {
-				break;
-			}
-			player.getPacketSender().sendString(i + 33108, "" + NpcDefinition.forId(list.get(i)).getName());
-
-		}
-		player.getPacketSender().setScrollMax(33007, 23 * list.size());
-		player.getPacketSender().hideDropWidgets(list.size());
-	}
-
-	public static void handleSearchInput(Player player, String syntax) {
-		player.getPacketSender().sendClientRightClickRemoval();
-		// System.out.println("Searching for "+syntax);
-		List<Integer> list = getList(syntax);
-		player.getPacketSender().sendString(SEARCHED_STRING, "" + syntax);
-		if (!list.isEmpty()) {
-			player.setLootList(list);
-			populateNpcOptions(player);
-		} else {
-			player.getPacketSender().sendMessage("No results found, please refine your NPC search.");
-			return;
-		}
-	}
-
-	public static void open(Player player) {
-		// resetInterface(player);
-		resetRight(player);
-		resetSearchInterface(player);
-		if (player.getLootList() != null) {
-			populateNpcOptions(player);
-		} else {
-			resetLeft(player);
-		}
-		player.getPacketSender().sendInterface(INTERFACE_ID);
-		// List<Integer> list = getList(search);
-	}
-
-	public static List<Integer> getList(String search) {
-		List<Integer> list = new ArrayList<Integer>();
-		boolean dupe = false;
-		search = search.toLowerCase();
-
-		for (int i = 0; i < NpcDefinition.getDefinitions().length; i++) {
-
-			if (NpcDefinition.forId(i) == null || NpcDefinition.forId(i).getName() == null
-					|| NpcDefinition.forId(i).getName().equalsIgnoreCase("null")
-					|| NpcDefinition.forId(i).getName().equalsIgnoreCase("") || NPCDrops.forId(i) == null
-					|| NPCDrops.forId(i).getDropList() == null || NPCDrops.forId(i).getDropList().length <= 0) {
-				// System.out.println("Skipping "+i);
-				continue;
-			}
-
-			if (!NpcDefinition.forId(i).getName().toLowerCase().contains(search)) {
-				// System.out.println("Skipping
-				// "+NpcDefinition.forId(i).getName().toLowerCase());
-				continue;
-			}
-
-			for (int l = 0; l < list.size(); l++) {
-				if (NpcDefinition.forId(list.get(l)).getName().equalsIgnoreCase(NpcDefinition.forId(i).getName())) {
-					dupe = true;
-					// System.out.println("We got a dupe!");
-					break;
-				}
-			}
-
-			if (!dupe) {
-				// System.out.println("Adding "+i+", "+NpcDefinition.forId(i).getName()+" to
-				// list.");
-				list.add(i);
-			}
-
-		}
-
-		// printList(list);
-
-		return list;
-	}
-
-	public static void printList(List<Integer> list) {
-		for (int i = 0; i < list.size(); i++) {
-
-			System.out.println("List(" + i + "): " + list.get(i) + ", " + NpcDefinition.forId(list.get(i)).getName());
-
-			// System.out.println("Added pair for id: "+i+", name =
-			// "+ItemDefinition.forId(i).getName());
-
-		}
-	}
-
+    public static void printList(List<Integer> list) {
+        for (int i = 0; i < list.size(); i++) {
+            System.out.println("List(" + i + "): " + list.get(i) + ", " + NpcDefinition.forId(list.get(i)).getName());
+        }
+    }
 }

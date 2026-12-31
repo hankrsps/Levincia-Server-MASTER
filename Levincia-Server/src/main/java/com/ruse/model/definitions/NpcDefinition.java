@@ -17,7 +17,7 @@ public class NpcDefinition {
 	private static NpcDefinition[] definitions = new NpcDefinition[14500];
 
 	public static NpcDefinition forId(int id) {
-		return id > definitions.length || id < 0 ? null : definitions[id];
+		return id >= definitions.length || id < 0 ? null : definitions[id];
 	}
 
 	/** The id of the npc. */

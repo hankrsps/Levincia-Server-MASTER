@@ -25,7 +25,7 @@ public class TelosInterfaces {
         } else if (party.getDifficulty() == RaidDifficulty.INTERMEDIATE1) {
             player.getPacketSender().sendString(144018, "100 Easy KC");
         } else if (party.getDifficulty() == RaidDifficulty.ADVANCED1) {
-            player.getPacketSender().sendString(144018, "200 Medium KC");
+            player.getPacketSender().sendString(144018, "250 Medium KC");
         }
 
         player.getPacketSender().sendConfig(4511, party.getDifficulty().ordinal());

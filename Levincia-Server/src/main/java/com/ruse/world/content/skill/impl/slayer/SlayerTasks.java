@@ -184,10 +184,6 @@ public enum SlayerTasks {
                     if (list.contains(tasks))
                         list.remove(tasks);
                 }
-                if (player.getSlayerFavourites().isFavourite(tasks.getNpcId())) {
-                    if (list.contains(tasks))
-                        list.add(tasks);
-                }
 
             }
         }

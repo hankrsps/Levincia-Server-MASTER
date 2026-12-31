@@ -20,34 +20,35 @@ import java.util.ArrayList;
 
 public class Suffering {
 
-    public static void start(RaidsParty party) {
-
-        Player p = party.getOwner();
+    public static void start(Player requester, RaidsParty party) {
+        if (requester == null) return;
+        if (party == null || party.getOwner() != requester || party.getPlayers().isEmpty()) {
+            requester.sendMessage("You must be the raid party leader to start.");
+            return;
+        }
+        Player p = requester;
         p.getPacketSender().sendInterfaceRemoval();
-
-        if (party.hasEnteredRaids()) {
-            p.getPacketSender().sendMessage("your party is already in a raids!");
+        if (party.hasEnteredRaids() || p.getRaidsParty() != party) {
+            p.sendMessage("Your raid party is already in a raid or no longer exists.");
             return;
         }
-
-        if (party.getOwner() != p) {
-            p.getPacketSender().sendMessage("Only the party leader can start the fight.");
-            return;
-        }
-
+        // Validate the complete roster before any token payment or teleport.
         for (Player member : party.getPlayers()) {
-            if (member != null) {
-                member.getPacketSender().sendInterfaceRemoval();
-                if (member.getSummoning().getFamiliar() != null) {
-                    member.getPacketSender()
-                            .sendMessage("You must dismiss your familiar before being allowed to enter a dungeon.");
-                    p.getPacketSender().sendMessage(
-                            "" + p.getUsername() + " has to dismiss their familiar before you can enter the dungeon.");
-                    return;
-                }
+            if (member == null || !member.isRegistered() || member.isTeleporting()
+                    || member.getConstitution() <= 0 || member.getLocation() != Locations.Location.SOD_LOBBY
+                    || member.getRaidsParty() != party) {
+                p.sendMessage("Every party member must be online and ready in the raid lobby.");
+                return;
+            }
+            if (member.getTrading().inTrade() || member.getSummoning().getFamiliar() != null) {
+                p.sendMessage(member.getUsername() + " must finish trading and dismiss their familiar first.");
+                return;
+            }
+            if (member.getPointsHandler().getZombieRaidKC() < 100) {
+                p.sendMessage(member.getUsername() + " needs 100 Legends raid completions.");
+                return;
             }
         }
-
         party.enteredDungeon(true);
         final int height = p.getIndex() * 4;
         World.getNpcs().forEach(n -> n.removeInstancedNpcs(Locations.Location.SOD, height, null));
@@ -198,17 +199,19 @@ public class Suffering {
 
                     @Override
                     protected void execute() {
-                        if ((party.getOwner().getLocation() != Locations.Location.SOD)
-                                || party.getPlayers().size() <= 0) {
-                            party.sendMessage("@red@Your party has failed to complete the Souls of Suffering Raid!");
+                        if (!party.hasEnteredRaids()) {
+                            stop();
+                            return;
+                        }
+                        if (party.getOwner() == null || party.getPlayers().isEmpty()
+                                || !party.getOwner().isRegistered()
+                                || party.getOwner().getLocation() != Locations.Location.SOD
+                                || party.getOwner().getPosition().getZ() != party.getHeight()) {
+                            party.sendMessage("@red@Your party has failed to complete Souls of Suffering.");
                             destroyInstance(party);
                             stop();
-                            
-                            
+                            return;
                         }
-
-                        if (!party.hasEnteredRaids())
-                            stop();
 
                         int count = 0;
                         for (NPC npc : npcs) {
@@ -216,6 +219,11 @@ public class Suffering {
                                 count++;
                         }
                         if (count >= npcs.size()) {
+                            if (npcs.isEmpty()) {
+                                destroyInstance(party);
+                                stop();
+                                return;
+                            }
                             if (wave == 1)
                                 secondWave(party);
                             else if (wave == 2)
@@ -227,6 +235,7 @@ public class Suffering {
                             else
                                 finishRaid(party);
                             stop();
+                            return;
                         }
 
                         if (tick == 3) {
@@ -240,6 +249,11 @@ public class Suffering {
                                 party.sendMessage("@red@The fourth wave has started!");
                             else if (wave == 5)
                                 party.sendMessage("@red@The final wave of suffering has started!");
+                            if (randomPlayer(party) == null) {
+                                destroyInstance(party);
+                                stop();
+                                return;
+                            }
                             for (NPC npc : npcs) {
                                 spawnNpc(party, npc);
                             }
@@ -257,10 +271,20 @@ public class Suffering {
     }
 
     public static void spawnNpc(RaidsParty party, NPC npc) {
-        World.register(npc);
+        if (!party.hasEnteredRaids()) return;
         Player player = randomPlayer(party);
+        if (player == null) return;
+        party.getNpcs().addIfAbsent(npc);
+        World.register(npc);
         npc.getMovementQueue().setFollowCharacter(player);
         npc.getCombatBuilder().attack(player);
+    }
+
+    private static boolean activeMember(RaidsParty party, Player player) {
+        return player != null && player.isRegistered() && player.getConstitution() > 0
+                && !player.isTeleporting() && player.getRaidsParty() == party
+                && player.getLocation() == Locations.Location.SOD
+                && player.getPosition().getZ() == party.getHeight();
     }
 
     public static void handleDeath(RaidsParty party, Player player) {
@@ -269,57 +293,51 @@ public class Suffering {
     }
 
     public static Player randomPlayer(RaidsParty party) {
-        return party.getPlayers().get(Misc.getRandom(party.getPlayers().size() - 1));
+        ArrayList<Player> eligible = new ArrayList<>();
+        for (Player member : party.getPlayers()) {
+            if (activeMember(party, member)) eligible.add(member);
+        }
+        return eligible.isEmpty() ? null : eligible.get(Misc.SECURE_RANDOM.nextInt(eligible.size()));
     }
 
     public static void finishRaid(RaidsParty party) {
-
-        party.enteredDungeon(false);
-
-        for (Player member : party.getPlayers()) {
-        member.getPacketSender().sendInterfaceRemoval();
+        if (party == null || !party.claimCompletion()) return;
+        party.sendMessage("@gre@Your party has completed Souls of Suffering!");
+        try {
+            // Unique eligible survivors each receive one completion and their own bonuses.
+            for (Player member : new java.util.LinkedHashSet<>(party.getPlayers())) {
+                if (!activeMember(party, member)) continue;
+                try {
+                    rewardMember(party, member);
+                } catch (RuntimeException error) {
+                    com.ruse.GameServer.getLogger().log(java.util.logging.Level.WARNING,
+                            "Failed to finish Souls of Suffering reward for " + member.getUsername(), error);
+                    member.sendMessage("A raid reward could not be completed. Please contact staff.");
+                }
+            }
+        } finally {
+            destroyInstance(party);
+        }
     }
 
-        TaskManager.submit(new Task(3, false) {
-
-        @Override
-        public void execute() {
-            party.sendMessage("@red@Your party has defeated the Souls of Suffering!");
-
-            for (Player player : party.getPlayers()) {
-                for (Player member : party.getPlayers()) {
-                    member.getInventory().add(23370, 1);
-                    member.getSeasonPass().addExperience(2);
-                    Cases.grantCasket(player, 10);
-                    player.getDailyTaskManager().submitProgressToIdentifier(24, 1);
-                    if (ServerPerks.getInstance().getActivePerk() == ServerPerks.Perk.RAIDS_LOOT) {
-                        member.getInventory().add(23370, 1);
-                    }
-                    if (player.getInventory().contains(18649)) {
-                        player.getInventory().delete(18649, 1);
-                        member.getInventory().add(23370, 1);
-                    }
-                    if (player.getAmountDonated () > 20000 && Misc.getRandom (100) < 5) {
-                        member.getInventory().add(23370, 1);
-                        member.sendMessage("@red@Your Donator rank increased your keys earned!");
-                    }
-                    member.getAchievementTracker().progress(AchievementData.RAIDER, 1);
-                    member.getPointsHandler().incrementSufferingKC(1);
-                }
-                party.moveTo(SufferingData.lobbyPosition);
-                player.getZombieRaidsParty().enteredDungeon(false);
-                party.setDeathCount(0);
-                party.setKills(0);
-                party.setCurrentPhase(1);
-
-            }
-            party.getPlayers().clear();
-            stop();
+    private static void rewardMember(RaidsParty party, Player member) {
+        member.getInventory().add(23370, 1);
+        member.getSeasonPass().addExperience(2);
+        Cases.grantCasket(member, 10);
+        member.getDailyTaskManager().submitProgressToIdentifier(24, 1);
+        if (ServerPerks.getInstance().getActivePerk() == ServerPerks.Perk.RAIDS_LOOT)
+            member.getInventory().add(23370, 1);
+        if (member.getInventory().contains(18649)) {
+            member.getInventory().delete(18649, 1);
+            member.getInventory().add(23370, 1);
         }
-    });
-
-}
-
+        if (member.getAmountDonated() > 20000 && Misc.SECURE_RANDOM.nextInt(100) < 5) {
+            member.getInventory().add(23370, 1);
+            member.sendMessage("Your donator rank granted an extra key!");
+        }
+        member.getAchievementTracker().progress(AchievementData.RAIDER, 1);
+        member.getPointsHandler().incrementSufferingKC(1);
+    }
 
     public static Box getLoot(Box[] loot, int size) {
 
@@ -339,18 +357,31 @@ public class Suffering {
     }
 
     public static void destroyInstance(RaidsParty party) {
-
-        for (Player member : party.getPlayers()) {
-            member.setEnteredSODRaids(false);
-        }
-        party.moveTo(SufferingData.lobbyPosition);
+        if (party == null) return;
         party.enteredDungeon(false);
-        party.getPlayers().clear();
-
-        for (NPC npc : party.getNpcs()) {
-            if (npc != null && npc.getPosition().getZ() == party.getHeight())
-                World.deregister(npc);
+        for (Player member : party.getPlayers()) {
+            if (member == null || member.getRaidsParty() != party) continue;
+            member.setEnteredSODRaids(false);
+            member.setRaidsParty(null);
+            if (member.isRegistered()) {
+                member.getPacketSender().sendInterfaceRemoval();
+                if (member.getLocation() == Locations.Location.SOD
+                        && member.getPosition().getZ() == party.getHeight()) {
+                    member.moveTo(SufferingData.lobbyPosition);
+                }
+            }
         }
+        party.getPlayers().clear();
+        for (NPC npc : party.getNpcs()) {
+            if (npc != null && npc.isRegistered() && npc.getConstitution() > 0
+                    && npc.getPosition().getZ() == party.getHeight()) {
+                World.deregister(npc);
+            }
+        }
+        party.getNpcs().clear();
+        party.setOwner(null);
+        party.setDeathCount(0);
+        party.setKills(0);
+        party.setCurrentPhase(1);
     }
-
 }
